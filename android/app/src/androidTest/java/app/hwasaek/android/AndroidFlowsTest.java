@@ -45,17 +45,51 @@ public class AndroidFlowsTest {
         scenario.onActivity(a->a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE));
     }
     private int imageCount(){try(Cursor c=context.getContentResolver().query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,new String[]{"_id"},"relative_path=?",new String[]{"Pictures/Hwasaek/"},null)){return c==null?0:c.getCount();}}
+    private void beginIntro()throws Exception{UiObject2 begin=device.wait(Until.findObject(By.text("확인하고 시작  →")),20000);assertNotNull(begin);begin.click();}
+
+    @Test public void introEveryLaunchAndTourOnlyOnce()throws Exception{
+        Intent intent=new Intent(context,MainActivity.class).putExtra("qa_no_ad",true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(intent)){
+            waitJs(scenario,"Boolean(window.HwasaekTour)",45);
+            js(scenario,"localStorage.removeItem('hwasaek.onboarding.v1');localStorage.removeItem('colormatch.onboarding.v1')");
+            // Reload so the tour reads a genuinely first-use storage state.
+            scenario.onActivity(a->{try{((WebView)field(a,"web")).reload();}catch(Exception e){throw new RuntimeException(e);}});
+            Thread.sleep(1500);waitJs(scenario,"Boolean(window.HwasaekTour)",30);
+            for(String size:new String[]{"720x1280","880x1912","1536x2048"}){
+                device.executeShellCommand("wm size "+size);Thread.sleep(1200);
+                assertNotNull(device.findObject(By.text("확인하고 시작  →")));
+                assertEquals("Tour waits behind the intro","false",js(scenario,"document.getElementById('onboarding-dialog').open"));
+                capture(scenario,"android-intro-"+size);
+            }
+            device.executeShellCommand("wm size 720x1280");Thread.sleep(1000);beginIntro();
+            waitJs(scenario,"document.getElementById('onboarding-dialog').open",15);
+            capture(scenario,"android-intro-first-tour");
+            js(scenario,"document.getElementById('onboarding-next').click()");
+            assertEquals("\"메이크업과 저장\"",js(scenario,"document.getElementById('onboarding-title').textContent"));
+            js(scenario,"document.getElementById('onboarding-next').click()");
+            assertEquals("false",js(scenario,"document.getElementById('onboarding-dialog').open"));
+        }
+        try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(intent)){
+            waitJs(scenario,"Boolean(window.HwasaekTour)",45);
+            scenario.onActivity(a->{try{assertNull(field(a,"popup"));assertEquals(android.view.View.VISIBLE,((android.view.View)field(a,"intro")).getVisibility());}catch(Exception e){throw new RuntimeException(e);}});
+            capture(scenario,"android-intro-returning");beginIntro();
+            waitJs(scenario,"Boolean(window.HwasaekApp)",15);Thread.sleep(700);
+            assertEquals("Returning user skips the tour","false",js(scenario,"document.getElementById('onboarding-dialog').open"));
+            scenario.recreate();waitJs(scenario,"Boolean(window.HwasaekApp)",30);
+            scenario.onActivity(a->{try{assertEquals("Configuration recreation must preserve accepted intro",android.view.View.GONE,((android.view.View)field(a,"intro")).getVisibility());}catch(Exception e){throw new RuntimeException(e);}});
+        }
+    }
 
     @Test public void realModelOnboardingCancelAndCompletedRewardSave()throws Exception{
         context.getSharedPreferences("MainActivity",Context.MODE_PRIVATE).edit().putBoolean("privacyNoticeSeen",false).commit();
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
-            UiObject2 begin=device.wait(Until.findObject(By.text("확인하고 시작")),20000);assertNotNull(begin);
+            UiObject2 begin=device.wait(Until.findObject(By.text("확인하고 시작  →")),20000);assertNotNull(begin);
             waitJs(scenario,"HwasaekPhotoEngine.workerActive||Boolean(livePhoto)",20);
             assertEquals("true",js(scenario,"document.getElementById('portrait').naturalWidth>0"));
             capture(scenario,"android-welcome");
             device.executeShellCommand("wm size 880x1912");Thread.sleep(1200);capture(scenario,"android-welcome-440");
             device.executeShellCommand("wm size 720x1280");Thread.sleep(1200);
-            js(scenario,"window.HwasaekTour.open()");device.wait(Until.findObject(By.text("확인하고 시작")),10000).click();
+            js(scenario,"window.HwasaekTour.open()");beginIntro();
             System.out.println("Analysis active during first guide: "+js(scenario,"HwasaekPhotoEngine.workerActive"));
             long tapStarted=System.currentTimeMillis();
             js(scenario,"document.getElementById('onboarding-next').click()");
@@ -127,14 +161,15 @@ public class AndroidFlowsTest {
         }
         try(ActivityScenario<MainActivity> restarted=ActivityScenario.launch(MainActivity.class)){
             waitJs(restarted,"window.HwasaekApp&&document.readyState==='complete'",20);
-            restarted.onActivity(a->{try{assertNull("Welcome must not be created on restart",field(a,"popup"));assertEquals(android.view.View.GONE,((android.view.View)field(a,"gateScroll")).getVisibility());}catch(Exception e){throw new RuntimeException(e);}});
-            assertNull(device.findObject(By.text("확인하고 시작")));
+            beginIntro();
+            restarted.onActivity(a->{try{assertNull(field(a,"popup"));assertEquals(android.view.View.GONE,((android.view.View)field(a,"intro")).getVisibility());}catch(Exception e){throw new RuntimeException(e);}});
         }
     }
     @Test public void unavailableAdSavesButViewerCancellationRequiresRetry()throws Exception{
         context.getSharedPreferences("MainActivity",Context.MODE_PRIVATE).edit().putBoolean("privacyNoticeSeen",true).commit();
         Intent intent=new Intent(context,MainActivity.class).putExtra("qa_no_ad",true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(intent)){
+            beginIntro();
             waitJs(scenario,"Boolean(window.HwasaekApp&&window.HwasaekTour)",20);
             js(scenario,"HwasaekApp.whenStarted.then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{document.getElementById('onboarding-dialog').close();resolve()}))))");
             waitJs(scenario,"typeof livePhoto!=='undefined'&&Boolean(livePhoto)&&photoAssessment.status==='ready'",180);
@@ -171,6 +206,7 @@ public class AndroidFlowsTest {
     @Test public void informationPopupAndSaveSpacing()throws Exception{
         context.getSharedPreferences("MainActivity",Context.MODE_PRIVATE).edit().putBoolean("privacyNoticeSeen",true).commit();
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(MainActivity.class)){
+            beginIntro();
             waitJs(scenario,"Boolean(window.HwasaekApp&&window.HwasaekTour)",20);
             js(scenario,"HwasaekApp.whenStarted.then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{document.getElementById('onboarding-dialog').close();resolve()}))))");
             for(String size:new String[]{"720x1280","880x1912"}){

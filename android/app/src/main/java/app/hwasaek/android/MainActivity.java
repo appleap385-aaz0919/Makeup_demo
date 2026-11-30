@@ -34,6 +34,8 @@ public class MainActivity extends ComponentActivity {
     private final Handler main=new Handler(Looper.getMainLooper());
     private WebView web;
     private FrameLayout root;
+    private AppIntro intro;
+    private boolean introAccepted;
     private LinearLayout gate;
     private ScrollView gateScroll;
     private TextView gateTitle,gateText;
@@ -71,6 +73,11 @@ public class MainActivity extends ComponentActivity {
         });
         web=new WebView(this);root.addView(web,new FrameLayout.LayoutParams(-1,-1));
         createGate();configureWeb();web.setOnTouchListener((v,e)->!ready);
+        introAccepted=state!=null&&state.getBoolean("introAccepted",false);
+        intro=new AppIntro(this,()->{introAccepted=true;if(versionAllowed&&pageLoaded)openEditor();},()->openUrl(SITE+"/privacy.html"),()->openUrl(SITE+"/terms.html"),this::finish);
+        root.addView(intro,new FrameLayout.LayoutParams(-1,-1));
+        if(introAccepted||!webSupported)intro.setVisibility(View.GONE);
+        web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         consent=UserMessagingPlatform.getConsentInformation(this);
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){@Override public void handleOnBackPressed(){
             if(popup!=null){if(!ready)return;if(popupBack!=null)popupBack.run();return;}
@@ -148,7 +155,8 @@ public class MainActivity extends ComponentActivity {
         gate.addView(button("이용약관",()->openUrl(SITE+"/terms.html")));
         gate.addView(button("종료",this::finish));gateScroll.addView(gate,new ScrollView.LayoutParams(-1,-2));root.addView(gateScroll,new FrameLayout.LayoutParams(-1,-1));gateScroll.setVisibility(View.GONE);
     }
-    private void showGate(String title,String text,String action,Runnable click){ready=false;versionAllowed=false;if(popup!=null)popup.close();gateTitle.setText(title);gateText.setText(text);gateAction.setText(action);gateAction.setOnClickListener(v->click.run());gateScroll.setVisibility(View.VISIBLE);web.setVisibility(View.INVISIBLE);}
+    private void showGate(String title,String text,String action,Runnable click){ready=false;versionAllowed=false;if(popup!=null)popup.close();if(intro!=null)intro.setVisibility(View.GONE);gateTitle.setText(title);gateText.setText(text);gateAction.setText(action);gateAction.setOnClickListener(v->click.run());gateScroll.setVisibility(View.VISIBLE);web.setVisibility(View.INVISIBLE);}
+    @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);state.putBoolean("introAccepted",introAccepted);}
     @Override public void onResume(){super.onResume();foreground=true;web.onResume();if(webSupported&&!adBusy)checkVersion();}
     @Override public void onPause(){super.onPause();foreground=false;web.onPause();main.removeCallbacks(refresh);}
     private void checkVersion(){
@@ -176,14 +184,8 @@ public class MainActivity extends ComponentActivity {
         versionAllowed=true;gateScroll.setVisibility(View.GONE);web.setVisibility(View.VISIBLE);
         if(!loaded){loaded=true;web.loadUrl(HOME);return;}
         if(!pageLoaded)return;
-        if(!getPreferences(MODE_PRIVATE).getBoolean("privacyNoticeSeen",false)){
-            if(popup!=null)return;
-            AppPopup welcome=modal("화색에 오신 걸 환영해요","내 사진으로 메이크업과 헤어 색상을 미리 확인해보세요. 원하는 색상을 골라 전후 모습을 비교할 수 있어요.");
-            welcome.detail("특정 브랜드와 연결되지 않은 가상 색상표입니다. 사진의 조명과 원래 색상에 따라 결과가 달라질 수 있어요.");
-            welcome.detail("사진과 얼굴 분석은 기기 안에서만 처리하며 서버로 보내지 않습니다. 사진 저장 시 보상형 광고를 사용합니다.");
-            welcome.action("확인하고 시작",()->{getPreferences(MODE_PRIVATE).edit().putBoolean("privacyNoticeSeen",true).apply();openEditor();});
-            welcome.legal(()->openUrl(SITE+"/privacy.html"),()->openUrl(SITE+"/terms.html"),this::finish);return;
-        }
+        if(!introAccepted){intro.setVisibility(View.VISIBLE);return;}
+        intro.setVisibility(View.GONE);
         ready=true;web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         web.evaluateJavascript("window.HwasaekApp?.start()",null);
         if(preloadRequested)prepareAd();
