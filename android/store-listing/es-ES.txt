@@ -1,0 +1,26 @@
+Nombre de la aplicación
+HWASAEK - Prueba de maquillaje
+
+Descripción breve
+Prueba maquillaje y colores de cabello en tu foto y compara los resultados.
+
+Descripción completa
+Descubre cómo quedan el maquillaje y los colores de cabello en tu propia foto.
+
+HWASAEK es una app de maquillaje virtual para comparar combinaciones de colores con una sola foto.
+
+• Compara tonos de base, labial y colorete
+• Prueba sombras mates y brillantes y ajusta su área
+• Ajusta delineador, pestañas y contorno inferior de ojos
+• Prueba colores de cabello, cejas y lentes de color
+• Compara con el original, amplía la foto y deshaz cambios
+
+Las fotos y el análisis facial se procesan en tu dispositivo. No se suben fotos a nuestro servidor ni necesitas una cuenta. El selector de fotos del sistema solo da acceso a la foto que eliges.
+
+Disponible en coreano, inglés, japonés, chino simplificado y español. Cambia de idioma en la información de la app.
+
+El guardado usa anuncios con recompensa. Si no hay anuncios o no cargan, se avisa y se guarda sin anuncio. Cerrarlo antes de completarlo cancela el guardado.
+
+La paleta virtual no está vinculada a productos de marcas. El resultado varía con la luz y los colores originales y puede diferir de los cosméticos reales. Se recomienda una foto frontal de una sola persona con el rostro visible. La comprobación de versión y los anuncios requieren internet.
+
+Contacto: appleap385@gmail.com

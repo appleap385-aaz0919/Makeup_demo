@@ -74,7 +74,7 @@ public class MainActivity extends ComponentActivity {
         web=new WebView(this);root.addView(web,new FrameLayout.LayoutParams(-1,-1));
         createGate();configureWeb();web.setOnTouchListener((v,e)->!ready);
         introAccepted=state!=null&&state.getBoolean("introAccepted",false);
-        intro=new AppIntro(this,()->{introAccepted=true;if(versionAllowed&&pageLoaded)openEditor();},()->openUrl(SITE+"/privacy.html"),()->openUrl(SITE+"/terms.html"),this::finish);
+        intro=new AppIntro(this,()->{introAccepted=true;if(versionAllowed&&pageLoaded)openEditor();},()->openUrl(policyUrl("privacy.html")),()->openUrl(policyUrl("terms.html")),this::finish);
         root.addView(intro,new FrameLayout.LayoutParams(-1,-1));
         if(introAccepted||!webSupported)intro.setVisibility(View.GONE);
         web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
@@ -114,7 +114,7 @@ public class MainActivity extends ComponentActivity {
                 }
                 return false;
             }
-            @Override public void onPageFinished(WebView view,String url){pageLoaded=true;if(versionAllowed)openEditor();}
+            @Override public void onPageFinished(WebView view,String url){web.evaluateJavascript("window.HwasaekI18n?.setLanguage("+JSONObject.quote(NativeStrings.language())+")",ignored->{pageLoaded=true;if(versionAllowed)openEditor();});}
             @Override public void onReceivedError(WebView view,WebResourceRequest request,WebResourceError error){
                 if(request.isForMainFrame())showGate("화면을 열지 못했어요","Android System WebView를 업데이트하고 다시 시도해주세요.","다시 시도",()->{loaded=false;checkVersion();});
             }
@@ -143,7 +143,7 @@ public class MainActivity extends ComponentActivity {
         web.setDownloadListener((url,userAgent,disposition,mime,length)->{});
     }
     private static WebResourceResponse blocked(){return new WebResourceResponse("text/plain","UTF-8",403,"Forbidden",java.util.Collections.emptyMap(),new ByteArrayInputStream(new byte[0]));}
-    private Button button(String text,Runnable action){Button b=new Button(this);b.setText(text);b.setMinHeight(dp(48));b.setOnClickListener(v->action.run());return b;}
+    private Button button(String text,Runnable action){Button b=new Button(this);b.setText(NativeStrings.t(text));b.setMinHeight(dp(48));b.setOnClickListener(v->action.run());return b;}
     private int dp(int n){return Math.round(getResources().getDisplayMetrics().density*n);}
     private void createGate(){
         gateScroll=new ScrollView(this);gateScroll.setFillViewport(true);gateScroll.setBackgroundColor(0xfffaf9f7);
@@ -151,11 +151,13 @@ public class MainActivity extends ComponentActivity {
         gateTitle=new TextView(this);gateTitle.setTextSize(24);gateTitle.setTextColor(0xff5b21b6);gate.addView(gateTitle);
         gateText=new TextView(this);gateText.setTextSize(16);gateText.setPadding(0,dp(20),0,dp(20));gateText.setTextColor(0xff292526);gate.addView(gateText);
         gateAction=button("다시 확인",this::checkVersion);gateAction.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff5b21b6));gateAction.setTextColor(0xffffffff);gate.addView(gateAction);
-        gate.addView(button("개인정보 처리방침",()->openUrl(SITE+"/privacy.html")));
-        gate.addView(button("이용약관",()->openUrl(SITE+"/terms.html")));
+        gate.addView(button("개인정보 처리방침",()->openUrl(policyUrl("privacy.html"))));
+        gate.addView(button("이용약관",()->openUrl(policyUrl("terms.html"))));
         gate.addView(button("종료",this::finish));gateScroll.addView(gate,new ScrollView.LayoutParams(-1,-2));root.addView(gateScroll,new FrameLayout.LayoutParams(-1,-1));gateScroll.setVisibility(View.GONE);
     }
-    private void showGate(String title,String text,String action,Runnable click){ready=false;versionAllowed=false;if(popup!=null)popup.close();if(intro!=null)intro.setVisibility(View.GONE);gateTitle.setText(title);gateText.setText(text);gateAction.setText(action);gateAction.setOnClickListener(v->click.run());gateScroll.setVisibility(View.VISIBLE);web.setVisibility(View.INVISIBLE);}
+    private void showGate(String title,String text,String action,Runnable click){ready=false;versionAllowed=false;if(popup!=null)popup.close();if(intro!=null)intro.setVisibility(View.GONE);gateTitle.setText(NativeStrings.t(title));gateText.setText(NativeStrings.t(text));gateAction.setText(NativeStrings.t(action));gateAction.setOnClickListener(v->click.run());
+        String[] links={"개인정보 처리방침","이용약관","종료"};for(int i=0;i<links.length;i++)((Button)gate.getChildAt(i+3)).setText(NativeStrings.t(links[i]));
+        gateScroll.setVisibility(View.VISIBLE);web.setVisibility(View.INVISIBLE);}
     @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);state.putBoolean("introAccepted",introAccepted);}
     @Override public void onResume(){super.onResume();foreground=true;web.onResume();if(webSupported&&!adBusy)checkVersion();}
     @Override public void onPause(){super.onPause();foreground=false;web.onPause();main.removeCallbacks(refresh);}
@@ -215,22 +217,36 @@ public class MainActivity extends ComponentActivity {
         try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("market://details?id="+getPackageName())).setPackage("com.android.vending"));}
         catch(ActivityNotFoundException e){openUrl("https://play.google.com/store/apps/details?id="+getPackageName());}
     }
-    private void openUrl(String url){try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}catch(ActivityNotFoundException e){Toast.makeText(this,"연결할 앱이 없습니다.",Toast.LENGTH_LONG).show();}}
+    private void openUrl(String url){try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}catch(ActivityNotFoundException e){Toast.makeText(this,NativeStrings.t("연결할 앱이 없습니다."),Toast.LENGTH_LONG).show();}}
     private void showInfo(){
         AppPopup info=modal("화색에 오신 걸 환영해요","내 사진에 메이크업과 헤어 색상을 적용하고, 전후 모습을 비교할 수 있어요.");
         info.actions("사용 방법",()->web.evaluateJavascript("window.HwasaekTour.open()",null),"닫기",()->{});
-        info.policyLinks(()->openUrl(SITE+"/privacy.html"),()->openUrl(SITE+"/terms.html"));
-        info.metadata("appleap385@gmail.com · 버전 "+BuildConfig.VERSION_NAME);
+        info.policyLinks(()->openUrl(policyUrl("privacy.html")),()->openUrl(policyUrl("terms.html")));
+        info.secondary(NativeStrings.t("언어")+" · "+NativeStrings.name(),this::showLanguages);
+        if(consent.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED)info.secondary("광고 개인정보 설정",this::showPrivacyOptions);
+        info.metadata("appleap385@gmail.com · "+NativeStrings.t("버전")+" "+BuildConfig.VERSION_NAME);
     }
+    private void showLanguages(){
+        AppPopup choices=modal("언어",null);
+        for(int i=0;i<NativeStrings.CODES.length;i++){
+            final String code=NativeStrings.CODES[i];
+            choices.choice(NativeStrings.NAMES[i],code.equals(NativeStrings.language()),()->{
+                NativeStrings.setLanguage(code);choices.close();
+                web.evaluateJavascript("window.HwasaekI18n?.setLanguage("+JSONObject.quote(code)+")",null);
+                showInfo();
+            });
+        }
+    }
+    private String policyUrl(String file){return SITE+"/"+file+"?lang="+NativeStrings.language();}
     private void showPrivacyOptions(){
         consent.requestConsentInfoUpdate(this,new ConsentRequestParameters.Builder().build(),()->{
             if(destroyed)return;
-            if(consent.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED)UserMessagingPlatform.showPrivacyOptionsForm(this,error->{if(error!=null)Toast.makeText(this,"설정을 불러오지 못했어요. 다시 시도해주세요.",Toast.LENGTH_LONG).show();});
-            else Toast.makeText(this,"현재 지역에서 변경할 광고 동의 항목이 없습니다.",Toast.LENGTH_LONG).show();
-        },error->Toast.makeText(this,"광고 개인정보 설정을 확인하지 못했어요. 인터넷 연결을 확인해주세요.",Toast.LENGTH_LONG).show());
+            if(consent.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED)UserMessagingPlatform.showPrivacyOptionsForm(this,error->{if(error!=null)Toast.makeText(this,NativeStrings.t("설정을 불러오지 못했어요. 다시 시도해주세요."),Toast.LENGTH_LONG).show();});
+            else Toast.makeText(this,NativeStrings.t("현재 지역에서 변경할 광고 동의 항목이 없습니다."),Toast.LENGTH_LONG).show();
+        },error->Toast.makeText(this,NativeStrings.t("광고 개인정보 설정을 확인하지 못했어요. 인터넷 연결을 확인해주세요."),Toast.LENGTH_LONG).show());
     }
     static void reply(JavaScriptReplyProxy proxy,String id,boolean ok,String message){
-        try{proxy.postMessage(new JSONObject().put("id",id).put("ok",ok).put("message",message).toString());}catch(Exception ignored){}
+        try{proxy.postMessage(new JSONObject().put("id",id).put("ok",ok).put("message",NativeStrings.t(message)).toString());}catch(Exception ignored){}
     }
     private static final class SaveRequest {
         final String id;final JavaScriptReplyProxy reply;final byte[] image;final ExportSession session=new ExportSession();boolean finished,showing;
@@ -262,14 +278,14 @@ public class MainActivity extends ComponentActivity {
         }
         if(freshAd()){showPreparedAd(request);return;}
         if(adStage==AdStage.UNAVAILABLE){adUnavailable(request);return;}
-        Toast.makeText(this,"광고를 준비하고 있어요.",Toast.LENGTH_SHORT).show();
+        Toast.makeText(this,NativeStrings.t("광고를 준비하고 있어요."),Toast.LENGTH_SHORT).show();
         prepareAd();
     }
     private boolean active(SaveRequest request){return !destroyed&&saveRequest==request&&!request.finished;}
     private boolean adActive(SaveRequest request){return active(request)&&!request.exporting;}
     private void adUnavailable(SaveRequest request){
         if(!adActive(request)||!request.session.unavailable())return;
-        Toast.makeText(this,"광고를 불러올 수 없어 광고 없이 사진을 저장해요.",Toast.LENGTH_LONG).show();
+        Toast.makeText(this,NativeStrings.t("광고를 불러올 수 없어 광고 없이 사진을 저장해요."),Toast.LENGTH_LONG).show();
         saveImage(request);
     }
     private void adClosed(SaveRequest request){

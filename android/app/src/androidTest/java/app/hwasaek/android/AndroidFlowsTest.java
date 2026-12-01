@@ -19,6 +19,7 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public class AndroidFlowsTest {
+    @Before public void useKoreanForExistingScenarios(){NativeStrings.setLanguage("ko");}
     private final UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
     private final Context context=InstrumentationRegistry.getInstrumentation().getTargetContext();
     private Object field(Object target,String name)throws Exception{Field f=target.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(target);}

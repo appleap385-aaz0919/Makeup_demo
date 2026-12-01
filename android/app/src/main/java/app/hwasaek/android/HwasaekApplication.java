@@ -5,7 +5,7 @@ import android.view.WindowManager;
 
 /** Apply capture protection to this app's activities, including ad SDK activities. */
 public final class HwasaekApplication extends Application implements Application.ActivityLifecycleCallbacks {
-    @Override public void onCreate(){super.onCreate();registerActivityLifecycleCallbacks(this);}
+    @Override public void onCreate(){super.onCreate();NativeStrings.initialize(this);registerActivityLifecycleCallbacks(this);}
     @Override public void onActivityCreated(Activity activity,Bundle state){activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);}
     @Override public void onActivityStarted(Activity activity){}
     @Override public void onActivityResumed(Activity activity){activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);}

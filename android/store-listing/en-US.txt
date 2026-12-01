@@ -1,0 +1,26 @@
+App name
+HWASAEK - Makeup Preview
+
+Short description
+Try makeup and hair colors on your photo and compare before and after.
+
+Full description
+Explore makeup and hair colors on your own photo before choosing a look.
+
+HWASAEK is a virtual makeup app for comparing color combinations on a single photo.
+
+• Compare foundation shades, lipstick and blush
+• Try matte and glossy eyeshadow and adjust its area
+• Adjust eyeliner, lashes and under-eye contour
+• Preview hair colors, brow colors and colored contacts
+• Compare with the original, zoom in and undo edits
+
+Photos and face analysis are processed on your device. Photos are not uploaded to our server, and no account is required. The system photo picker gives access only to the photo you choose.
+
+Available in Korean, English, Japanese, Simplified Chinese and Spanish. Change your language in App information.
+
+Saving uses rewarded ads. If no ad is available or an ad cannot load, the app saves without an ad after a notice. Closing an ad before completion cancels saving.
+
+The virtual palette is not tied to brand products. Results vary with lighting and original photo colors and may differ from real cosmetics. Use a front-facing photo of one person with clear facial features. Version checks and ads require an internet connection.
+
+Contact: appleap385@gmail.com

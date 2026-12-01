@@ -13,7 +13,7 @@ final class AppIntro extends ScrollView {
     private final TextView start;
     AppIntro(Context context,Runnable begin,Runnable privacy,Runnable terms,Runnable exit){
         super(context);setFillViewport(true);setBackgroundColor(0xfffaf7fb);setClickable(true);
-        setAccessibilityPaneTitle("화색 인트로");
+        setAccessibilityPaneTitle(NativeStrings.t("화색 인트로"));
         content=new LinearLayout(context);content.setOrientation(LinearLayout.VERTICAL);content.setGravity(Gravity.CENTER_HORIZONTAL);
         content.setPadding(dp(24),dp(16),dp(24),dp(12));
         content.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xfff2e8fa,0xfffcf9f7,0xfffcf9f7}));
@@ -43,15 +43,15 @@ final class AppIntro extends ScrollView {
         View spacer=new View(context);content.addView(spacer,new LinearLayout.LayoutParams(1,0,1));
         start=text("확인하고 시작  →",17,0xffffffff,true);start.setMinHeight(dp(52));start.setPadding(dp(12),dp(12),dp(12),dp(12));
         GradientDrawable shape=new GradientDrawable();shape.setColor(0xff6425bd);shape.setCornerRadius(dp(16));start.setBackground(shape);
-        start.setOnClickListener(v->{start.setEnabled(false);start.setText("준비하고 있어요…");begin.run();});start.setFocusable(true);start.setAccessibilityDelegate(new View.AccessibilityDelegate(){@Override public void onInitializeAccessibilityNodeInfo(View host,android.view.accessibility.AccessibilityNodeInfo info){super.onInitializeAccessibilityNodeInfo(host,info);info.setClassName(Button.class.getName());}});add(start,24);
+        start.setOnClickListener(v->{start.setEnabled(false);start.setText(NativeStrings.t("준비하고 있어요…"));begin.run();});start.setFocusable(true);start.setAccessibilityDelegate(new View.AccessibilityDelegate(){@Override public void onInitializeAccessibilityNodeInfo(View host,android.view.accessibility.AccessibilityNodeInfo info){super.onInitializeAccessibilityNodeInfo(host,info);info.setClassName(Button.class.getName());}});add(start,24);
         LinearLayout links=new LinearLayout(context);links.setGravity(Gravity.CENTER);
         link(links,"개인정보 처리방침",privacy);link(links,"이용약관",terms);link(links,"종료",exit);add(links,4);
     }
     private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
     private TextView text(String value,int size,int color,boolean bold){
-        TextView text=new TextView(getContext());android.text.SpannableString copy=new android.text.SpannableString(value);
+        value=NativeStrings.t(value);TextView text=new TextView(getContext());android.text.SpannableString copy=new android.text.SpannableString(value);
         java.util.regex.Matcher words=java.util.regex.Pattern.compile("\\S+").matcher(value);
-        while(words.find())copy.setSpan(new android.text.style.ReplacementSpan(){
+        while(NativeStrings.language().equals("ko")&&words.find())copy.setSpan(new android.text.style.ReplacementSpan(){
             @Override public int getSize(Paint paint,CharSequence text,int start,int end,Paint.FontMetricsInt metrics){if(metrics!=null)paint.getFontMetricsInt(metrics);return (int)Math.ceil(paint.measureText(text,start,end));}
             @Override public void draw(Canvas canvas,CharSequence text,int start,int end,float x,int top,int y,int bottom,Paint paint){canvas.drawText(text,start,end,x,y,paint);}
         },words.start(),words.end(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);

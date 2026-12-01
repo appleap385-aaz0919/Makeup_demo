@@ -1,0 +1,20 @@
+.language-select{font:inherit;font-size:14px;min-height:44px;padding:8px 12px;border:1px solid #c7b0e4;border-radius:10px;color:#5b21b6;background:white;max-width:100%}
+.onboarding-actions{flex-wrap:wrap;gap:10px}.onboarding-actions .language-select{flex-basis:100%;margin-top:4px}
+html:not([lang="ko"]) .brand-name{font-size:18px;letter-spacing:0}html:not([lang="ko"]) .brand-name small{display:none}
+html:not([lang="ko"]) button,html:not([lang="ko"]) label{overflow-wrap:anywhere}
+html:not([lang="ko"]) .tool-options button,html:not([lang="ko"]) .skin-tools button{white-space:normal}
+html:not([lang="ko"]) .onboarding-card{max-height:calc(100dvh - 24px);overflow-y:auto}
+@media(max-width:600px){
+  html:not([lang="ko"]) .header{gap:6px}html:not([lang="ko"]) .brand-area{gap:4px}
+  html:not([lang="ko"]) .brand{gap:6px}html:not([lang="ko"]) .brand-name{font-size:16px}
+  html:not([lang="ko"]) .preview-actions{gap:6px}html:not([lang="ko"]) .preview-actions .text-button{font-size:11px;gap:4px;white-space:normal;line-height:1.3}
+  html:not([lang="ko"]) .header .brand-area{flex:0 1 auto;min-width:0}html:not([lang="ko"]) .header .brand-symbol{width:28px;height:28px}
+  html:not([lang="ko"]) .header .brand-name{font-size:14px}html:not([lang="ko"]) .header #show-onboarding{min-width:32px;width:32px}
+  html:not([lang="ko"]) .header .preview-actions{flex:1 1 0;min-width:0;justify-content:flex-end}
+  html:not([lang="ko"]) .header .preview-actions #photo-size-button{max-width:72px;min-width:0}
+  html:not([lang="ko"]) .header .preview-actions #upload-button{max-width:94px;min-width:0}
+  html:not([lang="ko"]) .tabs button{font-size:11px;padding-inline:2px}
+  html:not([lang="ko"]) .eye-menu button[data-eye-tool]{flex:0 0 100px;min-width:100px;white-space:normal;font-size:12px;line-height:1.2;padding:6px 8px}
+  html:not([lang="ko"]) .filter-bar{flex-wrap:wrap}
+  html:not([lang="ko"]) .selected-color{min-width:0}html:not([lang="ko"]) #selected-name{white-space:normal}
+}

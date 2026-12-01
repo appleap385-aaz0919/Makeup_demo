@@ -1,0 +1,99 @@
+for(const row of String.raw`
+아직 선택한 색상이 없어요¦No color selected¦色が選択されていません¦尚未选择颜色¦Ningún color seleccionado
+색상칩을 눌러 시작해보세요.¦Tap a swatch to begin.¦色をタップしてはじめましょう。¦点击色块开始。¦Toca un color para empezar.
+아직 적용한 메이크업이 없어요.¦No makeup applied yet.¦メイクはまだ適用されていません。¦尚未应用妆容。¦Aún no se ha aplicado maquillaje.
+사진 확인 후 메이크업을 적용할 수 있어요.¦You can apply makeup once the photo is ready.¦写真の確認後にメイクを適用できます。¦照片检查完成后即可化妆。¦Podrás aplicar maquillaje cuando la foto esté lista.
+선택한 색상을 얼마나 진하게 표현할지 조절해요.¦Adjust how strongly the color appears.¦色の濃さを調整します。¦调整颜色的显色强度。¦Ajusta la intensidad del color.
+밝은 색상은 원래 머리색에 따라 표현이 달라질 수 있어요.¦Light shades may look different depending on your original hair color.¦明るい色は元の髪色によって見え方が変わります。¦浅色效果可能因原始发色而异。¦Los tonos claros varían según el color original del cabello.
+동공과 눈의 반사광은 유지하고 홍채 색상을 바꿉니다.¦Changes iris color while preserving pupils and reflections.¦瞳孔と光の反射を保ちながら虹彩の色を変えます。¦保留瞳孔和眼部反光，仅改变虹膜颜色。¦Cambia el iris conservando la pupila y los reflejos.
+사진 속 눈 아래 명암으로 위치를 추정했어요. 맞지 않으면 조절해주세요.¦Position estimated from shadows under the eyes. Adjust if needed.¦目の下の陰影から位置を推定しました。必要に応じて調整してください。¦已根据眼下明暗估算位置，如不合适请调整。¦Posición estimada a partir de las sombras bajo los ojos. Ajústala si hace falta.
+눈 아래 윤곽을 기준으로 배치했어요. 원래 애교살과 맞지 않으면 위치를 조절해주세요.¦Placed using the lower eye contour. Adjust to match your natural under-eye shape.¦目の下の輪郭に合わせて配置しました。元の涙袋に合わない場合は位置を調整してください。¦已根据眼下轮廓定位，若与原有卧蚕不符请调整位置。¦Se ha colocado según el contorno inferior del ojo. Ajústalo a tu forma natural.
+최대 3개까지 추가할 수 있어요.¦Add up to 3 marks.¦最大3つまで追加できます。¦最多可添加3颗痣。¦Puedes añadir hasta 3 lunares.
+사진의 얼굴을 터치해 점을 찍어주세요.¦Tap the face to place a mark.¦顔をタップしてほくろを配置してください。¦点击照片中的面部放置痣。¦Toca el rostro para colocar un lunar.
+사진의 점을 드래그하거나 아래 화살표로 위치를 조절하세요.¦Drag the mark or use the arrows to move it.¦ほくろをドラッグするか、矢印で位置を調整してください。¦拖动痣或使用下方箭头调整位置。¦Arrastra el lunar o usa las flechas para moverlo.
+얼굴 안쪽의 위치를 선택해주세요.¦Choose a point inside the face.¦顔の内側を選んでください。¦请选择面部范围内的位置。¦Elige un punto dentro del rostro.
+구분선을 움직여 원본과 비교해보세요.¦Move the divider to compare with the original.¦区切り線を動かして元の写真と比較しましょう。¦移动分隔线与原图对比。¦Mueve la línea para comparar con el original.
+샘플 사진에 적용한 메이크업입니다.¦Makeup applied to the sample photo.¦サンプル写真にメイクを適用しています。¦这是示例照片的化妆效果。¦Maquillaje aplicado a la foto de muestra.
+색상을 선택하면 이 사진에 미리 적용됩니다.¦Choose a color to preview it on this photo.¦色を選ぶとこの写真に適用されます。¦选择颜色即可在照片上预览。¦Elige un color para verlo en esta foto.
+선택한 사진은 이 화면에서만 사용하며 서버에 업로드하지 않습니다.¦Your photo is used on this screen only and is not uploaded to our server.¦選んだ写真はこの画面内のみで使用し、サーバーにはアップロードしません。¦所选照片仅在此页面使用，不会上传至服务器。¦Tu foto solo se usa en esta pantalla y no se sube a nuestro servidor.
+모든 메이크업을 초기화했어요. 실행 취소로 되돌릴 수 있어요.¦All makeup reset. Use Undo to restore it.¦すべてのメイクをリセットしました。「元に戻す」で復元できます。¦已重置所有妆容，可通过撤销恢复。¦Maquillaje restablecido. Usa Deshacer para recuperarlo.
+직전 변경을 되돌렸어요.¦Last change undone.¦直前の変更を元に戻しました。¦已撤销上一次更改。¦Último cambio deshecho.
+사진을 확인하고 있어요.¦Checking your photo…¦写真を確認中…¦正在检查照片…¦Comprobando tu foto…
+사진을 확인하고 있어요. 잠시 기다려주세요.¦Checking your photo. Please wait.¦写真を確認しています。少々お待ちください。¦正在检查照片，请稍候。¦Comprobando tu foto. Espera un momento.
+사진 확인 중¦Checking photo¦写真を確認中¦正在检查照片¦Comprobando foto
+사진 확인 중에는 메이크업을 선택할 수 없어요.¦Makeup will be available when photo analysis finishes.¦写真の確認が終わるとメイクを選べます。¦照片检查完成后才可选择妆容。¦Podrás elegir maquillaje al terminar el análisis.
+사진을 확인했어요. 메이크업을 선택해보세요.¦Photo ready. Try some makeup.¦写真を確認しました。メイクを試してみましょう。¦照片已就绪，试试妆容吧。¦Foto lista. Prueba un maquillaje.
+사진을 확인했어요. 메이크업을 선택해주세요.¦Photo ready. Choose your makeup.¦写真を確認しました。メイクを選んでください。¦照片已就绪，请选择妆容。¦Foto lista. Elige tu maquillaje.
+얼굴 위치와 사진 각도를 확인하고 있어요.¦Checking face position and photo angle…¦顔の位置と写真の角度を確認中…¦正在检查面部位置和照片角度…¦Comprobando la posición del rostro y el ángulo…
+피부와 머리카락 영역을 확인하고 있어요.¦Finding skin and hair regions…¦肌と髪の領域を確認中…¦正在识别皮肤和头发区域…¦Identificando piel y cabello…
+얼굴 분석 기능을 준비하고 있어요. 처음에는 모델을 내려받아 시간이 걸릴 수 있어요.¦Preparing face analysis. The initial model download may take a moment.¦顔解析を準備しています。初回はモデルのダウンロードに時間がかかる場合があります。¦正在准备人脸分析，首次下载模型可能需要一些时间。¦Preparando el análisis facial. La descarga inicial del modelo puede tardar un poco.
+얼굴을 찾지 못했어요. 얼굴이 보이는 다른 사진을 선택해주세요.¦No face found. Choose another photo with a visible face.¦顔を検出できませんでした。顔が見える別の写真を選んでください。¦未检测到人脸，请选择面部清晰的其他照片。¦No se encontró un rostro. Elige otra foto donde se vea la cara.
+얼굴이 여러 명 보여요. 한 사람만 나온 사진을 선택해주세요.¦Multiple faces found. Choose a photo of one person.¦複数の顔が見えます。1人だけ写った写真を選んでください。¦检测到多张人脸，请选择只有一人的照片。¦Hay varios rostros. Elige una foto de una sola persona.
+얼굴 위치를 정확히 확인하지 못했어요. 눈과 입이 잘 보이는 다른 사진을 선택해주세요.¦Couldn't locate the face reliably. Choose a photo with clear eyes and lips.¦顔の位置を正確に確認できませんでした。目と口がよく見える別の写真を選んでください。¦无法准确定位面部，请选择眼睛和嘴部清晰的其他照片。¦No se pudo localizar bien el rostro. Elige una foto con ojos y labios visibles.
+얼굴이 너무 작게 보여요. 얼굴 부분을 잘라내거나 더 가까이 찍은 사진을 선택해주세요.¦The face is too small. Crop around it or choose a closer photo.¦顔が小さすぎます。顔を切り抜くか、近くで撮った写真を選んでください。¦面部太小，请裁剪面部区域或选择更近的照片。¦El rostro es demasiado pequeño. Recorta la foto o elige una más cercana.
+얼굴 일부가 사진 밖으로 잘려 있어요. 이마부터 턱까지 보이는 사진을 선택해주세요.¦Part of the face is cropped. Choose a photo showing forehead to chin.¦顔の一部が切れています。額からあごまで見える写真を選んでください。¦部分面部被裁切，请选择额头到下巴完整可见的照片。¦Parte del rostro está recortada. Elige una foto de la frente a la barbilla.
+양쪽 눈 위치를 정확히 확인하지 못했어요. 정면 사진을 선택해주세요.¦Couldn't locate both eyes. Choose a front-facing photo.¦両目の位置を確認できませんでした。正面の写真を選んでください。¦无法准确定位双眼，请选择正面照片。¦No se pudieron localizar ambos ojos. Elige una foto de frente.
+사진이 많이 돌아가 있어요. 사진을 바르게 회전한 뒤 다시 선택해주세요.¦The photo is rotated too far. Rotate it upright and try again.¦写真が大きく回転しています。向きを直して選び直してください。¦照片旋转角度过大，请转正后重新选择。¦La foto está demasiado girada. Ponla vertical y vuelve a elegirla.
+얼굴이 옆으로 많이 돌아가 있어요. 양쪽 눈과 입이 보이는 정면 사진을 선택해주세요.¦The face is turned too far. Choose a front-facing photo with both eyes and lips visible.¦顔が横を向きすぎています。両目と口が見える正面の写真を選んでください。¦面部侧转过大，请选择双眼和嘴部可见的正面照片。¦El rostro está demasiado de lado. Elige una foto frontal con ambos ojos y labios visibles.
+고개를 위아래로 많이 움직인 사진이에요. 눈높이에서 정면을 바라본 사진을 선택해주세요.¦The head is tilted too far up or down. Choose a photo taken at eye level.¦顔が上下に傾きすぎています。目の高さから撮った正面の写真を選んでください。¦抬头或低头角度过大，请选择平视正面的照片。¦La cabeza está demasiado inclinada. Elige una foto de frente a la altura de los ojos.
+눈이 감겨 있거나 눈 위치가 불확실해 눈 화장은 꺼두었어요.¦Eye makeup is disabled because the eyes are closed or unclear.¦目が閉じているか位置が不明なため、アイメイクを無効にしました。¦眼睛闭合或位置不清，已禁用眼妆。¦El maquillaje de ojos está desactivado porque están cerrados o no se ven bien.
+입술 위치가 불확실해 립스틱은 꺼두었어요.¦Lipstick is disabled because the lips could not be located.¦唇の位置が不明なため、リップを無効にしました。¦嘴唇位置不清，已禁用口红。¦El labial está desactivado porque no se localizaron los labios.
+머리카락 영역이 충분히 보이지 않아 헤어 변경은 꺼두었어요. 다른 메이크업은 사용할 수 있어요.¦Hair color is disabled because not enough hair is visible. Other makeup is available.¦髪の領域が十分に見えないためヘアカラーは無効です。他のメイクは使えます。¦可见头发区域不足，已禁用染发，其他妆容仍可使用。¦El color de cabello está desactivado porque no se ve suficiente pelo. Puedes usar otros maquillajes.
+피부·헤어 기능을 불러오지 못했어요. 다른 메이크업은 사용할 수 있어요. 다시 시도할 수 있어요.¦Couldn't load skin and hair tools. Other makeup is available; you can try again.¦肌と髪の機能を読み込めませんでした。他のメイクは使用できます。再試行も可能です。¦无法加载皮肤和头发功能，可使用其他妆容或重试。¦No se cargaron las herramientas de piel y cabello. Puedes usar otras o reintentarlo.
+홍채 위치를 충분히 확인하지 못해 렌즈 기능을 꺼두었어요. 눈이 잘 보이는 사진을 선택해주세요.¦Contacts are disabled because the irises could not be located reliably. Choose a photo with clear eyes.¦虹彩の位置を確認できないため、カラコンは無効です。目がよく見える写真を選んでください。¦无法准确定位虹膜，已禁用美瞳，请选择眼睛清晰的照片。¦Las lentes están desactivadas porque no se localizaron bien los iris. Elige una foto con ojos claros.
+눈썹의 명암을 충분히 확인하지 못했어요. 눈썹이 잘 보이는 사진을 선택해주세요.¦Couldn't detect the brows clearly. Choose a photo with visible eyebrows.¦眉を十分に確認できませんでした。眉がよく見える写真を選んでください。¦无法清晰识别眉毛，请选择眉毛可见的照片。¦No se detectaron bien las cejas. Elige una foto donde se vean.
+사진 분석을 완료하지 못했어요. 다시 시도하거나 다른 사진을 선택해주세요.¦Couldn't finish photo analysis. Try again or choose another photo.¦写真の解析を完了できませんでした。再試行するか別の写真を選んでください。¦无法完成照片分析，请重试或选择其他照片。¦No se completó el análisis. Reinténtalo o elige otra foto.
+이 브라우저에서는 얼굴 분석을 실행할 수 없어요. 최신 Chrome 또는 Safari에서 다시 열어주세요.¦Face analysis is unavailable in this browser. Open the page in the latest Chrome or Safari.¦このブラウザでは顔解析を実行できません。最新のChromeまたはSafariで開いてください。¦此浏览器不支持人脸分析，请使用最新版 Chrome 或 Safari。¦Este navegador no admite el análisis facial. Abre la página en Chrome o Safari actualizados.
+얼굴 분석 기능을 불러오지 못했어요. 연결을 확인하고 다시 시도해주세요. 사진의 문제는 아니에요.¦Couldn't load face analysis. Check your connection and try again. Your photo is not the problem.¦顔解析を読み込めませんでした。接続を確認して再試行してください。写真が原因ではありません。¦无法加载人脸分析，请检查连接后重试。并非照片的问题。¦No se cargó el análisis facial. Revisa la conexión e inténtalo de nuevo. No es un problema de tu foto.
+사진을 읽을 수 없어요. 다른 사진을 선택해주세요.¦Couldn't read this photo. Choose another one.¦写真を読み込めません。別の写真を選んでください。¦无法读取照片，请选择其他照片。¦No se pudo leer esta foto. Elige otra.
+JPG, PNG, WebP 사진을 선택해주세요.¦Choose a JPG, PNG or WebP photo.¦JPG、PNG、WebPの写真を選んでください。¦请选择 JPG、PNG 或 WebP 照片。¦Elige una foto JPG, PNG o WebP.
+20MB 이하의 사진을 선택해주세요.¦Choose a photo under 20 MB.¦20MB以下の写真を選んでください。¦请选择不超过20MB的照片。¦Elige una foto de menos de 20 MB.
+다른 사진이 필요해요¦Choose a different photo¦別の写真が必要です¦需要其他照片¦Elige otra foto
+일부 기능만 사용할 수 있어요¦Some tools are unavailable¦一部の機能のみ利用可能です¦部分功能不可用¦Algunas herramientas no están disponibles
+분석 기능을 준비하지 못했어요¦Couldn't prepare analysis¦解析を準備できませんでした¦无法准备分析¦No se pudo preparar el análisis
+브라우저를 확인해주세요¦Check your browser¦ブラウザを確認してください¦请检查浏览器¦Revisa tu navegador
+사진 분석을 완료하지 못했어요¦Couldn't analyze photo¦写真を解析できませんでした¦无法分析照片¦No se pudo analizar la foto
+내 사진을 선택해 메이크업을 적용해요.¦Choose your photo to try makeup.¦自分の写真を選んでメイクを試します。¦选择自己的照片来试妆。¦Elige tu foto para probar maquillaje.
+구분선을 움직여 원본과 적용 후를 비교해요.¦Move the divider to compare before and after.¦区切り線を動かして適用前後を比較します。¦移动分隔线对比前后效果。¦Mueve la línea para comparar el antes y el después.
+피부·립스틱·블러셔·눈 화장·헤어를 골라 색상과 옵션을 조절해요.¦Choose skin, lips, blush, eyes or hair, then adjust colors and options.¦肌・リップ・チーク・目・髪を選び、色や設定を調整します。¦选择肌肤、口红、腮红、眼妆或头发，调整颜色和选项。¦Elige piel, labios, colorete, ojos o cabello y ajusta colores y opciones.
+완성한 결과를 사진으로 저장해요.¦Save your finished look as a photo.¦仕上がりを写真として保存します。¦将完成的效果保存为照片。¦Guarda el resultado como foto.
+광고 시청 후 사진을 저장해요. 광고를 제공할 수 없으면 광고 없이 저장해요.¦Complete an ad to save. If no ad is available, save without one.¦広告の視聴後に保存します。広告を提供できない場合は広告なしで保存します。¦看完广告后保存，无法提供广告时可直接保存。¦Completa un anuncio para guardar. Si no hay anuncios, se guarda sin uno.
+색상이 이상하게 보이나요?¦Do the colors look wrong?¦色の表示がおかしいですか？¦颜色显示异常？¦¿Los colores se ven mal?
+삼성 인터넷에서 색상표가 어둡거나 다르게 보이면 아래 설정을 확인해주세요.¦If colors look dark or different in Samsung Internet, check these settings.¦Samsung Internetで色が暗い場合は、次の設定を確認してください。¦若三星浏览器中的色板偏暗或异常，请检查以下设置。¦Si los colores se ven oscuros o distintos en Samsung Internet, revisa estos ajustes.
+삼성 인터넷 → ☰ → 설정¦Samsung Internet → ☰ → Settings¦Samsung Internet → ☰ → 設定¦三星浏览器 → ☰ → 设置¦Samsung Internet → ☰ → Ajustes
+웹페이지 보기 및 스크롤 방식 → 다크 모드¦Web page view and scrolling → Dark mode¦Webページの表示とスクロール → ダークモード¦网页显示和滚动方式 → 深色模式¦Vista y desplazamiento de páginas → Modo oscuro
+‘웹 콘텐츠에 다크 모드 강제 적용’ 끄기¦Turn off “Force dark mode on web content”¦「Webコンテンツにダークモードを強制適用」をオフ¦关闭“强制网页内容使用深色模式”¦Desactiva «Forzar modo oscuro en contenido web»
+버전에 따라 이름이 다르면 메뉴의¦If the labels differ in your version, choose¦バージョンによって名称が異なる場合は¦若版本中的名称不同，请选择菜单中的¦Si tu versión usa otros nombres, elige
+‘밝은 웹페이지’ 또는 ‘밝은 화면 모드’¦“Light web pages” or “Light mode”¦「明るいWebページ」または「ライトモード」¦“浅色网页”或“浅色模式”¦«Páginas claras» o «Modo claro»
+)를 선택해주세요.¦.¦を選んでください。¦。¦.
+사진 확대 보기¦Expanded photo¦写真の拡大表示¦放大查看照片¦Foto ampliada
+사진 확대 보기 닫기¦Close expanded photo¦拡大表示を閉じる¦关闭放大查看¦Cerrar foto ampliada
+사진 배율과 위치 초기화¦Reset zoom and position¦倍率と位置をリセット¦重置缩放与位置¦Restablecer zoom y posición
+사진 확대 및 축소¦Photo zoom¦写真の拡大・縮小¦照片缩放¦Zoom de foto
+사진 확대¦Zoom in¦写真を拡大¦放大照片¦Acercar foto
+사진 축소¦Zoom out¦写真を縮小¦缩小照片¦Alejar foto
+사진과 색상표 영역 크기 조절¦Resize photo and palette areas¦写真とパレットの領域調整¦调整照片和色板区域¦Ajustar áreas de foto y paleta
+사진 보기 방식¦Photo view¦写真の表示方法¦照片显示方式¦Vista de foto
+사용자가 선택한 사진 미리보기¦Preview of your selected photo¦選んだ写真のプレビュー¦所选照片预览¦Vista previa de tu foto
+메이크업을 체험할 수 있는 정면 샘플 얼굴¦Front-facing sample for makeup preview¦メイク体験用の正面サンプル写真¦用于试妆的正面示例照片¦Foto frontal de muestra para probar maquillaje
+메이크업 비교 및 편집¦Compare and edit makeup¦メイクの比較と編集¦对比与编辑妆容¦Comparar y editar maquillaje
+메이크업 부위¦Makeup area¦メイクの部位¦化妆部位¦Zona de maquillaje
+메이크업 조절¦Makeup settings¦メイクの調整¦妆容调整¦Ajustes de maquillaje
+피부 메이크업¦Skin makeup¦肌のメイク¦底妆¦Maquillaje de piel
+눈 화장 종류¦Eye makeup tool¦アイメイクの種類¦眼妆类型¦Herramienta de ojos
+다음 눈 화장 메뉴 보기¦Next eye tools¦次のアイメニュー¦查看后续眼妆菜单¦Más herramientas de ojos
+이전 눈 화장 메뉴 보기¦Previous eye tools¦前のアイメニュー¦查看前面的眼妆菜单¦Herramientas anteriores de ojos
+원본과 적용 후 비교 위치¦Before/after divider position¦適用前後の比較位置¦前后对比分隔位置¦Posición de comparación antes/después
+컬러 렌즈 초기화¦Reset contacts¦カラコンをリセット¦重置美瞳¦Restablecer lentes
+오늘의 나에게, 어떤 색이 어울릴까?¦Which color suits you today?¦今日はどんな色が似合う？¦今天哪种颜色适合你？¦¿Qué color te favorece hoy?
+색을 고르고, 가볍게 바꿔보세요. 마음에 드는 조합을 찾을 때까지.¦Try colors and find your favorite combination.¦色を選んで、好きな組み合わせを見つけましょう。¦试试不同颜色，找到喜欢的搭配。¦Prueba colores hasta encontrar tu combinación favorita.
+화색 | 내 사진으로 메이크업 미리보기¦HWASAEK | Makeup preview on your photo¦HWASAEK | 自分の写真でメイク体験¦HWASAEK | 用自己的照片试妆¦HWASAEK | Prueba maquillaje en tu foto
+확인 중¦Checking¦確認中¦检查中¦Comprobando
+확인 필요¦Needs checking¦確認が必要¦待检查¦Pendiente
+분석 대기¦Waiting for analysis¦解析待ち¦等待分析¦Esperando análisis
+선택 및 이동¦Select and move¦選択して移動¦选择并移动¦Seleccionar y mover
+개¦ marks¦個¦颗¦ lunares
+가지¦ shades¦色¦色¦ tonos
+`.trim().split('\n')){const [source,...values]=row.split('¦').map(s=>s.replaceAll('\\n','\n'));if(values.length!==4)throw new Error('Invalid translation: '+source);window.HwasaekMessages[source]=values;}
+// Keep significant suffix spacing outside the trimmed message table.
+window.HwasaekMessages['호 ']=[' ',' ','号 ',' '];

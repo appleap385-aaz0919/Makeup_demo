@@ -22,7 +22,7 @@ final class AppPopup extends FrameLayout {
         super(host.getContext());this.host=host;this.onClose=onClose;
         setBackgroundColor(0x6617101d);setClickable(true);setFocusable(true);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
-        setAccessibilityPaneTitle(title);
+        setAccessibilityPaneTitle(NativeStrings.t(title));
         ScrollView scroll=new ScrollView(getContext()){
             @Override protected void onMeasure(int width,int height){
                 int limit=Math.max(dp(160),host.getHeight()-dp(40));
@@ -42,10 +42,10 @@ final class AppPopup extends FrameLayout {
     private int dp(int n){return Math.round(getResources().getDisplayMetrics().density*n);}
     private GradientDrawable shape(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
     private TextView text(String value,int size,int color){
-        TextView t=new TextView(getContext());SpannableString copy=new SpannableString(value);
+        value=NativeStrings.t(value);TextView t=new TextView(getContext());SpannableString copy=new SpannableString(value);
         // Android's default CJK line breaker can split a Korean word in the middle.
         java.util.regex.Matcher words=java.util.regex.Pattern.compile("\\S+").matcher(value);
-        while(words.find())copy.setSpan(new ReplacementSpan(){
+        while(NativeStrings.language().equals("ko")&&words.find())copy.setSpan(new ReplacementSpan(){
             @Override public int getSize(Paint paint,CharSequence text,int start,int end,Paint.FontMetricsInt metrics){if(metrics!=null)paint.getFontMetricsInt(metrics);return (int)Math.ceil(paint.measureText(text,start,end));}
             @Override public void draw(Canvas canvas,CharSequence text,int start,int end,float x,int top,int y,int bottom,Paint paint){canvas.drawText(text,start,end,x,y,paint);}
         },words.start(),words.end(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -54,15 +54,20 @@ final class AppPopup extends FrameLayout {
     private void add(View view,int top){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.topMargin=dp(top);content.addView(view,p);}
     void detail(String value){add(text(value,13,0xff75647c),16);}
     void action(String label,Runnable click){
-        Button b=new Button(getContext());b.setText(label);b.setTextSize(16);b.setTypeface(null,Typeface.BOLD);b.setAllCaps(false);b.setTextColor(0xffffffff);b.setMinHeight(dp(52));b.setMinimumHeight(dp(52));b.setPadding(dp(12),dp(8),dp(12),dp(8));
+        Button b=new Button(getContext());b.setText(NativeStrings.t(label));b.setTextSize(16);b.setTypeface(null,Typeface.BOLD);b.setAllCaps(false);b.setTextColor(0xffffffff);b.setMinHeight(dp(52));b.setMinimumHeight(dp(52));b.setPadding(dp(12),dp(8),dp(12),dp(8));
         b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33ffffff),shape(0xff5b21b6,13),null));b.setElevation(0);
         b.setOnClickListener(v->{close();click.run();});add(b,24);
     }
     void secondary(String label,Runnable click){TextView link=link(label,click);add(link,5);}
+    void choice(String label,boolean selected,Runnable click){
+        RadioButton button=new RadioButton(getContext());button.setText(label);button.setTextSize(16);button.setTextColor(0xff493951);
+        button.setButtonTintList(ColorStateList.valueOf(0xff5b21b6));button.setChecked(selected);button.setMinHeight(dp(48));
+        button.setOnClickListener(v->click.run());add(button,4);
+    }
     void actions(String primary,Runnable primaryClick,String secondary,Runnable secondaryClick){
         LinearLayout row=new LinearLayout(getContext());row.setGravity(Gravity.CENTER_VERTICAL);
         for(int i=0;i<2;i++){
-            boolean filled=i==0;Button b=new Button(getContext());b.setText(filled?primary:secondary);b.setTextSize(15);b.setAllCaps(false);b.setTypeface(null,Typeface.BOLD);b.setTextColor(filled?0xffffffff:0xff5b21b6);
+            boolean filled=i==0;Button b=new Button(getContext());b.setText(NativeStrings.t(filled?primary:secondary));b.setTextSize(15);b.setAllCaps(false);b.setTypeface(null,Typeface.BOLD);b.setTextColor(filled?0xffffffff:0xff5b21b6);
             b.setMinHeight(dp(52));b.setMinimumHeight(dp(52));b.setPadding(dp(12),dp(8),dp(12),dp(8));b.setElevation(0);
             GradientDrawable background=shape(filled?0xff5b21b6:0x00000000,13);if(!filled)background.setStroke(dp(1),0xffbda6d8);
             b.setBackground(new RippleDrawable(ColorStateList.valueOf(filled?0x33ffffff:0x145b21b6),background,shape(0xffffffff,13)));

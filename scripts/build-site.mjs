@@ -1,12 +1,13 @@
 import { access, cp, mkdir, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import './prepare-i18n.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'dist');
 const files = [
   'index.html', 'app.js', 'native-app.js', 'face-quality.js', 'photo-engine.js',
-  'photo-worker.js', 'photo-zoom.js', 'color-palettes.js', 'onboarding.js',
+  'photo-worker.js', 'photo-zoom.js', 'color-palettes.js', 'onboarding.js', 'i18n.js', 'locales',
   ...(await readdir(root)).filter(name => name.endsWith('.css')),
   'privacy.html', 'terms.html', 'support.html', 'android-release.json', 'app-ads.txt', 'assets', 'vendor'
 ];
