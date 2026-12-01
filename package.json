@@ -11,6 +11,7 @@
     "prepare:models": "node scripts/prepare-models.mjs",
     "test": "node --test scripts/face-quality.test.cjs scripts/i18n.test.cjs",
     "verify:i18n": "node scripts/verify-i18n.mjs",
+    "verify:info": "node scripts/verify-info.mjs",
     "verify:ui": "node scripts/verify-ui.mjs",
     "verify:real": "node scripts/verify-real.mjs"
   }

@@ -54,11 +54,14 @@
     observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:translatedAttributes});
     // The app uses its native information layer; standalone pages get the same five choices.
     if(!window.HwasaekApp?.isAndroid){
-      const select=document.createElement('select');select.className='language-select';select.setAttribute('aria-label','언어');
+      const embedded=document.getElementById('info-language');
+      const select=embedded||document.createElement('select');select.className='language-select';select.setAttribute('aria-label','언어');
       languages.forEach((code,i)=>{const option=document.createElement('option');option.value=code;option.textContent=names[i];option.lang=code;option.translate=false;select.append(option);});select.value=language;
       select.addEventListener('change',()=>setLanguage(select.value));
-      (document.querySelector('.onboarding-actions')||document.querySelector('main nav')||document.querySelector('main')).append(select);
-      document.addEventListener('hwasaek:languagechange',()=>{select.value=language;});
+      if(!embedded)(document.querySelector('main nav')||document.querySelector('main')).append(select);
+      const fit=()=>{if(!embedded)return;const measure=document.createElement('canvas').getContext('2d');measure.font=getComputedStyle(select).font;select.style.width=Math.ceil(measure.measureText(names[languages.indexOf(language)]).width+23)+'px';};
+      fit();document.fonts?.ready.then(fit);
+      document.addEventListener('hwasaek:languagechange',()=>{select.value=language;fit();});
     }
   });
 })();

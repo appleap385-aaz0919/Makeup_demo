@@ -45,13 +45,24 @@ public class LocalizationTest {
                 js(scenario,"activeTab='lip';state.lip.color=lips[0];state.lip.intensity=67;render()");
                 String state=js(scenario,"JSON.stringify(state)");
                 for(int i=0;i<NativeStrings.CODES.length;i++){
+                    if(i<2){device.executeShellCommand("wm size "+(i==0?"640x1600":"720x1600"));Thread.sleep(700);}
                     String code=NativeStrings.CODES[i];js(scenario,"document.getElementById('show-onboarding').click()");
-                    click(NativeStrings.t("언어")+" · "+NativeStrings.name());
+                    click(NativeStrings.name());
                     assertEquals("Exactly five language choices",5,device.findObjects(By.clazz("android.widget.RadioButton")).size());
                     screenshot(scenario,"choices-before-"+code);
                     click(NativeStrings.NAMES[i]);waitJs(scenario,"document.documentElement.lang==='"+code+"'",10);
                     assertEquals(code,NativeStrings.language());assertEquals(state,js(scenario,"JSON.stringify(state)"));
-                    screenshot(scenario,"info-"+code);click(NativeStrings.t("닫기"));
+                    screenshot(scenario,"info-"+code);
+                    UiObject2 privacy=device.findObject(By.text(NativeStrings.t("개인정보 처리방침"))),terms=device.findObject(By.text(NativeStrings.t("이용약관"))),language=device.findObject(By.text(NativeStrings.name()));
+                    assertNotNull(privacy);assertNotNull(terms);assertNotNull(language);
+                    assertTrue("Footer policies share a row",Math.abs(privacy.getVisibleBounds().centerY()-terms.getVisibleBounds().centerY())<=1);
+                    assertTrue("Language shares the policy row",Math.abs(privacy.getVisibleBounds().centerY()-language.getVisibleBounds().centerY())<=1);
+                    assertTrue("Language retains a 44dp touch target",language.getVisibleBounds().height()>=Math.round(44*context.getResources().getDisplayMetrics().density));
+                    assertTrue("Language control fits the screen",language.getVisibleBounds().right<=device.getDisplayWidth());
+                    scenario.onActivity(a->{for(String label:NativeStrings.language().equals("ko")?new String[]{NativeStrings.name(),"개인정보 처리방침","이용약관"}:new String[]{NativeStrings.name()}){java.util.ArrayList<android.view.View> views=new java.util.ArrayList<>();a.getWindow().getDecorView().findViewsWithText(views,label,android.view.View.FIND_VIEWS_WITH_TEXT);for(android.view.View view:views)if(view instanceof android.widget.TextView&&((android.widget.TextView)view).getText().toString().equals(label))assertEquals("Footer label stays on one line: "+label,1,((android.widget.TextView)view).getLineCount());}});
+                    UiObject2 metadata=device.findObject(By.textContains("appleap385@gmail.com"));assertNotNull(metadata);
+                    assertTrue("Footer immediately precedes contact metadata",language.getVisibleBounds().bottom<=metadata.getVisibleBounds().top);
+                    click(NativeStrings.t("닫기"));
                     js(scenario,"document.getElementById('save-button').click()");
                     assertNotNull(device.wait(Until.findObject(By.text(NativeStrings.t("사진을 저장할까요?"))),10000));
                     screenshot(scenario,"save-"+code);click(NativeStrings.t("취소"));
@@ -61,6 +72,7 @@ public class LocalizationTest {
                     js(scenario,"activeTab='lip';render()");
                 }
             }
+            if("true".equals(InstrumentationRegistry.getArguments().getString("footerOnly")))return;
             for(String code:NativeStrings.CODES){
                 NativeStrings.setLanguage(code);
                 try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(intent)){

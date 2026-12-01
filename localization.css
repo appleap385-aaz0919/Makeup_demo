@@ -1,5 +1,22 @@
 .language-select{font:inherit;font-size:14px;min-height:44px;padding:8px 12px;border:1px solid #c7b0e4;border-radius:10px;color:#5b21b6;background:white;max-width:100%}
-.onboarding-actions{flex-wrap:wrap;gap:10px}.onboarding-actions .language-select{flex-basis:100%;margin-top:4px}
+.onboarding-actions{flex-wrap:wrap;gap:10px}
+#info-dialog{box-sizing:border-box;width:calc(100% - 44px);max-width:360px;padding:28px 24px 16px;border:0;border-radius:22px;background:#fff;color:#302039;box-shadow:0 16px 50px #17101d26}
+#info-dialog::backdrop{background:#17101d66;backdrop-filter:none}
+#info-dialog h2{margin:0;font-family:inherit;font-size:24px;font-weight:700;line-height:1.4;letter-spacing:-.4px}
+#info-dialog>p:not(.info-metadata){margin:14px 0 0;font-size:17px;line-height:1.6;color:#493951;word-break:normal}
+.info-actions{display:flex;gap:10px;margin-top:24px}
+.info-actions button{flex:1;min-width:0;min-height:52px;border:1px solid #5b21b6;border-radius:13px;background:#5b21b6;color:white;font-family:inherit;font-size:15px;font-weight:700;line-height:1.3;padding:8px 12px;cursor:pointer}
+.info-actions #info-close{border-color:#bda6d8;background:transparent;color:#5b21b6}
+.info-links{display:flex;align-items:center;gap:4px;margin-top:14px;font-size:12px;line-height:1.4;color:#75647c}
+html[lang="ko"] .info-links>a{white-space:nowrap;flex-shrink:0}
+html[lang="ko"] #info-dialog h2,html[lang="ko"] #info-description{word-break:keep-all;overflow-wrap:break-word}
+.info-links>a{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;text-decoration:none;color:inherit}
+.info-separator{flex:0 0 1px;height:12px;background:#d7cddd}
+.info-language{position:relative;flex:0 0 auto;max-width:100%;display:flex;align-items:center}
+.info-language .language-select{appearance:none;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;min-height:44px;max-width:100%;padding:0 19px 0 0;cursor:pointer}
+.info-language svg{position:absolute;right:0;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#info-dialog .info-metadata{margin:4px 0 0;font-size:12px;line-height:1.5;color:#75647c;overflow-wrap:anywhere}
+#info-dialog :focus-visible{outline:2px solid #5b21b6;outline-offset:3px}
 html:not([lang="ko"]) .brand-name{font-size:18px;letter-spacing:0}html:not([lang="ko"]) .brand-name small{display:none}
 html:not([lang="ko"]) button,html:not([lang="ko"]) label{overflow-wrap:anywhere}
 html:not([lang="ko"]) .tool-options button,html:not([lang="ko"]) .skin-tools button{white-space:normal}

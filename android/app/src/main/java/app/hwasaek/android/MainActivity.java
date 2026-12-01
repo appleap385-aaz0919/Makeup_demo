@@ -221,9 +221,8 @@ public class MainActivity extends ComponentActivity {
     private void showInfo(){
         AppPopup info=modal("화색에 오신 걸 환영해요","내 사진에 메이크업과 헤어 색상을 적용하고, 전후 모습을 비교할 수 있어요.");
         info.actions("사용 방법",()->web.evaluateJavascript("window.HwasaekTour.open()",null),"닫기",()->{});
-        info.policyLinks(()->openUrl(policyUrl("privacy.html")),()->openUrl(policyUrl("terms.html")));
-        info.secondary(NativeStrings.t("언어")+" · "+NativeStrings.name(),this::showLanguages);
         if(consent.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED)info.secondary("광고 개인정보 설정",this::showPrivacyOptions);
+        info.infoLinks(()->openUrl(policyUrl("privacy.html")),()->openUrl(policyUrl("terms.html")),NativeStrings.name(),this::showLanguages);
         info.metadata("appleap385@gmail.com · "+NativeStrings.t("버전")+" "+BuildConfig.VERSION_NAME);
     }
     private void showLanguages(){

@@ -69,7 +69,7 @@ try {
   for(const [width,height] of [[375,667],[440,956],[768,1024],[1440,900]]){
     await evaluate("document.getElementById('onboarding-close').click()");
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<=800});
-    await click('#show-onboarding');
+    await click('#show-onboarding');await click('#info-guide');
     for(let step=0;step<3;step++){
       await waitFor("document.getElementById('onboarding-card').style.visibility === 'visible'");
       await new Promise(r=>setTimeout(r,220));
@@ -93,7 +93,7 @@ try {
   for(let i=0;i<360;i++){if(await evaluate("document.readyState==='complete' && typeof livePhoto!=='undefined' && Boolean(livePhoto)"))break;await new Promise(r=>setTimeout(r,250));}
   assert.equal(await evaluate("document.getElementById('onboarding-dialog').open"),false,'Returning visit does not show either onboarding');
   assert.equal(await evaluate("localStorage.getItem('hwasaek.onboarding.v1')"),'seen','Rename migrates the existing visitor preference');
-  await click('#show-onboarding');assert.equal(await evaluate("document.getElementById('onboarding-dialog').open"),true,'Help replays from first step on returning visits');
+  await click('#show-onboarding');await click('#info-guide');assert.equal(await evaluate("document.getElementById('onboarding-dialog').open"),true,'Help replays from first step on returning visits');
   await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
   await waitFor("!document.getElementById('onboarding-dialog').open");
   for(const width of [320,375,440]){

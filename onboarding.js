@@ -96,7 +96,12 @@
   document.getElementById('onboarding-close').addEventListener('click',close);
   next.addEventListener('click',()=>{if(page===pages.length-1)close();else{page++;renderPage();}});
   back.addEventListener('click',()=>{if(page>0){page--;renderPage();}});
-  help.addEventListener('click',open);
+  const info=document.getElementById('info-dialog');
+  function showInfo(){info.showModal();document.getElementById('info-guide').focus();}
+  info.addEventListener('close',()=>help.focus({preventScroll:true}));
+  document.getElementById('info-close').addEventListener('click',()=>info.close());
+  document.getElementById('info-guide').addEventListener('click',()=>{info.close();open();});
+  help.addEventListener('click',inApp?open:showInfo);
   window.HwasaekTour={open};
   window.addEventListener('resize',schedule,{passive:true});
   window.visualViewport?.addEventListener('resize',schedule,{passive:true});

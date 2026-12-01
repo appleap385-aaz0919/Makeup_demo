@@ -32,7 +32,7 @@
 </head>
 <body>
   <header class="header">
-    <div class="brand-area"><a class="brand" href="./" aria-label="화색 홈"><span class="brand-symbol" aria-hidden="true"><img src="assets/logo.svg" alt="" width="45" height="45"></span><span class="brand-name">화색<small>HWASAEK</small></span></a><button id="show-onboarding" aria-label="사용 방법과 색상 안내 다시 보기" aria-haspopup="dialog" aria-controls="onboarding-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v7M12 17v.5"/></svg></button></div>
+    <div class="brand-area"><a class="brand" href="./" aria-label="화색 홈"><span class="brand-symbol" aria-hidden="true"><img src="assets/logo.svg" alt="" width="45" height="45"></span><span class="brand-name">화색<small>HWASAEK</small></span></a><button id="show-onboarding" aria-label="서비스 안내" aria-haspopup="dialog" aria-controls="info-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v7M12 17v.5"/></svg></button></div>
     <div class="preview-actions"><button class="text-button" id="photo-size-button" aria-haspopup="dialog" aria-controls="photo-dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg><span>확대</span></button><button class="text-button change-photo" id="upload-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 15l5-5 5 5 3-3 3 3"/><circle cx="16" cy="9" r="1"/></svg>사진 바꾸기</button></div>
   </header>
 
@@ -115,6 +115,16 @@
   </main>
 
   <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" hidden>
+  <dialog id="info-dialog" aria-labelledby="info-title" aria-describedby="info-description">
+    <h2 id="info-title">화색에 오신 걸 환영해요</h2>
+    <p id="info-description">내 사진에 메이크업과 헤어 색상을 적용하고, 전후 모습을 비교할 수 있어요.</p>
+    <div class="info-actions"><button id="info-guide">사용 방법</button><button id="info-close">닫기</button></div>
+    <nav class="info-links" aria-label="서비스 정책">
+      <a href="privacy.html">개인정보 처리방침</a><span class="info-separator" aria-hidden="true"></span><a href="terms.html">이용약관</a><span class="info-separator" aria-hidden="true"></span>
+      <span class="info-language"><select id="info-language" aria-label="언어"></select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></span>
+    </nav>
+    <p class="info-metadata">appleap385@gmail.com</p>
+  </dialog>
   <dialog id="onboarding-dialog" aria-labelledby="onboarding-title" aria-describedby="onboarding-description">
     <svg id="onboarding-mask" aria-hidden="true"></svg>
     <section class="onboarding-card" id="onboarding-card">

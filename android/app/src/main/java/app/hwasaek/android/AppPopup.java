@@ -76,10 +76,25 @@ final class AppPopup extends FrameLayout {
         }
         add(row,24);
     }
-    void policyLinks(Runnable privacy,Runnable terms){
+    void infoLinks(Runnable privacy,Runnable terms,String language,Runnable changeLanguage){
         LinearLayout row=new LinearLayout(getContext());row.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
-        row.addView(link("개인정보 처리방침",privacy),new LinearLayout.LayoutParams(-2,-2));
-        LinearLayout.LayoutParams gap=new LinearLayout.LayoutParams(-2,-2);gap.leftMargin=dp(12);row.addView(link("이용약관",terms),gap);
+        TextView[] links={link("개인정보 처리방침",privacy),link("이용약관",terms),link(language,changeLanguage)};
+        android.graphics.drawable.Drawable chevron=new android.graphics.drawable.Drawable(){
+            private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override public void draw(Canvas canvas){paint.setColor(0xff75647c);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(dp(1));paint.setStrokeCap(Paint.Cap.ROUND);paint.setStrokeJoin(Paint.Join.ROUND);android.graphics.Path path=new android.graphics.Path();path.moveTo(dp(2),dp(4));path.lineTo(dp(6),dp(8));path.lineTo(dp(10),dp(4));canvas.drawPath(path,paint);}
+            @Override public void setAlpha(int alpha){paint.setAlpha(alpha);}
+            @Override public void setColorFilter(android.graphics.ColorFilter filter){paint.setColorFilter(filter);}
+            @Override public int getOpacity(){return android.graphics.PixelFormat.TRANSLUCENT;}
+        };
+        chevron.setBounds(0,0,dp(12),dp(12));links[2].setCompoundDrawablesRelative(null,null,chevron,null);links[2].setCompoundDrawablePadding(dp(4));
+        links[2].setSingleLine(true);links[2].setMinHeight(dp(44));
+        links[2].setContentDescription(NativeStrings.t("언어")+": "+language);
+        for(int i=0;i<links.length;i++){
+            if(i>0){View separator=new View(getContext());separator.setBackgroundColor(0xffd7cddd);separator.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);LinearLayout.LayoutParams gap=new LinearLayout.LayoutParams(dp(1),dp(12));gap.setMargins(dp(4),0,dp(4),0);row.addView(separator,gap);}
+            links[i].setTextSize(12);links[i].setMinWidth(0);links[i].setPadding(0,0,0,0);links[i].setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+            float weight=links[i].getPaint().measureText(links[i].getText().toString())+dp(i==2?16:0);
+            row.addView(links[i],i==2?new LinearLayout.LayoutParams((int)Math.ceil(weight),-2):new LinearLayout.LayoutParams(0,-2,weight));
+        }
         add(row,14);
     }
     void metadata(String value){add(text(value,12,0xff75647c),4);}
