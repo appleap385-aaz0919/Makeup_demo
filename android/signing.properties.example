@@ -1,0 +1,4 @@
+storeFile=D:/private-backup/hwasaek-upload.jks
+storePassword=YOUR_PRIVATE_PASSWORD
+keyAlias=hwasaek-upload
+keyPassword=YOUR_PRIVATE_PASSWORD

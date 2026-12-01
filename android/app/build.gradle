@@ -4,6 +4,9 @@ def adsFile = rootProject.file('ads.properties')
 if (adsFile.exists()) adsFile.withInputStream { ads.load(it) }
 def appAdId = ads.getProperty('admobAppId', '')
 def rewardId = ads.getProperty('rewardedAdUnitId', '')
+def uploadSigning = new Properties()
+def signingFile = rootProject.file('signing.properties')
+if (signingFile.exists()) signingFile.withInputStream { uploadSigning.load(it) }
 
 android {
     namespace 'app.hwasaek.android'
@@ -17,12 +20,23 @@ android {
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     buildFeatures { buildConfig true }
+    signingConfigs {
+        upload {
+            if (signingFile.exists()) {
+                storeFile rootProject.file(uploadSigning.getProperty('storeFile'))
+                storePassword uploadSigning.getProperty('storePassword')
+                keyAlias uploadSigning.getProperty('keyAlias')
+                keyPassword uploadSigning.getProperty('keyPassword')
+            }
+        }
+    }
     buildTypes {
         debug {
             manifestPlaceholders = [admobAppId: appAdId ?: 'ca-app-pub-3940256099942544~3347511713']
             buildConfigField 'String', 'REWARDED_AD_UNIT_ID', '"ca-app-pub-3940256099942544/5224354917"'
         }
         release {
+            signingConfig signingConfigs.upload
             manifestPlaceholders = [admobAppId: appAdId]
             buildConfigField 'String', 'REWARDED_AD_UNIT_ID', '"' + rewardId + '"'
             minifyEnabled false
@@ -48,7 +62,14 @@ tasks.register('validateReleaseAds') {
         }
     }
 }
-tasks.configureEach { if (name == 'preReleaseBuild') dependsOn 'validateReleaseAds' }
+tasks.register('validateReleaseSigning') {
+    doLast {
+        if (!signingFile.exists() || ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].any { !uploadSigning.getProperty(it)?.trim() } || !rootProject.file(uploadSigning.getProperty('storeFile')).isFile()) {
+            throw new GradleException('Release requires an upload key configured in android/signing.properties. Never commit keys or passwords.')
+        }
+    }
+}
+tasks.configureEach { if (name == 'preReleaseBuild') dependsOn 'validateReleaseAds', 'validateReleaseSigning' }
 dependencies {
     implementation 'androidx.activity:activity:1.10.1'
     implementation 'androidx.webkit:webkit:1.14.0'
