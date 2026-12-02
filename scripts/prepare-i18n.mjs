@@ -5,7 +5,7 @@ const context=vm.createContext({window:{}});
 for(const file of ['ui','editor','colors','legal'])vm.runInContext(await readFile(`locales/${file}.js`,'utf8'),context);
 const messages=context.window.HwasaekMessages;
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll("'","\\'").replaceAll('"','\\"').replaceAll('\n','\\n');
-for(const [lang,index] of [['',-1],['en',0],['ja',1],['zh-rCN',2],['es',3]]){
+for(const [lang,index] of [['',-1],['ko',-1],['en',0],['ja',1],['zh-rCN',2],['es',3]]){
   const folder=`android/app/src/main/res/values${lang?'-'+lang:''}`;await mkdir(folder,{recursive:true});
   const rows=Object.entries(messages).map(([source,values])=>{
     if(values.length!==4||values.some(v=>typeof v!=='string'))throw new Error('Missing translation: '+source);

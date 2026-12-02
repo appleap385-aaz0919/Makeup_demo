@@ -20,3 +20,13 @@ The default sample now uses the same real model and renderer as uploaded photos.
 Use `android/README.md` for build and instrumentation commands. On this memory-limited PC, build and emulator tests sequentially; use a 1536 MB AVD and one Gradle worker. Confirm `sys.boot_completed=1`, working Wi-Fi and DNS before instrumentation. An emulator without a route looks like a production version-check failure. Resolve any System UI ANR before starting tests; avoid a second UIAutomator session while instrumentation is running.
 
 The `liveAd=true` instrumentation scenario uses Google's official test rewarded unit and verifies a new MediaStore image after the SDK reward and dismissal callbacks. Keep that evidence distinct from the separate injected-callback test. Only instrumentation temporarily clears FLAG_SECURE for UI evidence; the protected screenshot must remain black. Inspect final screenshots and verify that phone-to-tablet resizing preserves makeup state. Reset `wm size`/`wm density` and stop the owned emulator after collecting evidence.
+
+### Optimized Android builds
+
+Use the `qa` build type for `AndroidFlowsTest`: select it with `-PtestBuildType=qa` when building `assembleQa assembleQaAndroidTest`. It enables R8 with official test ads and Debug-only failure fixtures. Its keep rules retain reflection access and AndroidX/Kotlin classes shared with AndroidJUnitRunner; these rules are confined to QA. The flow tests use 320dpi so 720px means 360dp, and confirm the emulator's first immersive-mode system hint so it does not hide the SDK close button.
+
+Verify the actual signed release separately with the platform-only `ProductionSmokeInstrumentation`, which needs no test keep rules or AndroidX runner. Build `assembleReleaseAndroidTest -PtestBuildType=release -PtestRunner=app.hwasaek.android.ProductionSmokeInstrumentation`, install the release APK and its matching release test APK, then run `adb -e shell am instrument -w app.hwasaek.android.test/app.hwasaek.android.ProductionSmokeInstrumentation`. This checks production model/bridge/translation and cancellation paths without displaying production ads. APK signature changes between QA and release require removing the previous app from the owned emulator first; collect evidence before removal.
+
+In PowerShell, quote the whole dotted Gradle argument: `'-PtestRunner=app.hwasaek.android.ProductionSmokeInstrumentation'`.
+
+Read the instrumentation result text: adb can exit successfully even when tests fail. Keep failed attempts separately. When C: lacks temporary space, set process-local TEMP/TMP and the Gradle JVM's `java.io.tmpdir` to an ignored D: workspace folder. Keep Gradle and emulator runs sequential on this PC.

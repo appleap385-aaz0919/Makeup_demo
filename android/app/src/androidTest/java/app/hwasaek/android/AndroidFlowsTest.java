@@ -19,7 +19,12 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public class AndroidFlowsTest {
-    @Before public void useKoreanForExistingScenarios(){NativeStrings.setLanguage("ko");}
+    @Before public void useKoreanForExistingScenarios()throws Exception{
+        NativeStrings.setLanguage("ko");
+        device.executeShellCommand("wm density 320");
+        device.executeShellCommand("wm size 720x1280");
+        device.executeShellCommand("settings put secure immersive_mode_confirmations confirmed");
+    }
     private final UiDevice device=UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
     private final Context context=InstrumentationRegistry.getInstrumentation().getTargetContext();
     private Object field(Object target,String name)throws Exception{Field f=target.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(target);}
@@ -218,7 +223,7 @@ public class AndroidFlowsTest {
                 assertNotNull(device.wait(Until.findObject(By.text("화색에 오신 걸 환영해요")),5000));
                 assertNotNull(device.findObject(By.text("사용 방법")));
                 assertNotNull(device.findObject(By.text("닫기")));
-                UiObject2 metadata=device.findObject(By.textContains("appleap385@gmail.com · 버전 1.0.0"));assertNotNull(metadata);assertFalse(metadata.isClickable());
+                UiObject2 metadata=device.findObject(By.textContains("appleap385@gmail.com · 버전 "+BuildConfig.VERSION_NAME));assertNotNull(metadata);assertFalse(metadata.isClickable());
                 UiObject2 guide=device.findObject(By.text("사용 방법")),close=device.findObject(By.text("닫기"));
                 assertEquals("Guide and close buttons share one row",guide.getVisibleBounds().centerY(),close.getVisibleBounds().centerY());
                 assertNull(device.findObject(By.text("광고 개인정보 설정")));

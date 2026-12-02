@@ -15,11 +15,12 @@ android {
         applicationId 'app.hwasaek.android'
         minSdk 29
         targetSdk 36
-        versionCode 1
-        versionName '1.0.0'
-        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        versionCode 2
+        versionName '1.0.1'
+        testInstrumentationRunner providers.gradleProperty('testRunner').getOrElse('androidx.test.runner.AndroidJUnitRunner')
     }
     buildFeatures { buildConfig true }
+    testBuildType providers.gradleProperty('testBuildType').getOrElse('debug')
     signingConfigs {
         upload {
             if (signingFile.exists()) {
@@ -39,7 +40,20 @@ android {
             signingConfig signingConfigs.upload
             manifestPlaceholders = [admobAppId: appAdId]
             buildConfigField 'String', 'REWARDED_AD_UNIT_ID', '"' + rewardId + '"'
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+        // Runs the existing instrumentation against optimized code and official test ads.
+        // Reflection access is retained only here, never in the production release.
+        qa {
+            initWith debug
+            debuggable false
+            buildConfigField 'boolean', 'DEBUG', 'true'
+            matchingFallbacks = ['debug']
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'qa-rules.pro', 'instrumentation-rules.pro'
         }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -71,6 +85,8 @@ tasks.register('validateReleaseSigning') {
 }
 tasks.configureEach { if (name == 'preReleaseBuild') dependsOn 'validateReleaseAds', 'validateReleaseSigning' }
 dependencies {
+    implementation 'androidx.core:core:1.17.0'
+    implementation 'androidx.fragment:fragment:1.8.9'
     implementation 'androidx.activity:activity:1.10.1'
     implementation 'androidx.webkit:webkit:1.14.0'
     implementation 'com.google.android.gms:play-services-ads:25.5.0'

@@ -1,0 +1,15 @@
+<ko-KR>
+앱 코드를 최적화하고 Android 호환성을 개선했습니다.
+</ko-KR>
+<en-US>
+Optimized app code and improved Android compatibility.
+</en-US>
+<ja-JP>
+アプリのコードを最適化し、Androidとの互換性を改善しました。
+</ja-JP>
+<zh-CN>
+优化了应用代码，并改进了 Android 兼容性。
+</zh-CN>
+<es-ES>
+Optimizamos el código de la aplicación y mejoramos la compatibilidad con Android.
+</es-ES>

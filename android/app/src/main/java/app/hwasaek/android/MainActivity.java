@@ -61,8 +61,7 @@ public class MainActivity extends ComponentActivity {
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(),false);
-        getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+        androidx.core.view.WindowCompat.enableEdgeToEdge(getWindow());
         getWindow().setStatusBarContrastEnforced(false);getWindow().setNavigationBarContrastEnforced(false);
         androidx.core.view.WindowInsetsControllerCompat barsController=new androidx.core.view.WindowInsetsControllerCompat(getWindow(),getWindow().getDecorView());
         barsController.setAppearanceLightStatusBars(true);barsController.setAppearanceLightNavigationBars(true);
@@ -166,7 +165,7 @@ public class MainActivity extends ComponentActivity {
         worker.execute(()->{
             try{
                 JSONObject policy;
-                if(BuildConfig.DEBUG&&getIntent().getBooleanExtra("qa_update",false))policy=new JSONObject("{\"schemaVersion\":1,\"packageName\":\"app.hwasaek.android\",\"latestVersionCode\":2,\"minimumVersionCode\":2}");
+                if(BuildConfig.DEBUG&&getIntent().getBooleanExtra("qa_update",false))policy=new JSONObject().put("schemaVersion",1).put("packageName",getPackageName()).put("latestVersionCode",BuildConfig.VERSION_CODE+1).put("minimumVersionCode",BuildConfig.VERSION_CODE+1);
                 else {
                     if(BuildConfig.DEBUG&&getIntent().getBooleanExtra("qa_offline",false))throw new IOException();
                     HttpURLConnection connection=(HttpURLConnection)new URL(SITE+"/android-release.json").openConnection();
