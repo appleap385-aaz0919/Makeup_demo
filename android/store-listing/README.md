@@ -24,7 +24,7 @@
 
 Alpha 트랙: https://play.google.com/console/u/0/developers/8954951362422839820/app/4973917221004306981/tracks/4699523356734847913
 
-예정된 테스트 참여 주소: https://play.google.com/apps/testing/app.hwasaek.android . 아직 테스트 버전을 게시하지 않았으므로 현재 참여·설치가 가능하다고 안내하지 않습니다.
+테스트 참여 주소: https://play.google.com/apps/testing/app.hwasaek.android . 2026-12-02 심사 승인 후 게시 준비 상태의 19개 변경사항을 출시하고 Console의 '변경사항이 게시되었습니다'를 확인했습니다. 비공개 테스트 Alpha 배포를 시작했으며 Play 반영에는 시간이 걸릴 수 있습니다. 테스터는 먼저 Google Groups에 가입한 뒤 같은 Google 계정으로 이 링크에서 테스트 참여를 신청합니다. 그룹 가입만으로 Play 테스트 참여가 되는 것은 아닙니다.
 
 EU/EEA 출시 검토는 [GDPR_REVIEW.md](GDPR_REVIEW.md)에 정리했습니다. 검토에 따라 앱을 수정하거나 해당 국가를 제외하지는 않았습니다. 데이터 보안의 코드·공식 SDK 문서 근거와 미확인 사항은 [DATA_SAFETY_DRAFT.md](DATA_SAFETY_DRAFT.md)에 정리했습니다. 앱 사진의 기기 내 처리와 광고 SDK의 수집·공유를 구분합니다.
 
