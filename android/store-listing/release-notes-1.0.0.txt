@@ -1,0 +1,15 @@
+<ko-KR>
+화색의 첫 번째 버전입니다. 내 사진에서 메이크업과 헤어 컬러를 미리 확인하고 전후 모습을 비교해 보세요.
+</ko-KR>
+<en-US>
+Introducing HWASAEK. Preview makeup and hair colors on your photo and compare before and after.
+</en-US>
+<ja-JP>
+HWASAEKの初回リリースです。自分の写真でメイクやヘアカラーを試して、変更前と変更後を比べてみましょう。
+</ja-JP>
+<zh-CN>
+HWASAEK 首次发布。在自己的照片上尝试妆容与发色，对比调整前后的效果。
+</zh-CN>
+<es-ES>
+Presentamos HWASAEK. Prueba maquillaje y colores de cabello en tu foto y compara el antes y el después.
+</es-ES>
