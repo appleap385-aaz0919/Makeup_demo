@@ -205,6 +205,9 @@ try {
     assert.equal(await evaluate("document.getElementById('photo-zoom-value').textContent"),'100%');
     await evaluate("for(let i=0;i<20;i++)document.getElementById('photo-zoom-in').click()");
     assert.equal(await evaluate("document.getElementById('photo-zoom-value').textContent === '400%' && document.getElementById('photo-zoom-in').disabled"),true);
+    const fullComparison=await evaluate("(()=>{const v=document.querySelector('#photo-dialog .portrait-viewport').getBoundingClientRect(),l=document.getElementById('split-line').getBoundingClientRect(),c=getComputedStyle(document.getElementById('comparison-original')).clipPath;return {covers:l.top<=v.top+1&&l.bottom>=v.bottom-1,clip:c}})()");
+    assert(fullComparison.covers,'Comparison divider covers the full viewport at 400%');
+    assert.equal(await evaluate("(()=>{const f=$('portrait-frame').getBoundingClientRect(),v=document.querySelector('#photo-dialog .portrait-viewport').getBoundingClientRect();return f.height>=v.height||parseFloat(getComputedStyle($('portrait-frame')).getPropertyValue('--compare-top'))>0})()"),true,'Original clip extends to the viewport when the unscaled frame is shorter');
     await evaluate("for(let i=0;i<20;i++)document.getElementById('photo-zoom-out').click()");
     assert.equal(await evaluate("document.getElementById('photo-zoom-value').textContent === '50%' && document.getElementById('photo-zoom-out').disabled"),true);
     await evaluate("document.getElementById('photo-zoom-reset').click()");

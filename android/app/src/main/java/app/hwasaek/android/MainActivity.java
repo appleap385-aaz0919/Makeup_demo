@@ -31,6 +31,7 @@ public class MainActivity extends ComponentActivity {
     static final String HOME=ORIGIN+"/assets/web/index.html";
     static final String SITE="https://hwasaek.vercel.app";
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
+    private final ExecutorService photoWorker=Executors.newSingleThreadExecutor();
     private final Handler main=new Handler(Looper.getMainLooper());
     private WebView web;
     private FrameLayout root;
@@ -46,17 +47,45 @@ public class MainActivity extends ComponentActivity {
     private volatile boolean destroyed;
     private ConsentInformation consent;
     private ValueCallback<Uri[]> pickerCallback;
+    private volatile Uri selectedPhotoUri;
+    private File selectedPhotoFile;
+    private int photoGeneration;
     private SaveRequest saveRequest;
-    private enum AdStage { IDLE, CONSENT, INITIALIZING, LOADING, READY, UNAVAILABLE }
+    private SaveRequest exportAuthorization;
+    private enum AdStage { IDLE, CONSENT, CONSENT_FORM, INITIALIZING, LOADING, READY, UNAVAILABLE }
     private AdStage adStage=AdStage.IDLE;
     private RewardedAd cachedAd;
     private long cachedAdAt,adUnavailableAt;
     private int adGeneration;
     private boolean consentChecked,preloadRequested;
+    private static final long SAVE_AD_WAIT_MS=2500;
     private final Runnable refresh=new Runnable(){public void run(){if(adBusy)main.postDelayed(this,30000);else checkVersion();}};
     private final ActivityResultLauncher<PickVisualMediaRequest> picker=registerForActivityResult(
-        new ActivityResultContracts.PickVisualMedia(),uri->{if(pickerCallback!=null){pickerCallback.onReceiveValue(uri==null?null:new Uri[]{uri});pickerCallback=null;}}
+        new ActivityResultContracts.PickVisualMedia(),this::acceptPickedPhoto
     );
+
+    private void acceptPickedPhoto(Uri uri){
+        ValueCallback<Uri[]> callback=pickerCallback;pickerCallback=null;
+        if(callback==null)return;
+        final int generation=++photoGeneration;
+        if(uri==null){callback.onReceiveValue(null);return;}
+        photoWorker.execute(()->{
+            File prepared=null;
+            try{
+                prepared=SelectedPhoto.prepare(this,uri);final File photo=prepared;
+                main.post(()->{
+                    if(destroyed||generation!=photoGeneration){photo.delete();if(!destroyed)callback.onReceiveValue(null);return;}
+                    File previous=selectedPhotoFile;selectedPhotoFile=photo;
+                    selectedPhotoUri=androidx.core.content.FileProvider.getUriForFile(this,getPackageName()+".photos",photo);
+                    callback.onReceiveValue(new Uri[]{selectedPhotoUri});
+                    if(previous!=null)previous.delete();
+                });
+            }catch(IOException|RuntimeException error){
+                if(prepared!=null)prepared.delete();
+                main.post(()->{if(destroyed)return;callback.onReceiveValue(null);if(generation==photoGeneration)Toast.makeText(this,NativeStrings.t("사진을 읽을 수 없어요. 다른 사진을 선택해주세요."),Toast.LENGTH_LONG).show();});
+            }
+        });
+    }
 
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
@@ -100,6 +129,8 @@ public class MainActivity extends ComponentActivity {
         web.setWebViewClient(new WebViewClient(){
             @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest request){
                 Uri uri=request.getUrl();
+                // Only the exact, app-owned normalized selection may use content://.
+                if(uri.equals(selectedPhotoUri))return null;
                 if(!"https".equals(uri.getScheme())||!"appassets.androidplatform.net".equals(uri.getHost()))return blocked();
                 WebResourceResponse result=loader.shouldInterceptRequest(uri);
                 if(result!=null&&uri.getPath()!=null){if(uri.getPath().endsWith(".wasm"))result.setMimeType("application/wasm");if(uri.getPath().endsWith(".mjs"))result.setMimeType("text/javascript");}
@@ -206,8 +237,10 @@ public class MainActivity extends ComponentActivity {
         AppPopup confirmation=modal("사진을 저장할까요?","광고를 끝까지 보면 지금 편집한 사진 1장이 갤러리에 저장돼요.");
         confirmation.detail("시청을 완료하기 전에 광고를 닫으면 저장이 취소돼요. 광고를 제공할 수 없을 때는 광고 없이 저장해드려요.");
         confirmation.action("광고 보고 저장",()->{
-            exportConfirmed=true;reply(proxy,id,true,"");
-            main.postDelayed(()->{if(exportConfirmed){exportConfirmed=false;adBusy=false;}},45000);
+            // Show a cached ad before asking WebView to encode/transfer the PNG.
+            SaveRequest request=new SaveRequest(id,proxy,null);saveRequest=request;
+            gatherConsent(request);
+            awaitPreparedAd(request);
         });
         confirmation.secondary("취소",()->{confirmation.close();adBusy=false;reply(proxy,id,false,"");});
         popupBack=()->{confirmation.close();adBusy=false;reply(proxy,id,false,"");};
@@ -249,6 +282,7 @@ public class MainActivity extends ComponentActivity {
     private static final class SaveRequest {
         final String id;final JavaScriptReplyProxy reply;final byte[] image;final ExportSession session=new ExportSession();boolean finished,showing;
         boolean exporting,cancelledByViewer;
+        long adWaitStartedAt=SystemClock.elapsedRealtime();
         SaveRequest(String id,JavaScriptReplyProxy reply,byte[] image){this.id=id;this.reply=reply;this.image=image;}
     }
     private void requestSave(JSONObject data,String id,JavaScriptReplyProxy proxy){
@@ -259,7 +293,7 @@ public class MainActivity extends ComponentActivity {
             byte[] bytes=Base64.decode(encoded,Base64.NO_WRAP);BitmapFactory.Options bounds=new BitmapFactory.Options();bounds.inJustDecodeBounds=true;BitmapFactory.decodeByteArray(bytes,0,bytes.length,bounds);
             if(bytes.length<8||bytes[0]!=(byte)137||bytes[1]!=80||bytes[2]!=78||bytes[3]!=71||bounds.outWidth<1||bounds.outHeight<1||bounds.outWidth>1600||bounds.outHeight>1600)throw new IOException();
             SaveRequest request=new SaveRequest(id,proxy,bytes);saveRequest=request;adBusy=true;
-            gatherConsent(request);
+            saveImage(request);
         }catch(Exception e){adBusy=false;reply(proxy,id,false,"사진을 준비하지 못했어요. 다시 시도해주세요.");}
     }
     private void gatherConsent(SaveRequest request){
@@ -271,6 +305,7 @@ public class MainActivity extends ComponentActivity {
             String outcome=getIntent().getStringExtra("qa_ad_case");
             if("load-error".equals(outcome)||"show-error".equals(outcome)){adUnavailable(request);return;}
             if("timeout".equals(outcome)){main.postDelayed(()->adUnavailable(request),100);return;}
+            if("waiting".equals(outcome)){adStage=AdStage.LOADING;return;}
             if("early-close".equals(outcome)){adClosed(request);return;}
             if("earned-close".equals(outcome)){request.session.earned();adClosed(request);return;}
         }
@@ -280,7 +315,17 @@ public class MainActivity extends ComponentActivity {
         prepareAd();
     }
     private boolean active(SaveRequest request){return !destroyed&&saveRequest==request&&!request.finished;}
-    private boolean adActive(SaveRequest request){return active(request)&&!request.exporting;}
+    private boolean adActive(SaveRequest request){return active(request)&&request.image==null&&!request.exporting;}
+    private void awaitPreparedAd(SaveRequest request){
+        if(!adActive(request)||request.showing)return;
+        // Never interrupt a Google consent form while a person is reading it.
+        if(adStage==AdStage.CONSENT_FORM)request.adWaitStartedAt=SystemClock.elapsedRealtime();
+        if(SystemClock.elapsedRealtime()-request.adWaitStartedAt>=SAVE_AD_WAIT_MS){
+            if(adStage==AdStage.CONSENT)adLoadUnavailable(adGeneration);else adUnavailable(request);
+            return;
+        }
+        main.postDelayed(()->awaitPreparedAd(request),100);
+    }
     private void adUnavailable(SaveRequest request){
         if(!adActive(request)||!request.session.unavailable())return;
         Toast.makeText(this,NativeStrings.t("광고를 불러올 수 없어 광고 없이 사진을 저장해요."),Toast.LENGTH_LONG).show();
@@ -301,17 +346,21 @@ public class MainActivity extends ComponentActivity {
     private void prepareAd(){
         if(destroyed||!ready||!foreground||fakeAds()||saveRequest!=null&&saveRequest.showing)return;
         if(freshAd()){if(saveRequest!=null&&adActive(saveRequest))showPreparedAd(saveRequest);return;}
-        if(adStage==AdStage.CONSENT||adStage==AdStage.INITIALIZING||adStage==AdStage.LOADING)return;
+        if(adStage==AdStage.CONSENT||adStage==AdStage.CONSENT_FORM||adStage==AdStage.INITIALIZING||adStage==AdStage.LOADING)return;
         if(adStage==AdStage.UNAVAILABLE&&SystemClock.elapsedRealtime()-adUnavailableAt<60000)return;
         final int generation=++adGeneration;
         if(consentChecked){initializeAds(generation);return;}
         adStage=AdStage.CONSENT;
         consent.requestConsentInfoUpdate(this,new ConsentRequestParameters.Builder().build(),()->{
             if(!currentAdLoad(generation))return;
-            UserMessagingPlatform.loadAndShowConsentFormIfRequired(this,error->{
-                if(!currentAdLoad(generation))return;consentChecked=true;
-                if(consent.canRequestAds())initializeAds(generation);else adLoadUnavailable(generation);
-            });
+            if(consent.getConsentStatus()!=ConsentInformation.ConsentStatus.REQUIRED){consentChecked=true;if(consent.canRequestAds())initializeAds(generation);else adLoadUnavailable(generation);return;}
+            UserMessagingPlatform.loadConsentForm(this,form->{
+                if(!currentAdLoad(generation))return;adStage=AdStage.CONSENT_FORM;
+                form.show(this,error->{
+                    if(!currentAdLoad(generation))return;consentChecked=true;
+                    if(consent.canRequestAds())initializeAds(generation);else adLoadUnavailable(generation);
+                });
+            },error->{if(currentAdLoad(generation))adLoadUnavailable(generation);});
         },error->{if(!currentAdLoad(generation))return;consentChecked=true;if(consent.canRequestAds())initializeAds(generation);else adLoadUnavailable(generation);});
     }
     private void adLoadUnavailable(int generation){
@@ -326,7 +375,7 @@ public class MainActivity extends ComponentActivity {
         // Do not time-limit reading a consent form. This covers only SDK/ad loading.
         main.postDelayed(()->{if(currentAdLoad(generation)&&adStage!=AdStage.READY)adLoadUnavailable(generation);},45000);
         if(adsInitialized){loadAd(generation);return;}
-        MobileAds.initialize(this,status->main.post(()->{adsInitialized=true;if(currentAdLoad(generation))loadAd(generation);}));
+        worker.execute(()->MobileAds.initialize(this,status->main.post(()->{adsInitialized=true;if(currentAdLoad(generation))loadAd(generation);})));
     }
     private void loadAd(int generation){
         if(!currentAdLoad(generation))return;adStage=AdStage.LOADING;
@@ -352,7 +401,9 @@ public class MainActivity extends ComponentActivity {
         ad.show(this,reward->{if(adActive(request))request.session.earned();});
     }
     private void saveImage(SaveRequest request){
-        if(!active(request)||request.exporting)return;request.exporting=true;
+        if(!active(request)||request.exporting)return;
+        if(request.image==null){finishRequest(request,true,"");return;}
+        request.exporting=true;
         final byte[] image=request.image.clone();
         worker.execute(()->{
             Uri output=null;
@@ -370,7 +421,11 @@ public class MainActivity extends ComponentActivity {
     }
     private void finishRequest(SaveRequest request,boolean ok,String message){
         if(!active(request))return;request.finished=true;if(!ok)request.session.cancel();saveRequest=null;adBusy=false;
-        java.util.Arrays.fill(request.image,(byte)0);
+        if(request.image!=null)java.util.Arrays.fill(request.image,(byte)0);
+        if(ok&&request.image==null){
+            exportAuthorization=request;exportConfirmed=true;adBusy=true;
+            main.postDelayed(()->{if(exportConfirmed&&exportAuthorization==request){exportConfirmed=false;exportAuthorization=null;adBusy=false;}},45000);
+        }
         if(!ok){
             AppPopup error=modal(request.cancelledByViewer?"저장이 취소됐어요":"사진을 저장하지 못했어요",message);
             error.action(request.cancelledByViewer?"다시 시청하기":"다시 시도",()->web.evaluateJavascript("document.getElementById('save-button').click()",null));
@@ -382,8 +437,10 @@ public class MainActivity extends ComponentActivity {
     }
     @Override public void onDestroy(){
         destroyed=true;cachedAd=null;++adGeneration;main.removeCallbacksAndMessages(null);
-        if(saveRequest!=null){saveRequest.session.cancel();java.util.Arrays.fill(saveRequest.image,(byte)0);saveRequest=null;}
+        if(saveRequest!=null){saveRequest.session.cancel();if(saveRequest.image!=null)java.util.Arrays.fill(saveRequest.image,(byte)0);saveRequest=null;}
         if(pickerCallback!=null)pickerCallback.onReceiveValue(null);
-        web.stopLoading();web.destroy();worker.shutdownNow();super.onDestroy();
+        web.stopLoading();web.destroy();worker.shutdownNow();photoWorker.shutdownNow();
+        if(selectedPhotoFile!=null)selectedPhotoFile.delete();
+        super.onDestroy();
     }
 }

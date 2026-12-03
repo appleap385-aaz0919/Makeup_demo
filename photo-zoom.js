@@ -13,6 +13,11 @@ function createPhotoZoom({viewport, frame, isComparing, compare, onViewChange=()
     const limitY=Math.max(0,(frame.clientHeight*scale-viewport.clientHeight)/2);
     x=clamp(x,-limitX,limitX);y=clamp(y,-limitY,limitY);
     for(const layer of layers)layer.style.transform=`translate(${x}px, ${y}px) scale(${scale})`;
+    // The original-image clip and divider live in the unscaled frame. Extend
+    // them to the viewport as well as the image, including after a vertical pan.
+    const rect=frame.getBoundingClientRect(),view=viewport.getBoundingClientRect();
+    frame.style.setProperty('--compare-top',`${Math.max(0,rect.top-view.top)}px`);
+    frame.style.setProperty('--compare-bottom',`${Math.max(0,view.bottom-rect.bottom)}px`);
     document.getElementById('photo-zoom-value').textContent=`${Math.round(scale*100)}%`;
     minus.disabled=scale<=.5;plus.disabled=scale>=4;
     onViewChange();
@@ -23,7 +28,7 @@ function createPhotoZoom({viewport, frame, isComparing, compare, onViewChange=()
     scale=next;draw();
   }
   function reset(){scale=1;x=0;y=0;pointers.clear();gesture=null;draw();}
-  function clear(){pointers.clear();gesture=null;for(const layer of layers)layer.style.removeProperty('transform');}
+  function clear(){pointers.clear();gesture=null;for(const layer of layers)layer.style.removeProperty('transform');frame.style.removeProperty('--compare-top');frame.style.removeProperty('--compare-bottom');}
   function begin(){
     const points=[...pointers.values()];
     if(points.length>=2){

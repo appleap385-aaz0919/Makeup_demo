@@ -241,6 +241,66 @@ public class AndroidFlowsTest {
             scenario.onActivity(a->{try{assertNull(field(a,"popup"));}catch(Exception e){throw new RuntimeException(e);}});
         }
     }
+    @Test public void galleryPickerReadsRotatedCameraPhoto()throws Exception{
+        Assume.assumeTrue("Optional local camera-photo fixture",java.util.Arrays.asList(InstrumentationRegistry.getInstrumentation().getContext().getAssets().list("")).contains("import-original.jpg"));
+        android.net.Uri selected=null;
+        try{
+            android.content.ContentValues values=new android.content.ContentValues();
+            values.put(MediaStore.Images.Media.DISPLAY_NAME,"Hwasaek QA original.jpg");values.put(MediaStore.Images.Media.MIME_TYPE,"image/jpeg");
+            values.put(MediaStore.Images.Media.DATE_TAKEN,System.currentTimeMillis()+60000);
+            values.put(MediaStore.Images.Media.RELATIVE_PATH,"Pictures/HwasaekQA/");values.put(MediaStore.Images.Media.IS_PENDING,1);
+            selected=context.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values);assertNotNull(selected);
+            try(java.io.InputStream from=InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("import-original.jpg");java.io.OutputStream to=context.getContentResolver().openOutputStream(selected)){from.transferTo(to);}
+            values.clear();values.put(MediaStore.Images.Media.IS_PENDING,0);context.getContentResolver().update(selected,values,null,null);
+            Intent intent=new Intent(context,MainActivity.class).putExtra("qa_no_ad",true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(intent)){
+                beginIntro();waitJs(scenario,"Boolean(window.HwasaekTour)",45);
+                js(scenario,"HwasaekApp.whenStarted.then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{document.getElementById('onboarding-dialog').close();resolve()}))))");
+                waitJs(scenario,"Boolean(livePhoto)",180);
+                AtomicReference<MainActivity> host=new AtomicReference<>();scenario.onActivity(host::set);
+                UiObject2 upload=device.wait(Until.findObject(By.text("사진 바꾸기")),5000);
+                if(upload==null)upload=device.findObject(By.desc("사진 바꾸기"));
+                assertNotNull("Photo picker requires a real user gesture",upload);upload.click();
+                assertNotNull("Real system Photo Picker opens",device.wait(Until.findObject(By.desc("Albums")),10000));
+                File folder=new File(context.getExternalFilesDir(null),"qa");folder.mkdirs();device.dumpWindowHierarchy(new File(folder,"photo-picker.xml"));
+                // The system picker's albums vary by module version. Inject only its
+                // selected URI; decoding, FileProvider, WebView and inference stay real.
+                final android.net.Uri original=selected;
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{try{
+                    Method callback=MainActivity.class.getDeclaredMethod("acceptPickedPhoto",android.net.Uri.class);callback.setAccessible(true);callback.invoke(host.get(),original);
+                }catch(Exception error){throw new RuntimeException(error);}});
+                device.pressBack();
+                waitJs(scenario,"!sampleMode&&Boolean(livePhoto)&&photoAssessment?.status==='ready'",180);
+                capture(scenario,"android-gallery-imported");
+                assertEquals("Orientation and 1600px decoder bound","[1200,1600]",js(scenario,"[$('portrait').naturalWidth,$('portrait').naturalHeight]"));
+                js(scenario,"state.hair.color=hairs[3];state.lip.color=lips[3];render();$('photo-size-button').click();for(let i=0;i<6;i++)$('photo-zoom-in').click();setComparison(true)");
+                assertEquals("Divider spans the visible viewport at 250%","true",js(scenario,"(()=>{const v=document.querySelector('.portrait-viewport').getBoundingClientRect(),l=$('split-line').getBoundingClientRect();return l.top<=v.top+1&&l.bottom>=v.bottom-1})()"));
+                capture(scenario,"android-gallery-250");
+                js(scenario,"$('photo-dialog').close()");
+                int before=imageCount();js(scenario,"$('save-button').click()");device.wait(Until.findObject(By.text("광고 보고 저장")),3000).click();
+                waitJs(scenario,"!savingImage",30);assertEquals(before+1,imageCount());
+                System.out.println("Real system Photo Picker opened; original EXIF-6 JPEG URI result injected; real decoding 1200x1600, FileProvider, WebView, inference, 250% comparison and export passed");
+            }
+        }finally{if(selected!=null)context.getContentResolver().delete(selected,null,null);}
+    }
+    @Test public void pendingAdStopsWaitingBeforeImageEncoding()throws Exception{
+        Intent intent=new Intent(context,MainActivity.class).putExtra("qa_ad_case","waiting").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(intent)){
+            beginIntro();waitJs(scenario,"Boolean(window.HwasaekTour)",45);js(scenario,"HwasaekApp.whenStarted.then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{document.getElementById('onboarding-dialog').close();resolve()}))))");
+            waitJs(scenario,"Boolean(livePhoto)",180);
+            js(scenario,"window.qaEncodingStarted=0;window.qaOriginalBlob=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(...args){window.qaEncodingStarted=performance.now();return window.qaOriginalBlob.apply(this,args)}");
+            int before=imageCount();js(scenario,"$('save-button').click()");
+            assertNotNull(device.wait(Until.findObject(By.text("광고 보고 저장")),3000));
+            long started=android.os.SystemClock.elapsedRealtime();
+            scenario.onActivity(a->{try{android.view.View popup=(android.view.View)field(a,"popup");java.util.ArrayList<android.view.View> matches=new java.util.ArrayList<>();popup.findViewsWithText(matches,"광고 보고 저장",android.view.View.FIND_VIEWS_WITH_TEXT);matches.get(0).performClick();}catch(Exception e){throw new RuntimeException(e);}});
+            assertEquals("No encoding while the ad is pending","0",js(scenario,"window.qaEncodingStarted"));
+            waitJs(scenario,"!savingImage",20);
+            long elapsed=android.os.SystemClock.elapsedRealtime()-started;
+            assertTrue("Pending ad must not impose a 45-second save wait: "+elapsed,elapsed<8000);
+            assertEquals("Exactly one free export",before+1,imageCount());
+            System.out.println("Pending-ad timeout plus PNG/export: "+elapsed+"ms; no image encoding before the reward gate");
+        }
+    }
     @Test public void oldVersionCannotOpenEditor()throws Exception{
         Intent intent=new Intent(context,MainActivity.class).putExtra("qa_update",true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(intent)){

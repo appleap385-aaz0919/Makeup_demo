@@ -15,8 +15,8 @@ android {
         applicationId 'app.hwasaek.android'
         minSdk 29
         targetSdk 36
-        versionCode 2
-        versionName '1.0.1'
+        versionCode 3
+        versionName '1.0.2'
         testInstrumentationRunner providers.gradleProperty('testRunner').getOrElse('androidx.test.runner.AndroidJUnitRunner')
     }
     buildFeatures { buildConfig true }
@@ -58,6 +58,8 @@ android {
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     sourceSets.main.assets.srcDir layout.buildDirectory.dir('generated/webAssets')
+    // Local, ignored fixtures belong to the test APK only, never the app APK.
+    sourceSets.androidTest.assets.srcDir layout.buildDirectory.dir('qaFixtures')
 }
 tasks.register('prepareWeb', Exec) {
     workingDir rootProject.projectDir.parentFile

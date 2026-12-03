@@ -243,7 +243,9 @@ function renderEffects() {
   $('rendered-photo').hidden = !livePhoto;
   $('effect-badge').textContent = originalMode ? '원본' : (comparisonMode ? '원본 / 적용 후' : Object.keys(state).some(hasEffect) ? '적용 후' : '원본');
   $('preview-caption').textContent = !sampleMode ? (photoAssessment?.message || '사진을 확인하고 있어요.') : comparisonMode ? '구분선을 움직여 원본과 비교해보세요.' : Object.keys(state).some(hasEffect) ? '샘플 사진에 적용한 메이크업입니다.' : '색상을 선택하면 이 사진에 미리 적용됩니다.';
-  $('comparison-original').style.clipPath = originalMode ? 'inset(0)' : comparisonMode ? `inset(0 ${100 - Number($('split-slider').value)}% 0 0)` : 'inset(0 100% 0 0)';
+  const clipVertical=$('photo-dialog').open?'calc(-1 * var(--compare-top, 0px))':'0px';
+  const clipBottom=$('photo-dialog').open?'calc(-1 * var(--compare-bottom, 0px))':'0px';
+  $('comparison-original').style.clipPath = originalMode ? `inset(${clipVertical} 0 ${clipBottom} 0)` : comparisonMode ? `inset(${clipVertical} ${100 - Number($('split-slider').value)}% ${clipBottom} 0)` : 'inset(0 100% 0 0)';
   $('split-line').hidden = !comparisonMode || originalMode;
   $('split-slider').hidden = !comparisonMode || originalMode;
   $('split-line').style.left = `${$('split-slider').value}%`;
@@ -551,11 +553,13 @@ $('photo-size-button').addEventListener('click', () => {
   $('photo-size-button').querySelector('path').setAttribute('d', 'M3 8h5V3M21 8h-5V3M8 21v-5H3M16 21v-5h5');
   dialog.showModal();
   photoZoom.reset();
+  renderEffects();
   $('close-photo-dialog').focus({ preventScroll: true });
 });
 $('close-photo-dialog').addEventListener('click', () => $('photo-dialog').close());
 $('photo-dialog').addEventListener('close', () => {
   photoZoom.clear();
+  renderEffects();
   previewAnchor.after(previewSection);
   $('photo-size-button').setAttribute('aria-expanded', 'false');
   $('photo-size-button').querySelector('span').textContent = '확대';
