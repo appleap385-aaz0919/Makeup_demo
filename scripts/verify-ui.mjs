@@ -210,6 +210,23 @@ try {
     assert.equal(await evaluate("(()=>{const f=$('portrait-frame').getBoundingClientRect(),v=document.querySelector('#photo-dialog .portrait-viewport').getBoundingClientRect();return f.height>=v.height||parseFloat(getComputedStyle($('portrait-frame')).getPropertyValue('--compare-top'))>0})()"),true,'Original clip extends to the viewport when the unscaled frame is shorter');
     await evaluate("for(let i=0;i<20;i++)document.getElementById('photo-zoom-out').click()");
     assert.equal(await evaluate("document.getElementById('photo-zoom-value').textContent === '50%' && document.getElementById('photo-zoom-out').disabled"),true);
+    for(const scale of [50,75]){
+      if(scale===75)await evaluate("document.getElementById('photo-zoom-in').click()");
+      await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+      const points=await evaluate("(()=>{const f=$('portrait-frame').getBoundingClientRect(),v=document.querySelector('#photo-dialog .portrait-viewport').getBoundingClientRect(),y=Math.max(v.top+15,Math.min(v.bottom-15,f.top+f.height/2));return [[f.left+f.width*.05,y-8],[f.left+f.width*.05,y+8],[f.right-f.width*.05,y-8],[f.right-f.width*.05,y+8]]})()");
+      const sample=async()=>{const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});return evaluate(`(async()=>{const image=new Image();image.src='data:image/png;base64,${shot.data}';await image.decode();const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;const c=canvas.getContext('2d');c.drawImage(image,0,0);return ${JSON.stringify(points)}.map(([x,y])=>Array.from(c.getImageData(Math.floor(x),Math.floor(y),1,1).data))})()`);};
+      const withOriginal=await sample();
+      if(screenshotName)await screenshot(`${screenshotName}-${scale}`);
+      await evaluate("$('comparison-original').style.visibility='hidden'");
+      const withoutOriginal=await sample();
+      await evaluate("$('comparison-original').style.removeProperty('visibility')");
+      assert.deepEqual(withOriginal,withoutOriginal,`${scale}% comparison must not paint a box outside the scaled photo`);
+      assert.equal(await evaluate("getComputedStyle($('comparison-original')).backgroundColor"),'rgba(0, 0, 0, 0)');
+      await evaluate("$('original-button').click()");
+      assert.equal(await evaluate('originalMode&&!comparisonMode'),true,'Original view works while zoomed out');
+      assert.deepEqual(await sample(),withoutOriginal,'Original view also leaves the photo surround unchanged');
+      await evaluate("$('compare-view').click()");
+    }
     await evaluate("document.getElementById('photo-zoom-reset').click()");
     await evaluate("new Promise(resolve => { document.getElementById('photo-dialog').addEventListener('close',resolve,{once:true}); document.getElementById('close-photo-dialog').click(); })");
     assert.equal(await evaluate("document.getElementById('portrait').style.transform"),'','Closing removes zoom from the editor');

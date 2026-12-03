@@ -49,6 +49,33 @@ public class ProductionSmokeInstrumentation extends Instrumentation {
         finally{runOnMainSync(()->activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE));}
     }
     private int images(){try(Cursor cursor=getTargetContext().getContentResolver().query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,new String[]{"_id"},"relative_path=?",new String[]{"Pictures/Hwasaek/"},null)){return cursor==null?0:cursor.getCount();}}
+    private int[] outsidePhotoPixels()throws Exception{
+        org.json.JSONArray points=new org.json.JSONArray(js("(()=>{const f=$('portrait-frame').getBoundingClientRect(),v=document.querySelector('#photo-dialog .portrait-viewport').getBoundingClientRect(),y=Math.max(v.top+15,Math.min(v.bottom-15,f.top+f.height/2));return [[f.left+f.width*.05,y-8],[f.left+f.width*.05,y+8],[f.right-f.width*.05,y-8],[f.right-f.width*.05,y+8]]})()"));
+        double cssWidth=Double.parseDouble(js("innerWidth"));int[] origin=new int[2];AtomicReference<Integer> width=new AtomicReference<>();
+        runOnMainSync(()->{WebView w=web(activity.getWindow().getDecorView());w.getLocationOnScreen(origin);width.set(w.getWidth());activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);});
+        android.graphics.Bitmap screenshot=null;
+        try{
+            Thread.sleep(600);screenshot=getUiAutomation().takeScreenshot();check(screenshot!=null,"Pixel screenshot");double ratio=width.get()/cssWidth;int[] pixels=new int[points.length()];
+            for(int i=0;i<points.length();i++){org.json.JSONArray point=points.getJSONArray(i);pixels[i]=screenshot.getPixel(origin[0]+(int)(point.getDouble(0)*ratio),origin[1]+(int)(point.getDouble(1)*ratio));}
+            return pixels;
+        }finally{if(screenshot!=null)screenshot.recycle();runOnMainSync(()->activity.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE));}
+    }
+    private void zoomComparison()throws Exception{
+        String stateBefore=js("JSON.stringify(state)");js("$('photo-size-button').click()");
+        for(int scale:new int[]{50,75,100,250,400}){
+            js("$('photo-zoom-reset').click();for(let i=0;i<"+Math.abs(scale-100)/25+";i++)$('photo-zoom-"+(scale<100?"out":"in")+"').click()");
+            check(("\""+scale+"%\"").equals(js("$('photo-zoom-value').textContent")),"Zoom value "+scale);
+            check("true".equals(js("(()=>{const v=document.querySelector('#photo-dialog .portrait-viewport').getBoundingClientRect(),l=$('split-line').getBoundingClientRect();return l.top<=v.top+1&&l.bottom>=v.bottom-1})()")),"Full comparison line "+scale);
+            if(scale<100){
+                int[] visible=outsidePhotoPixels();js("$('comparison-original').style.visibility='hidden'");int[] hidden=outsidePhotoPixels();js("$('comparison-original').style.removeProperty('visibility')");
+                check(Arrays.equals(visible,hidden),"No comparison background outside photo at "+scale);js("$('original-button').click()");check(Arrays.equals(outsidePhotoPixels(),hidden),"No original-view background at "+scale);js("$('compare-view').click()");
+            }
+            capture("zoom-"+scale);
+        }
+        js("$('close-photo-dialog').click()");waitJs("!$('photo-dialog').open",10);
+        check(stateBefore.equals(js("JSON.stringify(state)")),"Zoom preserves makeup state");check("true".equals(js("getComputedStyle($('comparison-original')).backgroundColor==='rgb(234, 232, 231)'")),"Normal editor background unchanged");
+        progress("50/75% screen pixels, 100/250/400% full comparison line, original view and normal editor passed");
+    }
     @Override public void onStart(){
         Bundle result=new Bundle();
         try{
@@ -61,6 +88,7 @@ public class ProductionSmokeInstrumentation extends Instrumentation {
             progress("Bundled models and native/WebView bridge ready");
             js("state=clone(initial);state.foundation.color=foundations[0];state.lip.color=lips[2];state.blush.color=blushes[2];state.eyes.color=shadows[2];state.eyes.liner=true;state.eyes.lashes=true;state.eyes.aegyo=true;state.eyes.browColor=MakeupPalettes.brow[2];state.eyes.lensColor=MakeupPalettes.lens[2];state.hair.color=hairs[2];render();setComparison(true)");
             check("true".equals(js("comparisonMode&&Boolean(state.hair.color)&&Boolean(state.lip.color)&&state.eyes.lashes")),"Makeup and comparison");capture("makeup");
+            zoomComparison();
             String current="한국어";
             for(String[] language:new String[][]{{"English","en"},{"日本語","ja"},{"简体中文","zh-CN"},{"Español","es"},{"한국어","ko"}}){
                 js("document.getElementById('show-onboarding').click()");Thread.sleep(400);click(current);click(language[0]);current=language[0];

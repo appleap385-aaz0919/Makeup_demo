@@ -57,7 +57,7 @@
 #photo-dialog .portrait-frame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;height:auto;aspect-ratio:var(--photo-ratio,1);overflow:visible;background:transparent}
 #photo-dialog #portrait,#photo-dialog #rendered-photo,#photo-dialog #comparison-original img{transform-origin:center;will-change:transform}
 #photo-dialog #portrait{object-fit:contain}
-#photo-dialog .comparison-original{overflow:visible}
+#photo-dialog .comparison-original{overflow:visible;background:transparent}
 #photo-dialog .split-line,#photo-dialog .split-slider{top:calc(-1 * var(--compare-top,0px));bottom:calc(-1 * var(--compare-bottom,0px));height:calc(100% + var(--compare-top,0px) + var(--compare-bottom,0px))}
 .photo-zoom-toolbar{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;width:96vw;margin:0 auto;padding-top:env(safe-area-inset-top);min-height:52px}
 .photo-zoom-toolbar button{min-width:44px;min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--accent);display:flex;align-items:center;justify-content:center}
