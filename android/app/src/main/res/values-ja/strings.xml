@@ -179,6 +179,7 @@
   <string name="msg_ff8617ad0c22" formatted="false">"広告のプライバシー設定を確認できませんでした。接続を確認してください。"</string>
   <string name="msg_19bedf4989ab" formatted="false">"現在の地域で変更できる広告同意項目はありません。"</string>
   <string name="msg_7446b9ceea4d" formatted="false">"広告のプライバシー設定"</string>
+  <string name="msg_88daaeedfe4c" formatted="false">"保存中…"</string>
   <string name="msg_4fc8c529852d" formatted="false">"色が選択されていません"</string>
   <string name="msg_cbeaaadb3e30" formatted="false">"色をタップしてはじめましょう。"</string>
   <string name="msg_b21ae42a2e29" formatted="false">"メイクはまだ適用されていません。"</string>

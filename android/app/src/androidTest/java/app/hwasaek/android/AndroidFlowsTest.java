@@ -153,12 +153,23 @@ public class AndroidFlowsTest {
                 js(scenario,"Promise.all(Array.from({length:4},()=>HwasaekApp.request('prepareAds')))");
                 scenario.onActivity(a->{try{assertSame("Repeated preparation must reuse the cached ad",firstAd.get(),field(a,"cachedAd"));}catch(Exception e){throw new RuntimeException(e);}});
                 int beforeAd=imageCount();
+                AtomicReference<MainActivity> adHost=new AtomicReference<>();scenario.onActivity(adHost::set);
                 js(scenario,"document.getElementById('save-button').click()");device.wait(Until.findObject(By.text("광고 보고 저장")),3000).click();Thread.sleep(35000);
+                AtomicReference<Object> prepared=new AtomicReference<>();
+                InstrumentationRegistry.getInstrumentation().runOnMainSync(()->{try{
+                    Object request=field(adHost.get(),"saveRequest");assertNotNull("Save remains pending during the ad",request);
+                    assertNotNull("PNG must be ready while the ad covers the paused WebView",field(request,"image"));
+                    assertTrue((Long)field(request,"preparedAt")>0);assertFalse((Boolean)field(request,"adResolved"));prepared.set(request);
+                }catch(Exception error){throw new RuntimeException(error);}});
+                assertEquals("Preparing PNG must never publish before ad completion",beforeAd,imageCount());
                 File folder=new File(context.getExternalFilesDir(null),"qa");folder.mkdirs();device.dumpWindowHierarchy(new File(folder,"android-test-ad.xml"));
                 UiObject2 close=device.findObject(By.desc(java.util.regex.Pattern.compile("(?i).*(close|닫기).*")));
                 if(close==null)close=device.findObject(By.text(java.util.regex.Pattern.compile("(?i)close|닫기")));
                 assertNotNull("Google test ad did not expose a close button after viewing; inspect android-test-ad.xml",close);close.click();
                 waitJs(scenario,"!savingImage",30);assertEquals("Completed SDK test ad must save one image",beforeAd+1,imageCount());
+                long preparedAt=(Long)field(prepared.get(),"preparedAt"),closedAt=(Long)field(prepared.get(),"adClosedAt"),writtenAt=(Long)field(prepared.get(),"writeCompletedAt");
+                assertTrue("PNG completed before dismissal",preparedAt<closedAt);assertTrue(writtenAt>=closedAt);
+                System.out.println("PNG ready "+(closedAt-preparedAt)+"ms before ad close; dismissal to gallery write: "+(writtenAt-closedAt)+"ms");
                 cached.set(false);preloadDeadline=System.currentTimeMillis()+60000;
                 while(!cached.get()&&System.currentTimeMillis()<preloadDeadline){scenario.onActivity(a->{try{cached.set(field(a,"cachedAd")!=null);}catch(Exception e){throw new RuntimeException(e);}});Thread.sleep(300);}
                 assertTrue("The next ad must preload automatically after saving",cached.get());
@@ -293,12 +304,41 @@ public class AndroidFlowsTest {
             assertNotNull(device.wait(Until.findObject(By.text("광고 보고 저장")),3000));
             long started=android.os.SystemClock.elapsedRealtime();
             scenario.onActivity(a->{try{android.view.View popup=(android.view.View)field(a,"popup");java.util.ArrayList<android.view.View> matches=new java.util.ArrayList<>();popup.findViewsWithText(matches,"광고 보고 저장",android.view.View.FIND_VIEWS_WITH_TEXT);matches.get(0).performClick();}catch(Exception e){throw new RuntimeException(e);}});
-            assertEquals("No encoding while the ad is pending","0",js(scenario,"window.qaEncodingStarted"));
+            assertEquals("Android export must not encode PNG in WebView","0",js(scenario,"window.qaEncodingStarted"));
             waitJs(scenario,"!savingImage",20);
             long elapsed=android.os.SystemClock.elapsedRealtime()-started;
             assertTrue("Pending ad must not impose a 45-second save wait: "+elapsed,elapsed<8000);
             assertEquals("Exactly one free export",before+1,imageCount());
-            System.out.println("Pending-ad timeout plus PNG/export: "+elapsed+"ms; no image encoding before the reward gate");
+            System.out.println("Pending-ad timeout plus gallery write: "+elapsed+"ms; PNG preparation ran on Android");
+        }
+    }
+    @Test public void rgbaEncodingPreservesColorChannels()throws Exception{
+        byte[] rgba={(byte)255,0,0,(byte)255,0,(byte)255,0,(byte)255,0,0,(byte)255,(byte)255,0,0,0,0};
+        byte[] png=PixelExport.encode(rgba,0,2,2);
+        android.graphics.Bitmap bitmap=android.graphics.BitmapFactory.decodeByteArray(png,0,png.length);
+        assertEquals(android.graphics.Color.RED,bitmap.getPixel(0,0));assertEquals(android.graphics.Color.GREEN,bitmap.getPixel(1,0));
+        assertEquals(android.graphics.Color.BLUE,bitmap.getPixel(0,1));assertEquals(android.graphics.Color.TRANSPARENT,bitmap.getPixel(1,1));bitmap.recycle();
+    }
+    @Test public void savingLabelCancellationLatePreparationAndTextBridge()throws Exception{
+        Intent intent=new Intent(context,MainActivity.class).putExtra("qa_no_ad",true).putExtra("qa_prepare_delay_ms",5000L).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(intent)){
+            beginIntro();waitJs(scenario,"Boolean(window.HwasaekTour)",45);
+            js(scenario,"HwasaekApp.whenStarted.then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{document.getElementById('onboarding-dialog').close();resolve()}))))");
+            waitJs(scenario,"Boolean(livePhoto)",180);int before=imageCount();
+            js(scenario,"$('save-button').click()");device.wait(Until.findObject(By.text("광고 보고 저장")),3000).click();
+            waitJs(scenario,"$('save-button-label').textContent==='저장 중…'&&$('save-button').disabled&&$('save-button').getAttribute('aria-busy')==='true'",10);
+            assertEquals(before,imageCount());capture(scenario,"android-saving");waitJs(scenario,"!savingImage",20);assertEquals(++before,imageCount());
+            assertEquals("\"이미지 저장\"",js(scenario,"$('save-button-label').textContent"));
+            scenario.onActivity(a->{a.getIntent().putExtra("qa_no_ad",false).putExtra("qa_ad_case","early-close").putExtra("qa_prepare_delay_ms",3000L);});
+            js(scenario,"$('save-button').click()");device.wait(Until.findObject(By.text("광고 보고 저장")),3000).click();
+            assertNotNull(device.wait(Until.findObject(By.text("저장이 취소됐어요")),10000));Thread.sleep(3500);assertEquals("Late preparation cannot publish after cancellation",before,imageCount());
+            device.findObject(By.text("계속 편집하기")).click();
+            scenario.onActivity(a->{a.getIntent().removeExtra("qa_ad_case");a.getIntent().putExtra("qa_no_ad",true).putExtra("qa_text_export",true).putExtra("qa_prepare_delay_ms",0L);});
+            js(scenario,"$('save-button').click()");device.wait(Until.findObject(By.text("광고 보고 저장")),3000).click();
+            waitJs(scenario,"!savingImage",30);assertEquals("Older-WebView text transport also saves once",++before,imageCount());
+            scenario.onActivity(a->a.getIntent().putExtra("qa_prepare_error",true));
+            js(scenario,"$('save-button').click()");device.wait(Until.findObject(By.text("광고 보고 저장")),3000).click();
+            assertNotNull(device.wait(Until.findObject(By.text("사진을 저장하지 못했어요")),10000));waitJs(scenario,"!savingImage",10);assertEquals(before,imageCount());
         }
     }
     @Test public void oldVersionCannotOpenEditor()throws Exception{

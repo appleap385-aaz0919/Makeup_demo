@@ -179,6 +179,7 @@
   <string name="msg_ff8617ad0c22" formatted="false">"无法检查广告隐私设置，请检查网络连接。"</string>
   <string name="msg_19bedf4989ab" formatted="false">"当前地区没有可更改的广告同意选项。"</string>
   <string name="msg_7446b9ceea4d" formatted="false">"广告隐私选项"</string>
+  <string name="msg_88daaeedfe4c" formatted="false">"正在保存…"</string>
   <string name="msg_4fc8c529852d" formatted="false">"尚未选择颜色"</string>
   <string name="msg_cbeaaadb3e30" formatted="false">"点击色块开始。"</string>
   <string name="msg_b21ae42a2e29" formatted="false">"尚未应用妆容。"</string>

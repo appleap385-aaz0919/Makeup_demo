@@ -665,6 +665,7 @@ $('save-button').addEventListener('click', async () => {
   button.disabled = true;
   try {
     if(window.HwasaekApp?.isAndroid)await window.HwasaekApp.confirmSave();
+    $('save-button-label').textContent='저장 중…';button.setAttribute('aria-busy','true');
     const canvas = document.createElement('canvas');
     canvas.width = exportRenderer.base.width;
     canvas.height = exportRenderer.base.height;
@@ -685,13 +686,13 @@ $('save-button').addEventListener('click', async () => {
       ctx.drawImage(overlay, 0, 0, canvas.width, canvas.height);
       ctx.restore();
     }
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-    if (!blob) throw new Error('Image encoding failed');
     if(window.HwasaekApp?.isAndroid){
-      await window.HwasaekApp.save(blob);
+      await window.HwasaekApp.saveCanvas(canvas);
       notify('사진 앱의 Pictures/Hwasaek에 저장했어요.');
       return;
     }
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('Image encoding failed');
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = url; anchor.download = `hwasaek-${Date.now()}.png`; anchor.click();
@@ -702,6 +703,7 @@ $('save-button').addEventListener('click', async () => {
     if(!error.handled)notify(window.HwasaekApp?.isAndroid?error.message:'이미지를 저장하지 못했어요. 다시 시도해주세요.');
   } finally {
     savingImage = false;
+    $('save-button-label').textContent='이미지 저장';button.removeAttribute('aria-busy');
     button.disabled = !livePhoto;
   }
 });

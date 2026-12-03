@@ -1,4 +1,5 @@
 for(const row of String.raw`
+저장 중…¦Saving…¦保存中…¦正在保存…¦Guardando…
 아직 선택한 색상이 없어요¦No color selected¦色が選択されていません¦尚未选择颜色¦Ningún color seleccionado
 색상칩을 눌러 시작해보세요.¦Tap a swatch to begin.¦色をタップしてはじめましょう。¦点击色块开始。¦Toca un color para empezar.
 아직 적용한 메이크업이 없어요.¦No makeup applied yet.¦メイクはまだ適用されていません。¦尚未应用妆容。¦Aún no se ha aplicado maquillaje.

@@ -179,6 +179,7 @@
   <string name="msg_ff8617ad0c22" formatted="false">"광고 개인정보 설정을 확인하지 못했어요. 인터넷 연결을 확인해주세요."</string>
   <string name="msg_19bedf4989ab" formatted="false">"현재 지역에서 변경할 광고 동의 항목이 없습니다."</string>
   <string name="msg_7446b9ceea4d" formatted="false">"광고 개인정보 설정"</string>
+  <string name="msg_88daaeedfe4c" formatted="false">"저장 중…"</string>
   <string name="msg_4fc8c529852d" formatted="false">"아직 선택한 색상이 없어요"</string>
   <string name="msg_cbeaaadb3e30" formatted="false">"색상칩을 눌러 시작해보세요."</string>
   <string name="msg_b21ae42a2e29" formatted="false">"아직 적용한 메이크업이 없어요."</string>

@@ -14,10 +14,28 @@
     });
   }
   let start;
+  let binaryExport=false;
   const whenStarted=new Promise(resolve=>{start=resolve;});
-  window.HwasaekApp={isAndroid,request,whenStarted,start,confirmSave:()=>request('confirmSave'),async save(blob){
-    const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(blob);});
-    return request('save',{png:data});
+  window.HwasaekApp={isAndroid,request,whenStarted,start,async confirmSave(){
+    const result=await request('confirmSave');binaryExport=result.arrayBuffer===true;return result;
+  },saveCanvas(canvas){
+    // Transfer the immutable pixels once. Android encodes them while its ad
+    // Activity covers this WebView, independent of JavaScript being paused.
+    const id=crypto.randomUUID(),header=new TextEncoder().encode(JSON.stringify({id,width:canvas.width,height:canvas.height}));
+    const rgba=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+    const packet=new Uint8Array(4+header.length+rgba.length);
+    new DataView(packet.buffer).setUint32(0,header.length);packet.set(header,4);packet.set(rgba,4+header.length);
+    return new Promise((resolve,reject)=>{
+      pending.set(id,{resolve,reject});
+      try{
+        if(binaryExport)bridge.postMessage(packet.buffer);
+        else{
+          // Compatibility for older WebViews: still encode PNG natively.
+          const chunks=[];for(let i=0;i<packet.length;i+=16384)chunks.push(String.fromCharCode(...packet.subarray(i,i+16384)));
+          bridge.postMessage(JSON.stringify({id,type:'savePixels',packet:btoa(chunks.join(''))}));
+        }
+      }catch(error){pending.delete(id);reject(error);}
+    });
   }};
   if(isAndroid)document.addEventListener('DOMContentLoaded',()=>{
     // Keep the first-run guides and any required Google consent form from stacking.

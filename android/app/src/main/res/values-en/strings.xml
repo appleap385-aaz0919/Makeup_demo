@@ -179,6 +179,7 @@
   <string name="msg_ff8617ad0c22" formatted="false">"Couldn\'t check ad privacy settings. Check your connection."</string>
   <string name="msg_19bedf4989ab" formatted="false">"No ad consent settings are available in your region."</string>
   <string name="msg_7446b9ceea4d" formatted="false">"Ad privacy choices"</string>
+  <string name="msg_88daaeedfe4c" formatted="false">"Saving…"</string>
   <string name="msg_4fc8c529852d" formatted="false">"No color selected"</string>
   <string name="msg_cbeaaadb3e30" formatted="false">"Tap a swatch to begin."</string>
   <string name="msg_b21ae42a2e29" formatted="false">"No makeup applied yet."</string>

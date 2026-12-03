@@ -179,6 +179,7 @@
   <string name="msg_ff8617ad0c22" formatted="false">"No se pudo comprobar la privacidad de anuncios. Revisa tu conexión."</string>
   <string name="msg_19bedf4989ab" formatted="false">"No hay opciones de consentimiento de anuncios en tu región."</string>
   <string name="msg_7446b9ceea4d" formatted="false">"Privacidad de anuncios"</string>
+  <string name="msg_88daaeedfe4c" formatted="false">"Guardando…"</string>
   <string name="msg_4fc8c529852d" formatted="false">"Ningún color seleccionado"</string>
   <string name="msg_cbeaaadb3e30" formatted="false">"Toca un color para empezar."</string>
   <string name="msg_b21ae42a2e29" formatted="false">"Aún no se ha aplicado maquillaje."</string>
