@@ -1,0 +1,11 @@
+node_modules/
+.shared/
+index.html
+src/shared-scripts.json
+dist/
+*.ait
+artifacts/
+artifacts-*.txt
+.server.pid
+.env*
+!.env.example

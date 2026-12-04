@@ -1,0 +1,20 @@
+{
+  "name": "hwasaek-toss",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/prepare-shared.mjs && vite --host 0.0.0.0 --port 4174",
+    "build:web": "node scripts/prepare-shared.mjs && vite build",
+    "build": "npm run build:web && node scripts/check-bundle.mjs && ait build",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "@apps-in-toss/web-framework": "3.12.1"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2",
+    "vite": "8.4.1"
+  }
+}

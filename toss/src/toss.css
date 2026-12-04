@@ -1,0 +1,22 @@
+/* Preserve the editor's established purple palette. Native Toss navigation is
+   provided by the host; the web header retains the editing actions. */
+#toss-startup{position:fixed;inset:0;z-index:1000;display:grid;place-content:center;gap:12px;padding:28px;background:#faf9f7;color:#292526;font-size:16px;line-height:1.7;text-align:center}
+.toss-export-dialog{width:min(360px,calc(100% - 40px));padding:24px;border:1px solid #e8e4e2;border-radius:20px;background:#fff;box-shadow:0 14px 44px #30232b26}
+.toss-export-dialog h2{margin:0 0 12px;font-size:21px;line-height:1.4;letter-spacing:-.02em}
+.toss-export-dialog p{margin:0 0 24px;font-size:16px;line-height:1.65;color:#625969;word-break:keep-all;overflow-wrap:anywhere}
+.toss-popup-actions{display:flex;gap:10px}
+.toss-popup-actions button{flex:1;min-height:48px;border:1px solid #d9cfe3;border-radius:12px;background:#fff;color:#5b21b6;padding:12px 8px;font-size:15px;font-weight:600;touch-action:manipulation}
+.toss-popup-actions button[value=confirm]{background:#5b21b6;color:#fff;border-color:#5b21b6}
+.toss-popup-actions button:active{transform:translateY(1px)}
+.toss-policy-dialog{width:min(560px,calc(100% - 32px));max-height:85dvh;padding:12px 24px 24px;overflow:auto;background:#fff;border-radius:20px}
+.toss-policy-close{display:block;position:sticky;top:0;margin-left:auto;min-width:48px;min-height:48px;border:1px solid #d9cfe3;border-radius:12px;background:#fff;color:#5b21b6;font-size:15px}
+.toss-policy-dialog h1{margin:16px 0;font-size:24px;line-height:1.4}
+.toss-policy-dialog h2{margin:24px 0 8px;font-size:18px;line-height:1.5}
+.toss-policy-dialog p{font-size:16px;line-height:1.75;overflow-wrap:anywhere}
+.toss-policy-dialog small{font-size:13px;color:#625969}
+.toss-policy-dialog nav{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0;font-size:14px}
+.toss-policy-dialog a{color:#5b21b6;text-decoration:underline;text-underline-offset:3px;display:inline-block;min-height:44px;align-content:center}
+.toss-preview{position:fixed;bottom:0;left:0;right:0;z-index:1001;padding:4px 8px;background:#f1eafa;color:#431786;font:11px/1.5 sans-serif;text-align:center;pointer-events:none}
+body:has(.toss-preview){padding-bottom:25px}
+@media(max-width:800px){.editor-footer{padding-bottom:max(7px,var(--toss-safe-bottom,0px),env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.toss-popup-actions button:active{transform:none}}
