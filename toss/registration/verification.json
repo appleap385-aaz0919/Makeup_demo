@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "screenshots": "636x1048",
+  "portraitSource": "../../hwasaek-site/assets/before.png (user-provided virtual portrait)",
+  "logo": "600x600 opaque PNG",
+  "scope": "Actual web UI and bundled models, Toss SDK mocked; native Toss navigation is not part of web capture",
+  "checks": [
+    "intro each relaunch",
+    "onboarding first visit only",
+    "intro policy and return",
+    "320/375/440/768 no overflow"
+  ],
+  "errors": []
+}

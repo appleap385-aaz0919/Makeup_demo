@@ -1,5 +1,8 @@
 // Development-only fixtures, removed from the production bundle by Vite.
-const fixture = window.__tossPreview = { adCase: new URLSearchParams(location.search).get('adCase') || 'earned', picks: [], saves: [], events: [], urls: [], capture: false };
+const fixture = window.__tossPreview = { adCase: new URLSearchParams(location.search).get('adCase') || 'earned', picks: [], saves: [], events: [], urls: [], capture: false, photoPermission:'notDetermined', permissionRequests:0, permissionResult:'allowed' };
+export async function getPermission() { return fixture.photoPermission; }
+export function getPlatformOS() { return new URLSearchParams(location.search).get('os') || 'android'; }
+export async function openPermissionDialog() { fixture.permissionRequests++;return fixture.photoPermission=fixture.permissionResult; }
 export function getOperationalEnvironment() { return 'sandbox'; }
 export const SafeArea = { get: () => ({ top: 0, bottom: 0, left: 0, right: 0 }), subscribe: () => () => {} };
 export const graniteEvent = { addEventListener: (_, { onEvent }) => { fixture.back = onEvent; return () => {}; } };

@@ -1,9 +1,13 @@
 import { albumPhotoToFile } from './photo.js';
 import { createRewardGate } from './reward-gate.js';
-import { confirmExport } from './popup.js';
+import { confirmExport, exportCopy } from './popup.js';
+import { selectAlbumPhoto } from './album.js';
 
 export function createTossPlatform(sdk, adId) {
   const gate = createRewardGate(sdk, adId);
+  const os = sdk.Device?.os || sdk.getPlatformOS?.();
+  let begin;
+  const whenStarted = new Promise(resolve => { begin = resolve; });
   let worker, picking = false, confirmed = false, confirmationExpires = 0;
   const status = { captureProtection: false, environment: sdk.getOperationalEnvironment() };
   const show = message => window.notify ? window.notify(message) : console.warn(message);
@@ -30,14 +34,13 @@ export function createTossPlatform(sdk, adId) {
     if (picking) return;
     picking = true; const button = document.getElementById('upload-button'); button.disabled = true;
     try {
-      if (!sdk.fetchAlbumItems.isSupported()) throw new Error('토스 앱을 최신 버전으로 업데이트한 뒤 다시 선택해주세요.');
-      const items = await sdk.fetchAlbumItems({ types: ['PHOTO'], maxCount: 1, maxWidth: 1600, base64: true });
+      const items = await selectAlbumPhoto(sdk);
       if (!items.length) return;
       const file = albumPhotoToFile(items[0]);
       const transfer = new DataTransfer(); transfer.items.add(file); input.files = transfer.files;
       input.dispatchEvent(new Event('change', { bubbles: true }));
     } catch (error) {
-      show(error.code === 'NOT_ALLOWED' ? '사진 접근이 꺼져 있어요. 토스의 사진 권한을 허용한 뒤 다시 선택해주세요.' : error.message || '사진을 가져오지 못했어요. 다시 선택해주세요.');
+      show(error.message || '사진을 가져오지 못했어요. 다시 선택해주세요.');
     } finally { picking = false; button.disabled = false; }
   }
   async function saveCanvas(canvas) {
@@ -63,9 +66,9 @@ export function createTossPlatform(sdk, adId) {
     } finally { currentWorker.terminate(); if (worker === currentWorker) worker = undefined; }
   }
   const api = {
-    isAndroid: false, isToss: true, whenStarted: Promise.resolve(),
+    isAndroid: false, isToss: true, whenStarted, start: () => begin(), exportNotice: exportCopy(false, os).after,
     async confirmSave() {
-      if (!await confirmExport(gate.configured)) throw Object.assign(new Error(''), { handled: true });
+      if (!await confirmExport(gate.configured, os)) throw Object.assign(new Error(''), { handled: true });
       confirmed = true; confirmationExpires = Date.now() + 45000;
     },
     saveCanvas,

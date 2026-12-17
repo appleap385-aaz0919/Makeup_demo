@@ -1,5 +1,21 @@
 /* Preserve the editor's established purple palette. Native Toss navigation is
    provided by the host; the web header retains the editing actions. */
+#toss-intro{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:linear-gradient(#f2e8fa,#fcf9f7 65%);color:#221c29;overflow:auto}
+#toss-intro::backdrop{background:#fcf9f7}
+.toss-intro-content{box-sizing:border-box;min-height:100%;max-width:480px;margin:auto;padding:16px 24px max(12px,var(--toss-safe-bottom,0px));display:flex;flex-direction:column;align-items:center;text-align:center}
+.toss-intro-brand{font-family:serif;font-size:30px;font-weight:700;color:#4e168e;margin:0 0 8px}
+.toss-intro-portrait{position:relative;width:min(72%,calc(30dvh * .844),262px);aspect-ratio:560/663;overflow:hidden;flex-shrink:0}
+.toss-intro-portrait img{position:absolute;width:160.5%;max-width:none;height:auto;left:-29.7%;top:0;transform:translateY(-10%)}
+#toss-intro h1{font-size:28px;line-height:1.3;letter-spacing:-.025em;margin:12px 0}
+.toss-intro-lead{font-size:15px;line-height:1.65;margin:0;color:#3d3346;word-break:keep-all}
+.toss-intro-notes{width:100%;margin:18px 0 20px;text-align:left;color:#716575;font-size:12px;line-height:1.7;word-break:keep-all}
+.toss-intro-notes p{margin:0 0 10px}
+#toss-intro-start{margin-top:auto;width:100%;min-height:52px;border:0;border-radius:16px;background:#6425bd;color:#fff;padding:12px 18px;font-family:inherit;font-size:17px;font-weight:700;line-height:1.5;display:flex;justify-content:center;align-items:center;gap:24px;cursor:pointer}
+#toss-intro-start:focus-visible{outline:3px solid #8e52c9;outline-offset:3px}
+#toss-intro nav{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-size:12px}
+#toss-intro nav a{display:inline-flex;align-items:center;min-height:44px;color:#716575;text-decoration:none}
+@media(max-height:700px){.toss-intro-content{padding-top:8px}.toss-intro-brand{font-size:26px}#toss-intro h1{font-size:24px;margin:8px 0}.toss-intro-notes{margin:12px 0}.toss-intro-lead{font-size:14px}}
+@media(max-height:600px){.toss-intro-portrait{width:min(60%,calc(16dvh * .844))}.toss-intro-content{padding-inline:18px}#toss-intro h1{font-size:22px}.toss-intro-notes{font-size:11px;line-height:1.6}.toss-intro-lead{font-size:13px}}
 #toss-startup{position:fixed;inset:0;z-index:1000;display:grid;place-content:center;gap:12px;padding:28px;background:#faf9f7;color:#292526;font-size:16px;line-height:1.7;text-align:center}
 .toss-export-dialog{width:min(360px,calc(100% - 40px));padding:24px;border:1px solid #e8e4e2;border-radius:20px;background:#fff;box-shadow:0 14px 44px #30232b26}
 .toss-export-dialog h2{margin:0 0 12px;font-size:21px;line-height:1.4;letter-spacing:-.02em}

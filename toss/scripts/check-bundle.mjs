@@ -8,6 +8,8 @@ const scripts=JSON.parse(await readFile(path.join(root,'src/shared-scripts.json'
 for(const file of [...scripts,'photo-worker.js','vendor/vision/ready.json','vendor/vision/face_landmarker.task','vendor/vision/selfie_multiclass.tflite','vendor/vision/wasm/vision_wasm_internal.wasm','privacy.html','terms.html','support.html'])assert((await stat(path.join(dist,file))).isFile(),`Missing Toss asset: ${file}`);
 assert((await readFile(path.join(dist,'app.js'),'utf8')).includes('window.HwasaekApp?.isToss'));
 assert((await readFile(path.join(dist,'photo-engine.js'),'utf8')).includes('bundled-model-unavailable'));
+assert((await readFile(path.join(dist,'photo-engine.js'),'utf8')).includes('faceTask.detect(input)'));
+assert((await readFile(path.join(dist,'photo-worker.js'),'utf8')).includes('new ImageData(new Uint8ClampedArray(rgba)'));
 assert(!(await readFile(path.join(dist,'index.html'),'utf8')).includes('google-adsense-account'));
 let bytes=0;
 async function inspect(folder){for(const entry of await readdir(folder,{withFileTypes:true})){const name=path.join(folder,entry.name);if(entry.isDirectory())await inspect(name);else{bytes+=(await stat(name)).size;if(folder===path.join(dist,'assets')&&entry.name.endsWith('.js'))assert(!(await readFile(name,'utf8')).includes('__tossPreview'),'Preview fixture leaked into release');}}}

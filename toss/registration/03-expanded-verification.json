@@ -1,0 +1,89 @@
+{
+  "status": "passed",
+  "size": "636x1048",
+  "zoom": "250%",
+  "portrait": "Homepage user-provided virtual portrait",
+  "comparison": true,
+  "settings": {
+    "foundation": {
+      "color": {
+        "code": "17N",
+        "name": "17호 뉴트럴",
+        "hex": "#ead0bd",
+        "tone": "N"
+      },
+      "moles": []
+    },
+    "lip": {
+      "color": {
+        "name": "로즈 핑크",
+        "hex": "#c8517e",
+        "family": "핑크",
+        "code": "L08"
+      },
+      "intensity": 82,
+      "finish": "gloss"
+    },
+    "blush": {
+      "color": {
+        "name": "페일 피치",
+        "hex": "#edbdac",
+        "family": "코랄",
+        "code": "B03"
+      },
+      "intensity": 38,
+      "size": 50
+    },
+    "eyes": {
+      "color": {
+        "name": "샌드 브라운",
+        "hex": "#b69172",
+        "family": "브라운/누드",
+        "code": "E13",
+        "finish": "matte"
+      },
+      "intensity": 42,
+      "shadowFinish": "matte",
+      "shadowHeight": 50,
+      "shadowWidth": 50,
+      "liner": true,
+      "linerColor": {
+        "name": "소프트 블랙",
+        "hex": "#09070b",
+        "code": "L1"
+      },
+      "linerThickness": 60,
+      "linerLength": 58,
+      "linerIntensity": 88,
+      "linerAngle": 15,
+      "browColor": {
+        "name": "다크 브라운",
+        "hex": "#47332c",
+        "category": "내추럴",
+        "code": "H02"
+      },
+      "browIntensity": 58,
+      "lashes": false,
+      "lashesThickness": 35,
+      "lashesLength": 40,
+      "lashesIntensity": 65,
+      "aegyo": false,
+      "aegyoIntensity": 40,
+      "aegyoPosition": 0,
+      "lensColor": null,
+      "lensIntensity": 60,
+      "lensRing": 30
+    },
+    "hair": {
+      "color": {
+        "name": "와인 레드",
+        "hex": "#883e57",
+        "category": "포인트",
+        "code": "H11"
+      },
+      "intensity": 70
+    }
+  },
+  "errors": [],
+  "scope": "Real editor and models; browser capture, Toss SDK mocked"
+}

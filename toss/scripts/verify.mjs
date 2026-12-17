@@ -16,6 +16,7 @@ try {
   await page.goto('http://127.0.0.1:4174/?preview=1');
   await page.waitForFunction(() => window.HwasaekToss && window.HwasaekTour);
   assert.equal(await page.evaluate(() => HwasaekApp.isToss && !HwasaekApp.isAndroid), true);
+  await page.locator('#toss-intro-start').click();
   await page.locator('#onboarding-next').click();
   assert.equal(await page.locator('#onboarding-title').textContent(), '메이크업과 저장');
   await page.locator('#onboarding-next').click();
@@ -77,14 +78,18 @@ try {
   await page.locator('#info-close').click();
   const oldPhoto=await page.evaluate(() => photoUrl);
   await page.locator('#upload-button').click();await page.waitForFunction(() => !$('upload-button').disabled);assert.equal(await page.evaluate(() => photoUrl),oldPhoto);
-  await page.evaluate(() => { const error=new Error('Permission denied'); error.code='NOT_ALLOWED'; __tossPreview.picks.push(error); });
+  assert.equal(await page.evaluate(()=>__tossPreview.permissionRequests),1,'First-use request occurs before opening album');
+  await page.evaluate(() => { __tossPreview.photoPermission='denied';__tossPreview.permissionResult='denied'; });
   await page.locator('#upload-button').click();await page.waitForFunction(() => !$('upload-button').disabled);assert.equal(await page.evaluate(() => photoUrl),oldPhoto);
+  assert.equal(await page.evaluate(()=>__tossPreview.permissionRequests),2,'Denied access can be explicitly requested again');
+  await page.evaluate(()=>{__tossPreview.permissionResult='allowed';});
   await page.evaluate(async () => { const bytes=new Uint8Array(await (await fetch('assets/sample-portrait.png')).arrayBuffer());let raw='';for(let i=0;i<bytes.length;i+=16384)raw+=String.fromCharCode(...bytes.subarray(i,i+16384));__tossPreview.picks.push({type:'PHOTO',dataUri:btoa(raw)}); });
   await page.locator('#upload-button').click();
   await page.waitForFunction(() => !sampleMode && photoAssessment?.status==='ready' && Boolean(livePhoto),null,{timeout:180000});
   await page.screenshot({ path:path.join(artifacts,'selected-photo.png') });
   console.log('PASS: SDK photo cancel/denied/selected paths; selected photo uses actual model analysis');
   await page.goto('http://127.0.0.1:4174/?preview=1&adCase=no-fill');
+  await page.locator('#toss-intro-start').click();
   await page.waitForFunction(() => typeof livePhoto!=='undefined' && Boolean(livePhoto),null,{timeout:180000});
   await page.locator('#save-button').click();await page.locator('.toss-export-dialog [value=confirm]').click();
   await page.waitForFunction(() => __tossPreview.saves.length===1&&!savingImage,null,{timeout:30000});
@@ -94,6 +99,23 @@ try {
     await page.goto(`http://127.0.0.1:4174/${name}.html`);assert.equal(await page.locator('h1').count(),1);
     const text=await page.locator('body').textContent();assert(!text.includes('Pictures/Hwasaek'));assert(!text.includes('Vercel'));
   }
+  // Deliberately inject only the first no-face result. The retry must run the
+  // actual model after Start, and a genuinely blank photo must still be blocked.
+  await page.route('**/photo-engine.js*',async route=>{
+    const response=await route.fetch();const source=await response.text();
+    await route.fulfill({response,body:source.replace('{analyze,get workerActive()',"{analyze:async(...args)=>{if(!window.__initialSampleProbe){window.__initialSampleProbe=1;return {assessment:{status:'blocked',code:'no-face',message:'Injected first-result failure',available:{}}};}window.__initialSampleProbe++;return analyze(...args);},get workerActive()")});
+  });
+  await page.goto('http://127.0.0.1:4174/?preview=1');
+  await page.waitForFunction(()=>window.__initialSampleProbe===1);
+  await page.locator('#toss-intro[open]').waitFor();
+  assert.equal(await page.locator('#toss-intro').evaluate(el=>el.open),true);
+  await page.locator('#toss-intro-start').click();
+  await page.waitForFunction(()=>photoAssessment?.status==='ready'&&Boolean(livePhoto),null,{timeout:180000});
+  assert.equal(await page.evaluate(()=>__initialSampleProbe),2);
+  const blank=await page.evaluate(async()=>{const canvas=document.createElement('canvas');canvas.width=480;canvas.height=640;const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,480,640);const image=new Image();image.src=canvas.toDataURL();await image.decode();return (await HwasaekPhotoEngine.analyze(image)).assessment.code;});
+  assert.equal(blank,'no-face','Blank photos are still correctly rejected');
+  await page.unroute('**/photo-engine.js*');
+  console.log('PASS: initial sample failure recovery (first result injected), actual-model retry and genuine blank-photo rejection');
   await page.goto('http://127.0.0.1:4174/');await page.waitForFunction(() => document.getElementById('toss-startup').getAttribute('role')==='alert');
   assert((await page.locator('#toss-startup').textContent()).includes('토스 앱에서'));
   assert.deepEqual(errors,[]);
