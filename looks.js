@@ -436,5 +436,5 @@
     if (!$('resume-prompt').hidden) renderResume(await getItem('session'));
   });
 
-  window.HwasaekLooks = { openLooks, showIntro, introDone, lookName, get looks() { return looks; }, get library() { return library; }, persistNow: () => persist() };
+  window.HwasaekLooks = { openLooks, showIntro, introDone, lookName, thumb: s => renderLook(s, 72, true), get looks() { return looks; }, get library() { return library; }, persistNow: () => persist() };
 })();

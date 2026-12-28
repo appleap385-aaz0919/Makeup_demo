@@ -11,7 +11,7 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   const shot=async name=>{await evaluate("document.getElementById('toast').classList.remove('visible')");await pause(300);await writeFile(`${out}/${name}.png`,Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));};
   const waitFor=async(expression,seconds=180)=>{for(let i=0;i<seconds*10;i++){if(await evaluate(expression))return;await pause(100);}assert.fail('Timed out: '+expression);};
   const ready="typeof livePhoto!=='undefined'&&Boolean(livePhoto)&&photoAssessment?.status==='ready'";
-  await send('Page.addScriptToEvaluateOnNewDocument',{source:"localStorage.setItem('hwasaek.onboarding.v1','seen');sessionStorage.setItem('hwasaek.intro.v1','seen');navigator.clipboard.writeText=text=>{window.__copied=text;return Promise.resolve();};"});
+  await send('Page.addScriptToEvaluateOnNewDocument',{source:"window.__rejections=[];addEventListener('unhandledrejection',e=>window.__rejections.push(String(e.reason&&(e.reason.stack||e.reason.message)||e.reason)));localStorage.setItem('hwasaek.onboarding.v1','seen');sessionStorage.setItem('hwasaek.intro.v1','seen');navigator.clipboard.writeText=text=>{window.__copied=text;return Promise.resolve();};"});
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await navigate(site.href);await waitFor(ready);
 
@@ -67,6 +67,17 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   const varied=c=>`(()=>{const img=document.getElementById('card-preview'),k=document.createElement('canvas');k.width=108;k.height=135;const x=k.getContext('2d');x.drawImage(img,0,0,108,135);const d=x.getImageData(0,0,108,135).data;const set=new Set();for(let i=0;i<d.length;i+=4*7)set.add((d[i]>>4)+'-'+(d[i+1]>>4)+'-'+(d[i+2]>>4));return set.size;})()`;
   assert(await evaluate(varied())>60,'The card has photos in it');
   await shot('question-card');
+  // Three looks: all are on the card by default; one can be left out, but never below two.
+  assert.equal(await evaluate("!document.getElementById('card-pick').hidden&&document.querySelectorAll('.card-pick-option[aria-pressed=true]').length"),3,'Every look starts on the card');
+  assert.equal(await evaluate("getComputedStyle(document.getElementById('card-dialog')).outlineStyle"),'none','No outline around the sheet');
+  const firstCard=await evaluate("document.getElementById('card-preview').src");
+  await evaluate("document.querySelectorAll('.card-pick-option')[1].click()");
+  await waitFor(`document.getElementById('card-preview').src!==${JSON.stringify(firstCard)}&&document.getElementById('card-preview').naturalWidth>0`,20);
+  assert.equal(await evaluate("document.querySelectorAll('.card-pick-option[aria-pressed=true]').length"),2,'A look can be left out');
+  await evaluate("document.querySelectorAll('.card-pick-option')[0].click()");await pause(200);
+  assert.equal(await evaluate("document.getElementById('toast').textContent"),'2개 이상 골라 주세요.');
+  assert.equal(await evaluate("document.querySelectorAll('.card-pick-option[aria-pressed=true]').length"),2,'Two looks stay on the card');
+  await shot('question-card-picked');
   await evaluate("document.getElementById('card-save').click()");
   assert.equal(await evaluate("document.getElementById('toast').textContent"),'이미지를 저장했어요.');
   assert.equal(await evaluate("document.getElementById('card-dialog').open"),false);
@@ -79,6 +90,13 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   assert.equal(await evaluate("document.getElementById('card-title').textContent"),'미용실 카드');
   assert(await evaluate(varied())>60);
   await shot('salon-card');
+  // Several hair colors among the screen and the collected looks: one is chosen for the card.
+  const hairs=await evaluate("document.querySelectorAll('.card-pick-option').length");
+  assert(hairs>=2&&await evaluate("!document.getElementById('card-pick').hidden"),'Hair colors to choose from: '+hairs);
+  const firstSalon=await evaluate("document.getElementById('card-preview').src");
+  await evaluate("document.querySelectorAll('.card-pick-option')[1].click()");
+  await waitFor(`document.getElementById('card-preview').src!==${JSON.stringify(firstSalon)}&&document.getElementById('card-preview').naturalWidth>0`,20);
+  assert.equal(await evaluate("document.querySelectorAll('.card-pick-option')[1].getAttribute('aria-pressed')"),'true');
   await evaluate("document.getElementById('card-close').click()");
   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
 
@@ -104,6 +122,7 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   assert.equal(await evaluate("document.getElementById('card-save').hidden&&!document.getElementById('card-share').hidden"),true,'Phones get one button for save or send');
   await evaluate("document.getElementById('card-share').click()");await waitFor('window.__shared.length===3',5);
   assert.match(await evaluate('window.__shared[2]'),/^hwasaek-salon-\d+\.png$/);
+  assert.deepEqual(await evaluate('window.__rejections'),[],'No unhandled rejections');
   assert.deepEqual(errors,[]);
   console.log('PASS: look links round-trip and reject bad input, received looks apply on the sample, question and salon cards render and save; phones save through the share sheet with a one-tap fallback; sheets open without a focus box.');
 });

@@ -43,7 +43,7 @@ public class MainActivity extends ComponentActivity {
     private ScrollView gateScroll;
     private TextView gateTitle,gateText;
     private Button gateAction;
-    private boolean checking, ready, loaded, pageLoaded, versionAllowed, exportConfirmed, adsInitialized, adBusy, foreground, webSupported=true;
+    private boolean checking, ready, loaded, pageLoaded, versionAllowed, exportConfirmed, exportShare, adsInitialized, adBusy, foreground, webSupported=true;
     private AppPopup popup;
     private Runnable popupBack;
     private volatile boolean destroyed;
@@ -167,8 +167,9 @@ public class MainActivity extends ComponentActivity {
                 if(!id.matches("[a-zA-Z0-9-]{1,80}"))return;
                 if("info".equals(type)){showInfo();reply(reply,id,true,"");}
                 else if("prepareAds".equals(type)){preloadRequested=true;prepareAd();reply(reply,id,true,"");}
-                else if("confirmSave".equals(type))confirmSave(id,reply);
-                else if("cancelSave".equals(type)){exportConfirmed=false;adBusy=saveRequest!=null;reply(reply,id,true,"");}
+                else if("confirmSave".equals(type))confirmSave(id,reply,false);
+                else if("confirmShare".equals(type))confirmSave(id,reply,true);
+                else if("cancelSave".equals(type)){exportConfirmed=false;exportShare=false;adBusy=saveRequest!=null;reply(reply,id,true,"");}
                 else if("savePixels".equals(type)){
                     String packet=data.getString("packet");
                     if(packet.length()>14000000){reply(reply,id,false,"사진을 준비하지 못했어요. 다시 시도해주세요.");return;}
@@ -238,16 +239,17 @@ public class MainActivity extends ComponentActivity {
         AppPopup exit=modal("편집을 마칠까요?","저장하지 않은 사진과 편집 내용은 사라져요.");
         exit.action("계속 편집하기",()->{});exit.secondary("앱 종료",()->{exit.close();finish();});
     }
-    private void confirmSave(String id,JavaScriptReplyProxy proxy){
+    // Saving and sending (a card to another app) follow the same rewarded-ad rule.
+    private void confirmSave(String id,JavaScriptReplyProxy proxy,boolean share){
         if(adBusy||saveRequest!=null){reply(proxy,id,false,"사진을 저장하고 있어요. 잠시만 기다려주세요.");return;}
         adBusy=true;
-        AppPopup confirmation=modal("사진을 저장할까요?","광고를 끝까지 보면 지금 편집한 사진 1장이 갤러리에 저장돼요.");
-        confirmation.detail("시청을 완료하기 전에 광고를 닫으면 저장이 취소돼요. 광고를 제공할 수 없을 때는 광고 없이 저장해드려요.");
-        confirmation.action("광고 보고 저장",()->{
-            exportConfirmed=true;final int generation=++exportConfirmation;
+        AppPopup confirmation=share?modal("카드를 보낼까요?","광고를 끝까지 보면 카드를 보낼 앱을 고를 수 있어요."):modal("사진을 저장할까요?","광고를 끝까지 보면 지금 편집한 사진 1장이 갤러리에 저장돼요.");
+        confirmation.detail(share?"시청을 완료하기 전에 광고를 닫으면 보내기가 취소돼요. 광고를 제공할 수 없을 때는 광고 없이 보내 드려요.":"시청을 완료하기 전에 광고를 닫으면 저장이 취소돼요. 광고를 제공할 수 없을 때는 광고 없이 저장해드려요.");
+        confirmation.action(share?"광고 보고 보내기":"광고 보고 저장",()->{
+            exportConfirmed=true;exportShare=share;final int generation=++exportConfirmation;
             boolean binary=WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_ARRAY_BUFFER)&&!(BuildConfig.DEBUG&&getIntent().getBooleanExtra("qa_text_export",false));
             try{proxy.postMessage(new JSONObject().put("id",id).put("ok",true).put("arrayBuffer",binary).toString());}catch(Exception ignored){}
-            main.postDelayed(()->{if(exportConfirmed&&exportConfirmation==generation){exportConfirmed=false;adBusy=false;}},45000);
+            main.postDelayed(()->{if(exportConfirmed&&exportConfirmation==generation){exportConfirmed=false;exportShare=false;adBusy=false;}},45000);
         });
         confirmation.secondary("취소",()->{confirmation.close();adBusy=false;reply(proxy,id,false,"");});
         popupBack=()->{confirmation.close();adBusy=false;reply(proxy,id,false,"");};
@@ -288,7 +290,7 @@ public class MainActivity extends ComponentActivity {
     }
     private static final class SaveRequest {
         final String id;final JavaScriptReplyProxy reply;final ExportSession session=new ExportSession();
-        byte[] image;volatile boolean finished;boolean showing,adResolved,prepareFailed;
+        byte[] image;volatile boolean finished;boolean showing,adResolved,prepareFailed,share;
         boolean exporting,cancelledByViewer;
         volatile long preparedAt;long adClosedAt,writeCompletedAt;
         long adWaitStartedAt=SystemClock.elapsedRealtime();
@@ -305,7 +307,7 @@ public class MainActivity extends ComponentActivity {
             if(width<1||height<1||width>1600||height>1600||packet.length-offset!=(long)width*height*4)throw new IOException();
             if(!exportConfirmed||saveRequest!=null){reply(proxy,id,false,"저장 안내를 다시 확인해주세요.");return;}
             exportConfirmed=false;
-            SaveRequest request=new SaveRequest(id,proxy);saveRequest=request;adBusy=true;
+            SaveRequest request=new SaveRequest(id,proxy);request.share=exportShare;exportShare=false;saveRequest=request;adBusy=true;
             exportWorker.execute(()->prepareImage(request,packet,offset,width,height));queued=true;
             gatherConsent(request);awaitPreparedAd(request);
         }catch(Exception e){if(saveRequest==null)adBusy=false;if(id!=null)reply(proxy,id,false,"사진을 준비하지 못했어요. 다시 시도해주세요.");}
@@ -356,14 +358,14 @@ public class MainActivity extends ComponentActivity {
     private void adUnavailable(SaveRequest request){
         if(!adActive(request)||!request.session.unavailable())return;
         request.adResolved=true;
-        Toast.makeText(this,NativeStrings.t("광고를 불러올 수 없어 광고 없이 사진을 저장해요."),Toast.LENGTH_LONG).show();
+        Toast.makeText(this,NativeStrings.t(request.share?"광고를 불러올 수 없어 광고 없이 카드를 보내요.":"광고를 불러올 수 없어 광고 없이 사진을 저장해요."),Toast.LENGTH_LONG).show();
         saveImage(request);
     }
     private void adClosed(SaveRequest request){
         if(!adActive(request))return;
         request.adClosedAt=SystemClock.elapsedRealtime();request.adResolved=true;
         if(request.session.dismiss())saveImage(request);
-        else{request.cancelledByViewer=true;finishRequest(request,false,"광고 시청이 완료되지 않아 저장이 취소됐어요. 다시 시청하거나 편집을 계속할 수 있어요.");}
+        else{request.cancelledByViewer=true;finishRequest(request,false,request.share?"광고 시청이 완료되지 않아 보내기가 취소됐어요. 다시 시청하거나 편집을 계속할 수 있어요.":"광고 시청이 완료되지 않아 저장이 취소됐어요. 다시 시청하거나 편집을 계속할 수 있어요.");}
     }
     private boolean fakeAds(){return BuildConfig.DEBUG&&(getIntent().getBooleanExtra("qa_no_ad",false)||getIntent().getStringExtra("qa_ad_case")!=null);}
     private boolean freshAd(){
@@ -435,6 +437,7 @@ public class MainActivity extends ComponentActivity {
         if(request.image==null)return;
         request.exporting=true;
         final byte[] image=request.image.clone();
+        if(request.share){shareImage(request,image);return;}
         exportWorker.execute(()->{
             Uri output=null;
             try{
@@ -449,12 +452,36 @@ public class MainActivity extends ComponentActivity {
             finally{java.util.Arrays.fill(image,(byte)0);}
         });
     }
+    // A card to send is written to the app's private cache (shared through FileProvider,
+    // read-only, to the app the person picks) and never to the gallery. Old cards are removed.
+    private void shareImage(SaveRequest request,byte[] image){
+        exportWorker.execute(()->{
+            try{
+                if(destroyed||Thread.currentThread().isInterrupted())throw new IOException();
+                File folder=new File(getCacheDir(),"shared-cards");if(!folder.isDirectory()&&!folder.mkdirs())throw new IOException();
+                File[] old=folder.listFiles();long now=System.currentTimeMillis();
+                if(old!=null)for(File file:old)if(now-file.lastModified()>24L*60*60*1000)file.delete();
+                File card=new File(folder,"hwasaek-card-"+now+".png");
+                try(OutputStream stream=new FileOutputStream(card)){stream.write(image);}
+                Uri uri=androidx.core.content.FileProvider.getUriForFile(this,getPackageName()+".photos",card);
+                request.writeCompletedAt=SystemClock.elapsedRealtime();
+                main.post(()->{
+                    if(!active(request))return;
+                    Intent send=new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM,uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    send.setClipData(ClipData.newRawUri("",uri));
+                    try{startActivity(Intent.createChooser(send,NativeStrings.t("카드 보내기")));finishRequest(request,true,"");}
+                    catch(ActivityNotFoundException e){finishRequest(request,false,"카드를 보낼 앱을 찾지 못했어요.");}
+                });
+            }catch(Exception e){main.post(()->finishRequest(request,false,"카드를 준비하지 못했어요. 다시 시도해주세요."));}
+            finally{java.util.Arrays.fill(image,(byte)0);}
+        });
+    }
     private void finishRequest(SaveRequest request,boolean ok,String message){
         if(!active(request))return;request.finished=true;if(!ok)request.session.cancel();saveRequest=null;adBusy=false;
         if(request.image!=null)java.util.Arrays.fill(request.image,(byte)0);
         if(!ok){
-            AppPopup error=modal(request.cancelledByViewer?"저장이 취소됐어요":"사진을 저장하지 못했어요",message);
-            error.action(request.cancelledByViewer?"다시 시청하기":"다시 시도",()->web.evaluateJavascript("document.getElementById('save-button').click()",null));
+            AppPopup error=modal(request.share?(request.cancelledByViewer?"보내기가 취소됐어요":"카드를 보내지 못했어요"):request.cancelledByViewer?"저장이 취소됐어요":"사진을 저장하지 못했어요",message);
+            error.action(request.cancelledByViewer?"다시 시청하기":"다시 시도",()->web.evaluateJavascript(request.share?"document.getElementById('card-share').click()":"document.getElementById('save-button').click()",null));
             error.secondary("계속 편집하기",error::close);
         }
         reply(request.reply,request.id,ok,"");

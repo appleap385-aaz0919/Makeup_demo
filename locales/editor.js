@@ -1,5 +1,21 @@
 for(const row of String.raw`
 저장 중…¦Saving…¦保存中…¦正在保存…¦Guardando…
+카드에 넣을 룩¦Looks on the card¦カードに入れるルック¦放入卡片的妆容¦Looks en la tarjeta
+카드에 넣을 머리색¦Hair color on the card¦カードに入れる髪色¦放入卡片的发色¦Color de cabello en la tarjeta
+2개 이상 골라 주세요.¦Choose at least 2.¦2つ以上選んでください。¦请至少选择2个。¦Elige al menos 2.
+저장하기¦Save¦保存¦保存¦Guardar
+보내기¦Send¦送る¦发送¦Enviar
+카드를 보낼까요?¦Send the card?¦カードを送りますか？¦要发送卡片吗？¦¿Enviar la tarjeta?
+광고를 끝까지 보면 카드를 보낼 앱을 고를 수 있어요.¦Watch the ad to the end, then choose an app to send the card.¦広告を最後まで見ると、カードを送るアプリを選べます。¦看完广告后即可选择发送卡片的应用。¦Mira el anuncio completo y elige una app para enviar la tarjeta.
+시청을 완료하기 전에 광고를 닫으면 보내기가 취소돼요. 광고를 제공할 수 없을 때는 광고 없이 보내 드려요.¦Closing the ad before it ends cancels sending. If no ad is available, you can send without one.¦視聴完了前に広告を閉じると送信はキャンセルされます。広告を提供できない場合は広告なしで送れます。¦在看完前关闭广告将取消发送。无法提供广告时，可直接发送。¦Si cierras el anuncio antes de terminar, se cancela el envío. Si no hay anuncio disponible, se envía sin él.
+광고 보고 보내기¦Watch ad and send¦広告を見て送る¦看广告后发送¦Ver anuncio y enviar
+광고를 불러올 수 없어 광고 없이 카드를 보내요.¦No ad is available, so the card is sent without one.¦広告を読み込めないため、広告なしでカードを送ります。¦无法加载广告，将直接发送卡片。¦No hay anuncio disponible; la tarjeta se envía sin él.
+광고 시청이 완료되지 않아 보내기가 취소됐어요. 다시 시청하거나 편집을 계속할 수 있어요.¦The ad wasn't finished, so sending was cancelled. Watch again or keep editing.¦広告の視聴が完了しなかったため送信をキャンセルしました。もう一度視聴するか、編集を続けられます。¦广告未看完，已取消发送。可以重新观看或继续编辑。¦El anuncio no terminó y se canceló el envío. Puedes volver a verlo o seguir editando.
+카드 보내기¦Send card¦カードを送る¦发送卡片¦Enviar tarjeta
+카드를 보낼 앱을 찾지 못했어요.¦No app was found to send the card.¦カードを送れるアプリが見つかりませんでした。¦找不到可发送卡片的应用。¦No se encontró una app para enviar la tarjeta.
+카드를 준비하지 못했어요. 다시 시도해주세요.¦Couldn't prepare the card. Please try again.¦カードを準備できませんでした。もう一度お試しください。¦无法准备卡片，请重试。¦No se pudo preparar la tarjeta. Inténtalo de nuevo.
+보내기가 취소됐어요¦Sending was cancelled¦送信がキャンセルされました¦已取消发送¦Se canceló el envío
+카드를 보내지 못했어요¦Couldn't send the card¦カードを送れませんでした¦无法发送卡片¦No se pudo enviar la tarjeta
 이미지를 저장해 메신저로 보내면 친구가 답장으로 골라 줄 수 있어요.¦Save the image and send it in a chat; friends can reply with their pick.¦画像を保存してメッセンジャーで送ると、友だちが返信で選んでくれます。¦保存图片并通过聊天发送，朋友就能回复选择。¦Guarda la imagen y envíala por chat; tus amigos podrán responder con su elección.
 이미지를 저장해 두고 미용실에서 보여 주세요.¦Save the image and show it at the salon.¦画像を保存して美容室で見せてください。¦保存图片后在美发店出示。¦Guarda la imagen y muéstrala en el salón.
 공유 창에서 '이미지 저장'을 누르면 사진 앱에 저장돼요.¦Tap “Save image” in the share sheet to put it in your photos.¦共有メニューで「画像を保存」を押すと写真アプリに保存されます。¦在分享面板中点“存储图像”即可保存到相册。¦Toca «Guardar imagen» en el menú de compartir para guardarla en tus fotos.

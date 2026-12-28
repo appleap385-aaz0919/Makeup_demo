@@ -11,6 +11,8 @@
   };
   const host = window.HwasaekApp || {};
   const inApp = Boolean(host.isAndroid || host.isToss);
+  // The Android app can send a card through its own share sheet; Toss can only save images.
+  const appSend = Boolean(host.canShareImages && host.confirmShare && host.shareCanvas);
   const tr = text => window.HwasaekI18n?.t ? window.HwasaekI18n.t(text) : text;
   const LINK_PARAM = 'look';
 
@@ -155,8 +157,7 @@
   }
   function footer(ctx, text) { ctx.fillStyle = '#8a8183'; ctx.font = font(500, 26); wrap(ctx, tr(text), 952).forEach((line, i) => ctx.fillText(line, 64, 1290 - (wrap(ctx, tr(text), 952).length - 1 - i) * 36)); }
 
-  function voteCard() {
-    const looks = window.HwasaekLooks.looks.slice(0, 4);
+  function voteCard(looks = window.HwasaekLooks.looks.slice(0, 4)) {
     const { canvas, ctx } = cardFrame('어떤 게 더 어울려?', '마음에 드는 걸 골라서 답장해 줘');
     const n = looks.length, gap = 24, left = 64, top = 290, width = 952, height = 900;
     const cols = 2, rows = n > 2 ? 2 : 1, tw = (width - gap) / cols, th = (height - gap * (rows - 1)) / rows;
@@ -176,12 +177,12 @@
     footer(ctx, '화색으로 만든 가상 메이크업이에요. 실제 제품 색과 다를 수 있어요.');
     return canvas;
   }
-  function salonCard() {
-    const color = state.hair.color;
+  function salonCard(hair = state.hair) {
+    const color = hair.color;
     const { canvas, ctx } = cardFrame('이 머리색으로 해 주세요', '화색에서 미리 입혀 본 머리색이에요');
     const box = faceBox(2.3, 2.3, .3), top = 290, tw = 464, th = 600;
     [[livePhoto.base, '지금'], [null, '원하는 색']].forEach(([source, label], i) => {
-      source ||= rendered({ ...clone(initial), hair: clone(state.hair) });
+      source ||= rendered({ ...clone(initial), hair: clone(hair) });
       const x = 64 + i * (tw + 24);
       ctx.save(); rounded(ctx, x, top, tw, th, 28); ctx.clip(); drawCover(ctx, source, box, x, top, tw, th); ctx.restore();
       ctx.fillStyle = i ? '#5b21b6' : '#29252699';
@@ -191,7 +192,7 @@
     const y = top + th + 70;
     ctx.fillStyle = color.hex; ctx.beginPath(); ctx.arc(120, y + 50, 56, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke();
     ctx.fillStyle = '#221c29'; ctx.font = font(800, 52); ctx.fillText(fitText(ctx, tr(color.name), 780), 204, y + 40);
-    ctx.fillStyle = '#5c5657'; ctx.font = font(500, 32); ctx.fillText(`${tr(color.category || '')}  ·  ${color.hex.toUpperCase()}  ·  ${tr('진하기')} ${state.hair.intensity}%`, 204, y + 92);
+    ctx.fillStyle = '#5c5657'; ctx.font = font(500, 32); ctx.fillText(`${tr(color.category || '')}  ·  ${color.hex.toUpperCase()}  ·  ${tr('진하기')} ${hair.intensity}%`, 204, y + 92);
     footer(ctx, '화면 속 가상 색상이에요. 실제 결과는 모발 상태와 시술 방법에 따라 달라질 수 있어요.');
     return canvas;
   }
@@ -231,31 +232,95 @@
     const sheet = viaShareSheet(current.file);
     $('card-title').textContent = title;
     $('card-preview').src = current.url;
+    if (next.kind === 'file') $('card-pick').hidden = true;
     // Apps save to the gallery only (sending comes with the native share bridge), so their
     // notes say to save first.
+    const saveOnly = inApp && !appSend;
     $('card-note').textContent = next.kind === 'vote'
-      ? (inApp ? '이미지를 저장해 메신저로 보내면 친구가 답장으로 골라 줄 수 있어요.' : '카드를 보내면 친구가 답장으로 골라 줄 수 있어요. 사진은 내가 보내는 곳에만 전달돼요.')
+      ? (saveOnly ? '이미지를 저장해 메신저로 보내면 친구가 답장으로 골라 줄 수 있어요.' : '카드를 보내면 친구가 답장으로 골라 줄 수 있어요. 사진은 내가 보내는 곳에만 전달돼요.')
       : next.kind === 'salon'
-        ? (inApp ? '이미지를 저장해 두고 미용실에서 보여 주세요.' : '미용실에서 이 카드를 보여 주세요. 사진은 내가 보내는 곳에만 전달돼요.')
+        ? (saveOnly ? '이미지를 저장해 두고 미용실에서 보여 주세요.' : '미용실에서 이 카드를 보여 주세요. 사진은 내가 보내는 곳에만 전달돼요.')
         : '아래 버튼을 누르면 공유 창이 열려요.';
     if (sheet) $('card-note').textContent += ' ' + tr("공유 창에서 '이미지 저장'을 누르면 사진 앱에 저장돼요.");
     // Phones: one button opens the share sheet (save to photos or send). Elsewhere: save, and share if supported.
-    $('card-save').hidden = sheet;
-    $('card-share').hidden = !sheet && !canShareFiles(current.file);
-    $('card-share').textContent = sheet ? '저장하거나 보내기' : '공유하기';
+    if (inApp) {
+      // Apps: save to the gallery, and send through the app's share sheet where it exists.
+      $('card-save').hidden = false; $('card-save').textContent = '저장하기';
+      $('card-share').hidden = !appSend; $('card-share').textContent = '보내기';
+    } else {
+      $('card-save').hidden = sheet; $('card-save').textContent = '이미지 저장';
+      $('card-share').hidden = !sheet && !canShareFiles(current.file);
+      $('card-share').textContent = sheet ? '저장하거나 보내기' : '공유하기';
+    }
     if ($('save-sheet').open) $('save-sheet').close();
     if (!$('card-dialog').open) $('card-dialog').showModal();
   }
-  async function openCard(kind) {
-    if (!livePhoto) return;
+  // What goes on the card. The default needs no choice (every collected look; the hair on
+  // screen); a small picker appears only when there is something to choose.
+  let pick = null;
+  function hairChoices() {
+    const seen = new Set(), list = [];
+    for (const hair of [state.hair, ...(window.HwasaekLooks?.looks || []).map(look => look.state.hair)]) {
+      if (!hair?.color || seen.has(hair.color.hex + hair.intensity)) continue;
+      seen.add(hair.color.hex + hair.intensity); list.push(clone(hair));
+    }
+    return list;
+  }
+  function renderPicker() {
+    const box = $('card-pick-options'); box.replaceChildren();
+    if (pick.kind === 'vote') {
+      const looks = window.HwasaekLooks.looks.slice(0, 4);
+      $('card-pick').hidden = looks.length < 3;
+      $('card-pick-label').textContent = '카드에 넣을 룩';
+      looks.forEach((look, i) => {
+        const on = pick.vote.has(i), button = document.createElement('button');
+        button.type = 'button'; button.className = 'card-pick-option'; button.setAttribute('aria-pressed', String(on));
+        const thumb = window.HwasaekLooks.thumb?.(look.state);
+        if (thumb) { const img = document.createElement('img'); img.src = thumb; img.alt = ''; button.append(img); }
+        const name = document.createElement('span'); name.textContent = window.HwasaekLooks.lookName(look.state); button.append(name);
+        button.addEventListener('click', () => {
+          if (on && pick.vote.size <= 2) { notify('2개 이상 골라 주세요.'); return; }
+          on ? pick.vote.delete(i) : pick.vote.add(i); renderCard().catch(() => notify('이미지를 만들지 못했어요. 다시 시도해 주세요.'));
+        });
+        box.append(button);
+      });
+    } else {
+      const choices = pick.hairs;
+      $('card-pick').hidden = choices.length < 2;
+      $('card-pick-label').textContent = '카드에 넣을 머리색';
+      choices.forEach((hair, i) => {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'card-pick-option'; button.setAttribute('aria-pressed', String(i === pick.hair));
+        const dot = document.createElement('i'); dot.style.background = hair.color.hex; dot.setAttribute('aria-hidden', 'true');
+        const name = document.createElement('span'); name.textContent = hair.color.name;
+        button.append(dot, name);
+        button.addEventListener('click', () => { if (pick.hair !== i) { pick.hair = i; renderCard().catch(() => notify('이미지를 만들지 못했어요. 다시 시도해 주세요.')); } });
+        box.append(button);
+      });
+    }
+  }
+  // Only the latest render may show: a closed sheet or a newer choice makes older ones stale.
+  let renderJob = 0;
+  async function renderCard() {
+    const kind = pick.kind, job = ++renderJob;
     let canvas;
-    try { canvas = kind === 'vote' ? voteCard() : salonCard(); } finally { releaseScratch(); }
+    try {
+      canvas = kind === 'vote' ? voteCard(window.HwasaekLooks.looks.slice(0, 4).filter((_, i) => pick.vote.has(i))) : salonCard(pick.hairs[pick.hair]);
+    } finally { releaseScratch(); }
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!pick || job !== renderJob) { canvas.width = canvas.height = 0; return; }
     if (!blob) { notify('이미지를 만들지 못했어요. 다시 시도해 주세요.'); return; }
     const file = new File([blob], `hwasaek-${kind === 'vote' ? 'question' : 'salon'}-${Date.now()}.png`, { type: 'image/png' });
     // Apps save the canvas itself; the web needs only the file.
     if (!inApp) canvas.width = canvas.height = 0;
     showPreview({ kind, file, canvas: inApp ? canvas : null }, kind === 'vote' ? '친구에게 물어보기' : '미용실 카드');
+    renderPicker();
+  }
+  function openCard(kind) {
+    if (!livePhoto) return;
+    pick = kind === 'vote' ? { kind, vote: new Set(window.HwasaekLooks.looks.slice(0, 4).map((_, i) => i)) } : { kind, hairs: hairChoices(), hair: 0 };
+    if (kind === 'salon' && !pick.hairs.length) return;
+    return renderCard().catch(() => notify('이미지를 만들지 못했어요. 다시 시도해 주세요.'));
   }
   async function saveCard() {
     if (!current || savingImage) return;
@@ -270,6 +335,15 @@
   }
   async function shareCard() {
     if (!current) return;
+    if (inApp) {
+      if (!appSend || savingImage) return;
+      try { await host.confirmShare(); await host.shareCanvas(current.canvas); $('card-dialog').close(); }
+      catch (error) {
+        await host.request?.('cancelSave').catch(() => {});
+        if (!error.handled && error.message) notify(error.message);
+      }
+      return;
+    }
     try { await navigator.share({ files: [current.file] }); $('card-dialog').close(); }
     catch (error) {
       if (error?.name === 'AbortError') return;
@@ -296,8 +370,9 @@
     const ask = $('sheet-ask'), salon = $('sheet-salon');
     ask.disabled = looks.length < 2 || !livePhoto;
     $('sheet-ask-note').textContent = looks.length < 2 ? '룩을 2개 이상 담으면 만들 수 있어요' : `담은 룩 ${Math.min(4, looks.length)}개를 카드 한 장으로 만들어요`;
-    salon.disabled = !state.hair.color || !livePhoto;
-    $('sheet-salon-note').textContent = state.hair.color ? '미용실에 보여 줄 머리색 카드를 만들어요' : '머리색을 고르면 만들 수 있어요';
+    const hairs = hairChoices().length;
+    salon.disabled = !hairs || !livePhoto;
+    $('sheet-salon-note').textContent = hairs ? '미용실에 보여 줄 머리색 카드를 만들어요' : '머리색을 고르면 만들 수 있어요';
     $('sheet-link').hidden = inApp; // Apps share links after the native share bridge (release step).
     const probe = new File([new Blob([''], { type: 'image/png' })], 'probe.png', { type: 'image/png' });
     $('save-button-note').textContent = inApp ? '지금 보이는 사진을 갤러리에 저장해요' : viaShareSheet(probe) ? "공유 창에서 '이미지 저장'을 누르면 사진 앱에 저장돼요" : '지금 보이는 사진을 이미지 파일로 저장해요';
@@ -310,7 +385,7 @@
   $('card-share').addEventListener('click', shareCard);
   $('card-close').addEventListener('click', () => $('card-dialog').close());
   $('card-dialog').addEventListener('click', event => { if (event.target === $('card-dialog')) $('card-dialog').close(); });
-  $('card-dialog').addEventListener('close', releaseCurrent);
+  $('card-dialog').addEventListener('close', () => { releaseCurrent(); pick = null; $('card-pick').hidden = true; });
 
   window.HwasaekShare = { encodeLook, decodeLook, lookLink, voteCard, salonCard, saveFile, get incoming() { return Boolean(incoming); } };
 })();

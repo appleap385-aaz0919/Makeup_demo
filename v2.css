@@ -332,4 +332,17 @@
 
 /* Sheets take focus themselves when they open (autofocus), so no button shows a focus box
    until the keyboard is used. */
-dialog:focus{outline:none}
+dialog:focus,dialog[tabindex]:focus-visible{outline:none}
+/* Card picker: only shown when there is a choice; every option is on by default. */
+.card-pick{margin:0 0 8px}
+.card-pick-label{display:block;font-size:12.5px;color:#5c5657;margin:0 0 6px}
+.card-pick-options{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.card-pick-option{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:180px;padding:4px 12px 4px 4px;border:1.5px solid var(--line);border-radius:22px;background:#fff;color:#8a8183;font-size:12.5px}
+.card-pick-option span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-pick-option img{width:34px;height:34px;border-radius:50%;object-fit:cover;opacity:.45}
+.card-pick-option i{width:26px;height:26px;border-radius:50%;margin-left:4px;flex-shrink:0;opacity:.5}
+.card-pick-option[aria-pressed=true]{border-color:var(--accent);color:var(--ink);font-weight:600;background:#f6f1fc}
+.card-pick-option[aria-pressed=true] img,.card-pick-option[aria-pressed=true] i{opacity:1}
+/* With the picker shown, the preview shrinks so the buttons stay on screen. */
+.card-dialog:has(.card-pick:not([hidden])) #card-preview{max-height:min(44vh,460px)}
+.card-pick-option{max-width:150px}

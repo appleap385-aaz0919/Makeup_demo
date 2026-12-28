@@ -16,9 +16,12 @@
   let start;
   let binaryExport=false;
   const whenStarted=new Promise(resolve=>{start=resolve;});
-  window.HwasaekApp={isAndroid,request,whenStarted,start,async confirmSave(){
+  window.HwasaekApp={isAndroid,canShareImages:isAndroid,request,whenStarted,start,async confirmSave(){
     const result=await request('confirmSave');binaryExport=result.arrayBuffer===true;return result;
-  },saveCanvas(canvas){
+  },async confirmShare(){
+    // Same rewarded flow as saving; the app then opens Android's share sheet instead of the gallery.
+    const result=await request('confirmShare');binaryExport=result.arrayBuffer===true;return result;
+  },shareCanvas(canvas){return window.HwasaekApp.saveCanvas(canvas);},saveCanvas(canvas){
     // Transfer the immutable pixels once. Android encodes them while its ad
     // Activity covers this WebView, independent of JavaScript being paused.
     const id=crypto.randomUUID(),header=new TextEncoder().encode(JSON.stringify({id,width:canvas.width,height:canvas.height}));

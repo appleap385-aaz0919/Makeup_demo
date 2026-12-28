@@ -47,7 +47,7 @@
   <string name="msg_b583767f92fd" formatted="false">"Cambiar foto"</string>
   <string name="msg_11c2e8e755e4" formatted="false">"Ampliar"</string>
   <string name="msg_69d1c5307298" formatted="false">"Reducir"</string>
-  <string name="msg_f34864c4c4b8" formatted="false">"Más foto"</string>
+  <string name="msg_f34864c4c4b8" formatted="false">"Foto grande"</string>
   <string name="msg_005a39765b89" formatted="false">"Más paleta"</string>
   <string name="msg_25e0a4b556a5" formatted="false">"Original"</string>
   <string name="msg_9dab0e15897e" formatted="false">"Editada"</string>
@@ -180,6 +180,155 @@
   <string name="msg_19bedf4989ab" formatted="false">"No hay opciones de consentimiento de anuncios en tu región."</string>
   <string name="msg_7446b9ceea4d" formatted="false">"Privacidad de anuncios"</string>
   <string name="msg_88daaeedfe4c" formatted="false">"Guardando…"</string>
+  <string name="msg_5087db04e9f7" formatted="false">"Guardar"</string>
+  <string name="msg_9aee63bd0f69" formatted="false">"Enviar"</string>
+  <string name="msg_afd4e83022a3" formatted="false">"¿Enviar la tarjeta?"</string>
+  <string name="msg_21f4e319092e" formatted="false">"Mira el anuncio completo y elige una app para enviar la tarjeta."</string>
+  <string name="msg_e3a4143b27e7" formatted="false">"Si cierras el anuncio antes de terminar, se cancela el envío. Si no hay anuncio disponible, se envía sin él."</string>
+  <string name="msg_8628ef1e0c8a" formatted="false">"Ver anuncio y enviar"</string>
+  <string name="msg_cced5d209a6b" formatted="false">"No hay anuncio disponible; la tarjeta se envía sin él."</string>
+  <string name="msg_85579f8ced3a" formatted="false">"El anuncio no terminó y se canceló el envío. Puedes volver a verlo o seguir editando."</string>
+  <string name="msg_e81e7d5741c9" formatted="false">"Enviar tarjeta"</string>
+  <string name="msg_23e9637ae157" formatted="false">"No se encontró una app para enviar la tarjeta."</string>
+  <string name="msg_75700ebf81b9" formatted="false">"No se pudo preparar la tarjeta. Inténtalo de nuevo."</string>
+  <string name="msg_427e161d6010" formatted="false">"Se canceló el envío"</string>
+  <string name="msg_85af3d2a4be9" formatted="false">"No se pudo enviar la tarjeta"</string>
+  <string name="msg_4adb85322686" formatted="false">"Guarda la imagen y envíala por chat; tus amigos podrán responder con su elección."</string>
+  <string name="msg_68baf9dc556f" formatted="false">"Guarda la imagen y muéstrala en el salón."</string>
+  <string name="msg_096e2114e562" formatted="false">"Toca «Guardar imagen» en el menú de compartir para guardarla en tus fotos."</string>
+  <string name="msg_eeb3a3d7beeb" formatted="false">"Toca «Guardar imagen» en el menú de compartir para guardarla en tus fotos"</string>
+  <string name="msg_218f4a318dc4" formatted="false">"El botón de abajo abre el menú de compartir."</string>
+  <string name="msg_e045dfebfb34" formatted="false">"Guardar o enviar"</string>
+  <string name="msg_8855a5d509ab" formatted="false">"Guarda la foto que ves como archivo de imagen"</string>
+  <string name="msg_27e4d409f626" formatted="false">"No se pudo abrir el menú de compartir; se guardó como archivo de imagen."</string>
+  <string name="msg_19a81dd86967" formatted="false">"Crea una tarjeta con tus 2 looks"</string>
+  <string name="msg_aaa839d5c6cf" formatted="false">"Crea una tarjeta con tus 3 looks"</string>
+  <string name="msg_3e44bd393a8a" formatted="false">"Crea una tarjeta con tus 4 looks"</string>
+  <string name="msg_e450273a6cd3" formatted="false">"Pregunta a un amigo"</string>
+  <string name="msg_1cde60005538" formatted="false">"Enviar enlace del look"</string>
+  <string name="msg_576b02796036" formatted="false">"Envía solo los colores en un enlace, sin la foto"</string>
+  <string name="msg_1d748583a4fd" formatted="false">"Crear tarjeta para el salón"</string>
+  <string name="msg_3bdb0d371656" formatted="false">"Elige un color de cabello para crearla"</string>
+  <string name="msg_4c130bbdfb21" formatted="false">"Crea una tarjeta de color para el salón"</string>
+  <string name="msg_43a2b4914f0f" formatted="false">"Añade 2 o más looks para crearla"</string>
+  <string name="msg_c2776fc94471" formatted="false">"Tarjeta para el salón"</string>
+  <string name="msg_0668e0210a97" formatted="false">"Vista previa de la tarjeta"</string>
+  <string name="msg_ab886497e530" formatted="false">"Compartir"</string>
+  <string name="msg_a45e8336adf8" formatted="false">"Envía la tarjeta y tus amigos podrán responder con su elección. La foto solo llega a quien la envíes."</string>
+  <string name="msg_f991f336461f" formatted="false">"Muestra esta tarjeta en el salón. La foto solo llega a quien la envíes."</string>
+  <string name="msg_9767ff86470c" formatted="false">"¿Cuál me queda mejor?"</string>
+  <string name="msg_0118a01a9c85" formatted="false">"Elige tu favorito y respóndeme"</string>
+  <string name="msg_0e1ca2f8d663" formatted="false">"Maquillaje virtual creado con HWASAEK. Los colores reales pueden variar."</string>
+  <string name="msg_62ef932710a8" formatted="false">"Quiero este color de cabello"</string>
+  <string name="msg_62bf058febab" formatted="false">"Un color que probé en HWASAEK"</string>
+  <string name="msg_df159f47a890" formatted="false">"Ahora"</string>
+  <string name="msg_12bbf8de6819" formatted="false">"Deseado"</string>
+  <string name="msg_f2db98682547" formatted="false">"Es un color virtual. El resultado real depende de tu cabello y del tratamiento."</string>
+  <string name="msg_babe0d160f39" formatted="false">"No se pudo crear la imagen. Inténtalo de nuevo."</string>
+  <string name="msg_1480f761e02b" formatted="false">"No se pudo guardar la imagen. Inténtalo de nuevo."</string>
+  <string name="msg_b7a2211d23a7" formatted="false">"No se pudo compartir. Guarda la imagen y envíala."</string>
+  <string name="msg_7d3e8b3bec2d" formatted="false">"Prueba al menos un color antes de enviar."</string>
+  <string name="msg_698433cec841" formatted="false">"Un look creado en HWASAEK. Pruébalo también en tu foto."</string>
+  <string name="msg_a18e670f2d43" formatted="false">"Enlace copiado. Solo incluye los colores, sin la foto."</string>
+  <string name="msg_2cf5ab4c04ba" formatted="false">"Copia este enlace y envíalo."</string>
+  <string name="msg_12f7348db3d0" formatted="false">"Aplicamos el look que recibiste. Usa Cambiar foto para probarlo en la tuya."</string>
+  <string name="msg_88f9ab6cbd36" formatted="false">"No se pudo abrir el enlace. Comprueba que esté completo."</string>
+  <string name="msg_9ebef1925142" formatted="false">"Tamaño de lente"</string>
+  <string name="msg_50e99fa64125" formatted="false">"Agranda el iris, como las lentillas circle."</string>
+  <string name="msg_3603b4581160" formatted="false">"Normal"</string>
+  <string name="msg_1d247a47ae1f" formatted="false">"Mostrar u ocultar colores"</string>
+  <string name="msg_78e5c1cd1ab5" formatted="false">"Arrastra arriba o abajo para cambiar el tamaño"</string>
+  <string name="msg_de0ba4d6efe7" formatted="false">"Ver biblioteca"</string>
+  <string name="msg_cacdca67f4f1" formatted="false">"Looks guardados y opción de guardar fotos"</string>
+  <string name="msg_e76222423f3c" formatted="false">"Te damos la bienvenida"</string>
+  <string name="msg_065f3ace5c5b" formatted="false">"a HWASAEK"</string>
+  <string name="msg_3e97bd60cb02" formatted="false">"Prueba maquillaje y colores de cabello en tu foto"</string>
+  <string name="msg_acd215023ec8" formatted="false">"y compara los resultados."</string>
+  <string name="msg_8da53563c6f2" formatted="false">"Los tonos virtuales no pertenecen a ninguna marca."</string>
+  <string name="msg_5baaf8d24904" formatted="false">"El resultado varía según la luz y los colores originales de la foto."</string>
+  <string name="msg_eadfcfc87711" formatted="false">"Las fotos y el análisis facial se procesan en tu dispositivo, sin enviarse a nuestro servidor."</string>
+  <string name="msg_2a635cedb6ce" formatted="false">"Empezar"</string>
+  <string name="msg_e75939477cc1" formatted="false">"Actívalo para seguir con esta foto la próxima vez. Al desactivarlo, se borra la foto y solo se guardan los colores."</string>
+  <string name="msg_a6b0ddeec1e9" formatted="false">"Se guarda con una foto de vista previa."</string>
+  <string name="msg_f756d45cbb76" formatted="false">"Puedes seguir con tu foto guardada"</string>
+  <string name="msg_79bba1baf030" formatted="false">"Looks guardados"</string>
+  <string name="msg_88b2761d6c69" formatted="false">"Añadir look"</string>
+  <string name="msg_0dedc43155fb" formatted="false">"¿Cómo quieres guardarlo?"</string>
+  <string name="msg_98d8f6e4f259" formatted="false">"Se guarda la vista de comparación tal cual."</string>
+  <string name="msg_9da714498758" formatted="false">"Se guarda la vista original tal cual."</string>
+  <string name="msg_1f71f6fc1194" formatted="false">"Guarda la foto que ves en tu galería"</string>
+  <string name="msg_a3e6036c0006" formatted="false">"Guardar en la biblioteca"</string>
+  <string name="msg_d666c1ed993e" formatted="false">"Podrás volver a ver este look"</string>
+  <string name="msg_253d1510caf5" formatted="false">"Nombre"</string>
+  <string name="msg_affb96de3e06" formatted="false">"Guardar"</string>
+  <string name="msg_eaf73905a2e6" formatted="false">"Volver a editar"</string>
+  <string name="msg_3c99069540f1" formatted="false">"Tus looks"</string>
+  <string name="msg_953dc643fe5f" formatted="false">"Lista de looks"</string>
+  <string name="msg_5fdc441ca725" formatted="false">"Biblioteca"</string>
+  <string name="msg_609eea59260f" formatted="false">"Prueba los colores que te gusten y toca «Añadir look» para compararlos aquí."</string>
+  <string name="msg_bd9c5093d02a" formatted="false">"Usar este look"</string>
+  <string name="msg_44d63037cd0a" formatted="false">"Los looks que guardes aparecerán aquí."</string>
+  <string name="msg_b8a51cc007fa" formatted="false">"Guardar foto"</string>
+  <string name="msg_113d4a375bdd" formatted="false">"Borrar la foto y los looks guardados"</string>
+  <string name="msg_5be005bf49ed" formatted="false">"Toca de nuevo para borrarlo todo"</string>
+  <string name="msg_903b00b31bc1" formatted="false">"Se borraron la foto y los looks guardados."</string>
+  <string name="msg_77acc0342d90" formatted="false">"Seguir editando"</string>
+  <string name="msg_c8dbc399b924" formatted="false">"Borrar"</string>
+  <string name="msg_7258875b8435" formatted="false">"¿Continuar la próxima vez?"</string>
+  <string name="msg_b77d3721292c" formatted="false">"Guardaremos esta foto solo en este dispositivo. No se envía a ningún servidor y puedes borrarla cuando quieras."</string>
+  <string name="msg_edc0fd97a3cc" formatted="false">"Guardaremos esta foto solo en este teléfono. No se envía a ningún servidor y puedes borrarla cuando quieras."</string>
+  <string name="msg_703eedc15831" formatted="false">"Guardaremos esta foto solo en este navegador. No se envía a ningún servidor y puedes borrarla cuando quieras."</string>
+  <string name="msg_5178ce8c337c" formatted="false">"Guardaremos tu foto. Puedes desactivarlo cuando quieras en la biblioteca."</string>
+  <string name="msg_883fec16cfdc" formatted="false">"Se borró la foto guardada. Ya no se guardarán fotos."</string>
+  <string name="msg_503df96de7f7" formatted="false">"Prueba al menos un color antes de añadir un look."</string>
+  <string name="msg_d90f598bcbf7" formatted="false">"Ya añadiste este look."</string>
+  <string name="msg_f957f4c7b7ac" formatted="false">"Puedes añadir hasta 4 looks. Quita uno para añadir otro."</string>
+  <string name="msg_c4722095ef0a" formatted="false">"Look añadido. Añade 2 o más para compararlos."</string>
+  <string name="msg_e46808fb7bed" formatted="false">"Look añadido. Puedes añadir hasta 4."</string>
+  <string name="msg_dcf119656c35" formatted="false">"Quitar"</string>
+  <string name="msg_5caf45978041" formatted="false">"Añade un look más para compararlos."</string>
+  <string name="msg_cd8d5814c4d2" formatted="false">"Cambia en:"</string>
+  <string name="msg_3bf5a60a9bab" formatted="false">"Labios"</string>
+  <string name="msg_ab5a9d50b20c" formatted="false">"Color de cabello"</string>
+  <string name="msg_3a37045a0c64" formatted="false">"Cambiaste a este look. Deshacer te devuelve."</string>
+  <string name="msg_89a2fa2964c6" formatted="false">"Con foto"</string>
+  <string name="msg_f10990ff5106" formatted="false">"Solo colores"</string>
+  <string name="msg_81b5e9b9fa4f" formatted="false">"Probar en esta foto"</string>
+  <string name="msg_ccc3ba8a1ba2" formatted="false">"Se aplicó tu look guardado. Deshacer te devuelve."</string>
+  <string name="msg_dc320cac2796" formatted="false">"La biblioteca admite hasta 50 looks. Borra uno que no uses e inténtalo de nuevo."</string>
+  <string name="msg_1e8fbc173979" formatted="false">"Solo se guardan los colores, sin foto."</string>
+  <string name="msg_00c8cc55f09e" formatted="false">"Guardado en tu biblioteca."</string>
+  <string name="msg_0d6c86229ec8" formatted="false">"Tienes un look pendiente"</string>
+  <string name="msg_d648e85a52d4" formatted="false">"Mi look"</string>
+  <string name="msg_2fa95fb078e4" formatted="false">"Seguir comparando looks"</string>
+  <string name="msg_a8bdc82f73d7" formatted="false">"Editado en la foto de ejemplo"</string>
+  <string name="msg_8096931a6c3c" formatted="false">"La foto no se guardó. Elige una foto de nuevo para probar los mismos colores."</string>
+  <string name="msg_4071bd307cc1" formatted="false">"No se encontró la foto guardada. Mostramos solo los colores."</string>
+  <string name="msg_b393b182f3c9" formatted="false">"La foto no se guardó. Elige una foto nueva para probar los mismos colores."</string>
+  <string name="msg_b9bfec48e209" formatted="false">"Deshacer"</string>
+  <string name="msg_e2a846d7c45b" formatted="false">"Deshacer el último cambio"</string>
+  <string name="msg_645b60b46aa4" formatted="false">"Borrar todo"</string>
+  <string name="msg_6b19603727e9" formatted="false">"Borrar el maquillaje de todas las zonas"</string>
+  <string name="msg_5bf94771c22d" formatted="false">"Se borró todo el maquillaje. Deshacer lo recupera."</string>
+  <string name="msg_c0154c812ab6" formatted="false">"Comparar"</string>
+  <string name="msg_cc42d27b9dd6" formatted="false">"Solo original"</string>
+  <string name="msg_af77d6b4e324" formatted="false">"Ver toda la cara"</string>
+  <string name="msg_6ced1db37916" formatted="false">"Selección rápida de color"</string>
+  <string name="msg_3ead770c252c" formatted="false">"Todos los colores"</string>
+  <string name="msg_aba0885359f9" formatted="false">"Contraer"</string>
+  <string name="msg_cb9fd4c2d0b8" formatted="false">"Detalles"</string>
+  <string name="msg_8ef0640a1b55" formatted="false">"Elegir color"</string>
+  <string name="msg_e3cce1f9dedb" formatted="false">"Subtono de base"</string>
+  <string name="msg_d098ed8b704b" formatted="false">"Familia de color"</string>
+  <string name="msg_e2fd8da38838" formatted="false">"Sombra"</string>
+  <string name="msg_9c31c7dd7dcc" formatted="false">"Delineador"</string>
+  <string name="msg_72ea3d64ace5" formatted="false">"Ninguno"</string>
+  <string name="msg_4b27725b0427" formatted="false">"Aún sin elegir"</string>
+  <string name="msg_757558407551" formatted="false">"Aplicado"</string>
+  <string name="msg_0151d5cb59f1" formatted="false">"Elegir otra foto"</string>
+  <string name="msg_5fb926229090" formatted="false">"Guardar"</string>
+  <string name="msg_b765245f87c1" formatted="false">"Guardar foto"</string>
+  <string name="msg_609068bac40e" formatted="false">"Listo. Elige un color para probar."</string>
   <string name="msg_4fc8c529852d" formatted="false">"Ningún color seleccionado"</string>
   <string name="msg_cbeaaadb3e30" formatted="false">"Toca un color para empezar."</string>
   <string name="msg_b21ae42a2e29" formatted="false">"Aún no se ha aplicado maquillaje."</string>
@@ -427,10 +576,10 @@
   <string name="msg_918ba034fdd5" formatted="false">"HWASAEK permite probar maquillaje y colores de cabello en fotos. Para consultas de privacidad, contacta al equipo de HWASAEK ("</string>
   <string name="msg_8bb69d039ad3" formatted="false">")."</string>
   <string name="msg_44daac778f30" formatted="false">"1. Fotos y análisis facial"</string>
-  <string name="msg_3a36437903b4" formatted="false">"Las fotos seleccionadas y el análisis del rostro, piel y cabello se procesan en tu dispositivo. HWASAEK no sube fotos ni coordenadas faciales a un servidor, no las usa para identificar o autenticar personas ni envía datos faciales al SDK de anuncios. Las referencias de edición se liberan al cambiar de foto o cerrar la app. Las imágenes guardadas permanecen en tu galería y puedes eliminarlas."</string>
+  <string name="msg_8dc7f7ead442" formatted="false">"Las fotos seleccionadas y el análisis del rostro, piel y cabello se procesan en tu dispositivo. HWASAEK no sube fotos ni coordenadas faciales a un servidor, no las usa para identificar o autenticar personas ni envía datos faciales al SDK de anuncios. Las fotos se usan en el editor. Solo si eliges guardarlas, la foto y la edición se almacenan en este dispositivo; las fotos guardadas nunca se envían a un servidor y se eliminan tras 30 días sin uso o cuando las borras. Si no, las referencias de edición se liberan al cambiar de foto o cerrar la app. Solo si eliges compartir, las imágenes o enlaces de colores que crees se pasan a la app o persona que elijas; no se envían a un servidor de HWASAEK. Los enlaces de looks no contienen fotos. Las imágenes guardadas permanecen en tu galería y puedes eliminarlas."</string>
   <string name="msg_33a2fa2c7a45" formatted="false">"2. Ajustes y permisos"</string>
   <string name="msg_50fd75b87ace" formatted="false">"El idioma elegido también se guarda en tu dispositivo y se restablece al borrar los datos de la app o del sitio."</string>
-  <string name="msg_4379ff54a105" formatted="false">"La preferencia de la guía inicial se almacena localmente. Al borrar los datos del sitio o la app, se elimina. Android solo lee las fotos elegidas con el selector del sistema y guarda los resultados en Pictures/Hwasaek. No solicita acceso a contactos, micrófono, ubicación ni a toda la galería."</string>
+  <string name="msg_00f60c9f9f66" formatted="false">"La preferencia de la guía inicial se almacena localmente. Al borrar los datos del sitio o la app, se elimina. Los looks que guardes, sus vistas previas y la opción de guardar fotos también se almacenan solo en este dispositivo y puedes borrarlos en la biblioteca. Android solo lee las fotos elegidas con el selector del sistema y guarda los resultados en Pictures/Hwasaek. No solicita acceso a contactos, micrófono, ubicación ni a toda la galería."</string>
   <string name="msg_050999c4de0a" formatted="false">"3. Anuncios y servicios externos"</string>
   <string name="msg_51ec80d80e4b" formatted="false">"La app Android usa anuncios con recompensa de Google AdMob y UMP para guardar imágenes. Los anuncios se solicitan tras el consentimiento necesario y la comprobación correspondiente. El SDK puede procesar la dirección IP (para estimar la ubicación aproximada), identificadores del dispositivo y publicidad, interacciones y diagnósticos para mostrar y medir anuncios y evitar fraude. Estos datos pueden enviarse a Google y otros proveedores; las fotos no se envían. La conservación y el lugar de tratamiento dependen de sus políticas y ajustes."</string>
   <string name="msg_9ccf3f1d45b3" formatted="false">"Para más información sobre anuncios, consulta"</string>
