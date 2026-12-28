@@ -292,3 +292,13 @@
 .overlay-chip.looks-chip.compact{padding-right:12px}
 /* Save moved to the header; the old footer under the palette stays out of the way. */
 .editor-footer:not(:has(button)){display:none}
+/* The comparison speaks for itself: no "original / applied" label on the photo. */
+.effect-badge,.portrait-frame.comparing .effect-badge,.portrait-frame.showing-original .effect-badge{display:none!important}
+/* Original-only sits with the photo tools on phones, like compare. */
+@media(max-width:800px){
+  .overlay-top-right #original-button{flex-direction:column;gap:3px;width:64px;height:auto;min-height:44px;padding:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font-size:11px;font-weight:600;line-height:1.2;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 9px #fff}
+  .overlay-top-right #original-button[aria-pressed=true]{background:none;color:var(--accent);font-weight:700}
+}
+.sheet-option-quiet{background:none;border-color:transparent}
+/* The primary save row is purple; its title is white like its subtitle. */
+#save-sheet .save-button .sheet-option-text strong{color:#fff}

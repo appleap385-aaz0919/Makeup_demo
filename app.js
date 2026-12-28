@@ -496,7 +496,10 @@ function restingView(){
   const points=livePhoto?.points;
   if(points?.length){
     const bw=livePhoto.base.width,bh=livePhoto.base.height,xs=points.map(p=>p.x/bw),ys=points.map(p=>p.y/bh);
-    nx=(Math.min(...xs)+Math.max(...xs))/2;ny=(Math.min(...ys)+Math.max(...ys))/2;
+    const top=Math.min(...ys),bottom=Math.max(...ys);
+    nx=(Math.min(...xs)+Math.max(...xs))/2;
+    // Hair sits above the face: when the frame is short (color sheet open), keep the hairline in view.
+    ny=activeTab==='hair'?top:(top+bottom)/2;
   }
   return {nx,ny,scale};
 }
@@ -622,7 +625,7 @@ function setComparison(value) {
   originalMode = false;
   if(value&&autoZoomed){autoZoomed=false;photoZoom.reset();}
   $('original-button').setAttribute('aria-pressed', 'false');
-  $('original-button').textContent = '원본만 보기';
+  $('original-button').querySelector('span').textContent = '원본만 보기';
   $('compare-view').classList.toggle('selected', value);
   $('compare-view').setAttribute('aria-pressed', String(value));
   renderEffects();
@@ -634,7 +637,7 @@ $('original-button').addEventListener('click', () => {
   setComparison(false);
   originalMode = showOriginal;
   $('original-button').setAttribute('aria-pressed', String(originalMode));
-  $('original-button').textContent = originalMode ? '적용 후 보기' : '원본만 보기';
+  $('original-button').querySelector('span').textContent = originalMode ? '적용 후 보기' : '원본만 보기';
   renderEffects();
 });
 

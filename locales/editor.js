@@ -1,5 +1,7 @@
 for(const row of String.raw`
 저장 중…¦Saving…¦保存中…¦正在保存…¦Guardando…
+보관함 보기¦View library¦ライブラリを見る¦查看收藏夹¦Ver biblioteca
+보관한 룩과 사진 보관 설정¦Kept looks and photo keeping¦保存したルックと写真の保存設定¦已保存的妆容和照片保存设置¦Looks guardados y opción de guardar fotos
 화색에 오신 걸¦Welcome to¦HWASAEKへ¦欢迎使用¦Te damos la bienvenida
 환영해요¦HWASAEK¦ようこそ¦HWASAEK¦a HWASAEK
 내 사진에 메이크업과 헤어 색상을 적용하고¦Try makeup and hair colors on your photo,¦自分の写真でメイクやヘアカラーを試して、¦在自己的照片上尝试妆容和发色，¦Prueba maquillaje y colores de cabello en tu foto

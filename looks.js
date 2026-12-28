@@ -62,16 +62,25 @@
   }
 
   // ---- Thumbnails come from the same renderer as the editor. ----
-  function renderLook(s, size) {
+  function renderLook(s, size, face = false) {
     if (!livePhoto) return null;
-    const key = JSON.stringify([photoSequence, size, s]);
+    const key = JSON.stringify([photoSequence, size, face, s]);
     if (thumbCache.has(key)) return thumbCache.get(key);
     let full = $('rendered-photo');
     if (JSON.stringify(s) !== renderedStateKey) { full = document.createElement('canvas'); livePhoto.render(full, s); }
-    const ratio = Math.min(1, size / Math.max(full.width, full.height));
+    // A face crop: a square around the landmarks, for small round previews.
+    let sx = 0, sy = 0, sw = full.width, sh = full.height;
+    const points = livePhoto.points, bw = livePhoto.base.width, bh = livePhoto.base.height;
+    if (face && points?.length) {
+      const xs = points.map(p => p.x / bw * full.width), ys = points.map(p => p.y / bh * full.height);
+      const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+      const side = Math.min(full.width, full.height, Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 1.25);
+      sx = Math.max(0, Math.min(full.width - side, cx - side / 2)); sy = Math.max(0, Math.min(full.height - side, cy - side / 2)); sw = sh = side;
+    }
+    const ratio = Math.min(1, size / Math.max(sw, sh));
     const canvas = document.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(full.width * ratio)); canvas.height = Math.max(1, Math.round(full.height * ratio));
-    canvas.getContext('2d').drawImage(full, 0, 0, canvas.width, canvas.height);
+    canvas.width = Math.max(1, Math.round(sw * ratio)); canvas.height = Math.max(1, Math.round(sh * ratio));
+    canvas.getContext('2d').drawImage(full, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
     const url = canvas.toDataURL('image/jpeg', .85);
     if (thumbCache.size > 40) thumbCache.clear();
     thumbCache.set(key, url);
@@ -151,7 +160,7 @@
     $('looks-label').textContent = looks.length ? `담은 룩 ${looks.length}` : '보관함';
     thumbs.replaceChildren();
     for (const look of looks.slice(-2)) {
-      const url = renderLook(look.state, 72);
+      const url = renderLook(look.state, 72, true);
       if (!url) continue;
       const image = document.createElement('img'); image.src = url; image.alt = ''; thumbs.append(image);
     }
@@ -310,6 +319,7 @@
   $('save-button').addEventListener('click', () => { if ($('save-sheet').open) $('save-sheet').close(); });
   $('save-sheet-close').addEventListener('click', () => $('save-sheet').close());
   $('sheet-keep').addEventListener('click', () => openKeep(state));
+  $('sheet-library').addEventListener('click', () => { $('save-sheet').close(); openLooks('library'); });
   for (const id of ['save-sheet', 'keep-dialog', 'photo-menu']) $(id).addEventListener('click', event => { if (event.target === $(id)) $(id).close(); });
 
   // ---- Offering to continue the last session. ----
