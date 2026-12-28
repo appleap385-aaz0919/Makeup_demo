@@ -22,6 +22,7 @@
   <script src="photo-zoom.js" defer></script>
   <script src="color-palettes.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="hair-guide.js" defer></script>
   <script src="share.js" defer></script>
   <script src="looks.js" defer></script>
   <script src="onboarding.js" defer></script>
@@ -117,6 +118,15 @@
             </div>
           </div>
           <div class="color-section" id="color-section"><div class="color-heading"><h3 id="color-heading">파운데이션 컬러</h3><div class="color-heading-actions"><span id="color-count">24가지</span><button class="text-button muted" id="reset-part" disabled>초기화</button></div></div><div class="tone-filters" id="tone-filters" aria-label="파운데이션 톤 필터"><button data-tone="all" class="active" aria-pressed="true">전체</button><button data-tone="N" aria-pressed="false">뉴트럴</button><button data-tone="C" aria-pressed="false">쿨</button><button data-tone="W" aria-pressed="false">웜</button></div><div class="swatch-grid" id="swatch-grid" role="group" aria-label="색상 선택"></div><div class="selected-color" id="selected-color"><span class="selected-chip" id="selected-chip"></span><div><strong id="selected-name">아직 선택한 색상이 없어요</strong><span id="selected-detail">색상칩을 눌러 시작해보세요.</span></div><label class="custom-color" id="custom-color-label" hidden>직접 선택<input type="color" id="custom-color" value="#b94b66" aria-label="사용자 지정 색상"></label></div></div>
+          <section class="hair-guide" id="hair-guide" aria-labelledby="hair-guide-title" hidden>
+            <h4 id="hair-guide-title">이 색으로 염색하려면</h4>
+            <dl>
+              <div><dt>밝기(레벨)</dt><dd id="hair-guide-level"></dd></div>
+              <div><dt>검은 머리에서 탈색</dt><dd id="hair-guide-bleach"></dd></div>
+              <div><dt>색 빠짐</dt><dd id="hair-guide-fade"></dd></div>
+            </dl>
+            <p>일반적인 기준이에요. 지금 머리 상태와 시술 방법에 따라 달라지니 미용실에서 상담해 주세요.</p>
+          </section>
           <div class="intensity-section" id="intensity-section"><div class="range-heading"><label for="intensity">적용 강도</label><output for="intensity" id="intensity-value">50<span>%</span></output></div><input id="intensity" type="range" min="0" max="100" value="50"><div class="range-labels"><span>자연스럽게</span><span>선명하게</span></div><p class="intensity-hint" id="intensity-hint">선택한 색상을 얼마나 진하게 표현할지 조절해요.</p></div>
           <div id="shadow-settings" class="makeup-settings" hidden><div class="range-heading"><label for="shadow-height">눈두덩이 상하 폭</label><output id="shadow-height-value" for="shadow-height">50%</output></div><input type="range" id="shadow-height" value="50" min="0" max="100"><div class="range-heading"><label for="shadow-width">눈두덩이 좌우 폭</label><output id="shadow-width-value" for="shadow-width">50%</output></div><input type="range" id="shadow-width" value="50" min="0" max="100"></div>
           <div id="blush-settings" class="makeup-settings" hidden><div class="range-heading"><label for="blush-size">블러셔 범위</label><output id="blush-size-value" for="blush-size">50%</output></div><input type="range" id="blush-size" value="50" min="0" max="100"><div class="range-labels"><span>좁게</span><span>넓게</span></div></div>

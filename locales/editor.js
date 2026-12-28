@@ -1,5 +1,27 @@
 for(const row of String.raw`
 저장 중…¦Saving…¦保存中…¦正在保存…¦Guardando…
+이 색으로 염색하려면¦Dyeing to this color¦この色に染めるには¦想染成这个颜色¦Para teñir de este color
+밝기(레벨)¦Lightness (level)¦明るさ（レベル）¦亮度（度数）¦Claridad (nivel)
+검은 머리에서 탈색¦Bleaching from dark hair¦黒髪からのブリーチ¦从黑发开始漂发¦Decoloración desde cabello oscuro
+색 빠짐¦Fading¦色落ち¦褪色¦Desvanecimiento
+일반적인 기준이에요. 지금 머리 상태와 시술 방법에 따라 달라지니 미용실에서 상담해 주세요.¦This is a general guide. Results depend on your hair and the treatment, so ask your salon.¦一般的な目安です。今の髪の状態や施術方法によって変わるので、美容室で相談してください。¦这是一般参考。效果因发质和染发方式而异，请咨询美发店。¦Es una guía general. Depende de tu cabello y del tratamiento; consulta en tu salón.
+바탕¦base¦ベース¦底色¦base
+필요 없어요¦Not needed¦不要です¦不需要¦No hace falta
+대개 필요 없어요¦Usually not needed¦たいてい不要です¦通常不需要¦Normalmente no hace falta
+밝은 염색으로 될 수 있어요¦A lightening dye may be enough¦明るめのカラーでできることがあります¦用提亮染发剂也许就可以¦Puede bastar un tinte aclarante
+은은하게는 필요 없고, 선명하게는 1회 정도¦None for a subtle tone; about once for a vivid one¦淡くなら不要、鮮やかにするなら1回程度¦淡淡的不需要，鲜艳的约需1次¦Para un tono sutil no; para uno intenso, una vez
+1~2회 필요할 수 있어요¦May need 1–2 times¦1〜2回必要なことがあります¦可能需要1~2次¦Puede necesitar 1–2 veces
+1회 정도 필요할 수 있어요¦May need about once¦1回程度必要なことがあります¦可能需要约1次¦Puede necesitar una vez
+2~3회 필요할 수 있어요¦May need 2–3 times¦2〜3回必要なことがあります¦可能需要2~3次¦Puede necesitar 2–3 veces
+2회 이상 필요할 수 있어요¦May need 2 or more times¦2回以上必要なことがあります¦可能需要2次以上¦Puede necesitar 2 o más veces
+2회 정도 필요할 수 있어요¦May need about twice¦2回程度必要なことがあります¦可能需要约2次¦Puede necesitar unas 2 veces
+3회 이상 필요할 수 있어요¦May need 3 or more times¦3回以上必要なことがあります¦可能需要3次以上¦Puede necesitar 3 o más veces
+느려요¦Slow¦ゆっくりです¦慢¦Lento
+보통이에요¦Average¦ふつうです¦一般¦Normal
+빨라요¦Fast¦早いです¦快¦Rápido
+아주 빨라요¦Very fast¦とても早いです¦很快¦Muy rápido
+빨라요(붉은기가 올라와요)¦Fast (red tones come back)¦早いです（赤みが出てきます）¦快（会泛红）¦Rápido (vuelven tonos rojizos)
+빨라요(노란기가 올라와요)¦Fast (yellow tones come back)¦早いです（黄みが出てきます）¦快（会泛黄）¦Rápido (vuelven tonos amarillos)
 상황별 메이크업 가이드¦Makeup guides by occasion¦シーン別メイクガイド¦场景妆容指南¦Guías de maquillaje por ocasión
 웨딩 메이크업¦Wedding makeup¦ウェディングメイク¦婚礼妆容¦Maquillaje de boda
 면접 메이크업¦Interview makeup¦面接メイク¦面试妆容¦Maquillaje para entrevistas
