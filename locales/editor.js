@@ -1,5 +1,10 @@
 for(const row of String.raw`
 저장 중…¦Saving…¦保存中…¦正在保存…¦Guardando…
+상황별 메이크업 가이드¦Makeup guides by occasion¦シーン別メイクガイド¦场景妆容指南¦Guías de maquillaje por ocasión
+웨딩 메이크업¦Wedding makeup¦ウェディングメイク¦婚礼妆容¦Maquillaje de boda
+면접 메이크업¦Interview makeup¦面接メイク¦面试妆容¦Maquillaje para entrevistas
+웜톤·쿨톤 립 비교¦Warm vs cool lips¦イエベ・ブルベのリップ比較¦暖调与冷调唇色对比¦Labios cálidos y fríos
+모든 가이드 보기¦All guides¦すべてのガイド¦查看全部指南¦Ver todas las guías
 카드에 넣을 룩¦Looks on the card¦カードに入れるルック¦放入卡片的妆容¦Looks en la tarjeta
 카드에 넣을 머리색¦Hair color on the card¦カードに入れる髪色¦放入卡片的发色¦Color de cabello en la tarjeta
 2개 이상 골라 주세요.¦Choose at least 2.¦2つ以上選んでください。¦请至少选择2个。¦Elige al menos 2.

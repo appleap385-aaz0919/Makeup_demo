@@ -389,5 +389,14 @@
   $('card-dialog').addEventListener('click', event => { if (event.target === $('card-dialog')) $('card-dialog').close(); });
   $('card-dialog').addEventListener('close', () => { releaseCurrent(); pick = null; $('card-pick').hidden = true; });
 
+  // Situational guides live on the official site (Korean only). Toss leaves outbound links
+  // out; the Android info sheet is native and gets them with the app release.
+  function syncGuides() {
+    const guides = $('info-guides'); if (!guides) return;
+    guides.hidden = Boolean(host.isToss) || (window.HwasaekI18n?.language || 'ko') !== 'ko';
+  }
+  syncGuides();
+  document.addEventListener('hwasaek:languagechange', syncGuides);
+
   window.HwasaekShare = { encodeLook, decodeLook, lookLink, voteCard, salonCard, saveFile, get incoming() { return Boolean(incoming); } };
 })();
