@@ -1,0 +1,257 @@
+/* Sharing without a server: look links carry only colors, and cards are images the
+   user saves or hands to another app. Nothing here uploads a photo. */
+(function () {
+  'use strict';
+  const host = window.HwasaekApp || {};
+  const inApp = Boolean(host.isAndroid || host.isToss);
+  const tr = text => window.HwasaekI18n?.t ? window.HwasaekI18n.t(text) : text;
+  const LINK_PARAM = 'look';
+
+  // ---- Look links: colors by hex value, numbers within their slider ranges. ----
+  // Colors are found by value, not by position, so reordering a palette keeps old links working.
+  const colorFields = {
+    'foundation.color': () => palettes.foundation, 'lip.color': () => palettes.lip, 'blush.color': () => palettes.blush,
+    'hair.color': () => palettes.hair, 'eyes.color': () => palettes.eyes, 'eyes.linerColor': () => MakeupPalettes.liner,
+    'eyes.browColor': () => MakeupPalettes.brow, 'eyes.lensColor': () => MakeupPalettes.lens,
+  };
+  const ranges = { linerAngle: [-35, 45], aegyoPosition: [-100, 100] };
+  const choices = { finish: ['matte', 'gloss'], shadowFinish: ['matte', 'gloss'] };
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  function nearest(list, hex, finish) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return null;
+    const exact = list.filter(color => color.hex.toLowerCase() === hex.toLowerCase());
+    if (exact.length) return exact.find(color => !finish || color.finish === finish) || exact[0];
+    const target = rgb(hex); let best = null, distance = Infinity;
+    for (const color of list) { const d = rgb(color.hex).reduce((sum, v, i) => sum + (v - target[i]) ** 2, 0); if (d < distance && (!finish || color.finish === finish)) { best = color; distance = d; } }
+    return best;
+  }
+  function encodeLook(s) {
+    const out = {};
+    for (const part of Object.keys(initial)) {
+      const diff = {};
+      for (const [key, value] of Object.entries(s[part] || {})) {
+        if (key === 'moles') continue; // Moles belong to one face, not to a look.
+        if (JSON.stringify(value) === JSON.stringify(initial[part][key])) continue;
+        diff[key] = value && typeof value === 'object' ? (value.finish ? `${value.hex}:${value.finish}` : value.hex) : value;
+      }
+      if (Object.keys(diff).length) out[part] = diff;
+    }
+    const json = JSON.stringify(out);
+    const bytes = new TextEncoder().encode(json);
+    let binary = ''; for (const byte of bytes) binary += String.fromCharCode(byte);
+    return '1.' + btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decodeLook(code) {
+    try {
+      if (typeof code !== 'string' || code.length > 2000 || !code.startsWith('1.')) return null;
+      const base = code.slice(2).replace(/-/g, '+').replace(/_/g, '/');
+      const binary = atob(base + '==='.slice((base.length + 3) % 4));
+      const data = JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, c => c.charCodeAt(0))));
+      if (!data || typeof data !== 'object') return null;
+      const result = clone(initial);
+      for (const part of Object.keys(initial)) {
+        const source = data[part]; if (!source || typeof source !== 'object') continue;
+        for (const [key, value] of Object.entries(source)) {
+          if (!(key in initial[part]) || key === 'moles') continue;
+          const field = `${part}.${key}`, base = initial[part][key];
+          if (colorFields[field]) {
+            if (value === null) { result[part][key] = null; continue; }
+            if (typeof value !== 'string') continue;
+            const [hex, finish] = value.split(':');
+            const color = nearest(colorFields[field](), hex, choices.finish.includes(finish) ? finish : undefined);
+            if (color) result[part][key] = color;
+          } else if (choices[key]) { if (choices[key].includes(value)) result[part][key] = value; }
+          else if (typeof base === 'boolean') { if (typeof value === 'boolean') result[part][key] = value; }
+          else if (typeof base === 'number' || key === 'lensSize') {
+            const [min, max] = ranges[key] || [0, 100];
+            if (Number.isFinite(value)) result[part][key] = Math.round(Math.max(min, Math.min(max, value)));
+          }
+        }
+      }
+      return result;
+    } catch { return null; }
+  }
+  const linkBase = () => (location.protocol.startsWith('http') ? location.origin + location.pathname : 'https://hwasaek.vercel.app/');
+  const lookLink = s => `${linkBase()}?${LINK_PARAM}=${encodeLook(s)}`;
+
+  // A link opened here applies its colors once the photo is ready.
+  const params = new URLSearchParams(location.search);
+  let incoming = params.has(LINK_PARAM) ? decodeLook(params.get(LINK_PARAM)) : null;
+  // A broken link is reported after the photo is ready, so the ready message does not cover it.
+  let brokenLink = params.has(LINK_PARAM) && !incoming;
+  if (params.has(LINK_PARAM)) {
+    params.delete(LINK_PARAM);
+    const query = params.toString();
+    window.history.replaceState(window.history.state, '', location.pathname + (query ? `?${query}` : '') + location.hash);
+  }
+  function applyIncoming() {
+    if (!incoming || !livePhoto) return;
+    const look = incoming; incoming = null;
+    mutate(() => { for (const part of Object.keys(initial)) state[part] = { ...look[part], ...(part === 'foundation' ? { moles: state.foundation.moles } : {}) }; });
+    const parts = ['hair', 'lip', 'eyes', 'blush', 'foundation'].filter(part => JSON.stringify(look[part]) !== JSON.stringify(initial[part]));
+    if (parts[0] && parts[0] !== activeTab) selectTab(parts[0]);
+    (window.HwasaekLooks?.introDone || Promise.resolve()).then(() => notify('받은 룩을 입혔어요. 사진 바꾸기로 내 사진에도 입혀 보세요.'));
+  }
+  document.addEventListener('hwasaek:photo', event => {
+    if (!event.detail.ready) return;
+    if (brokenLink) { brokenLink = false; notify('링크를 열지 못했어요. 링크가 잘렸는지 확인해 주세요.'); }
+    applyIncoming();
+  });
+  if (incoming) setTimeout(applyIncoming, 0);
+
+  // ---- Card images. ----
+  const fontFamily = getComputedStyle(document.documentElement).fontFamily || 'sans-serif';
+  const font = (weight, size) => `${weight} ${size}px ${fontFamily}`;
+  function faceBox(scaleX, scaleY, lift) {
+    const w = livePhoto.base.width, h = livePhoto.base.height, points = livePhoto.points;
+    if (!points?.length) return { x: 0, y: 0, w, h };
+    const xs = points.map(p => p.x), ys = points.map(p => p.y);
+    const fw = Math.max(...xs) - Math.min(...xs), fh = Math.max(...ys) - Math.min(...ys);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2 - fh * lift;
+    const bw = Math.min(w, fw * scaleX), bh = Math.min(h, fh * scaleY);
+    return { x: Math.max(0, Math.min(w - bw, cx - bw / 2)), y: Math.max(0, Math.min(h - bh, cy - bh / 2)), w: bw, h: bh };
+  }
+  // Crop a box with the target's aspect ratio out of a source canvas.
+  function drawCover(ctx, source, box, x, y, w, h) {
+    const ratio = w / h; let { x: sx, y: sy, w: sw, h: sh } = box;
+    if (sw / sh > ratio) { const nw = sh * ratio; sx += (sw - nw) / 2; sw = nw; } else { const nh = sw / ratio; sy += (sh - nh) / 2; sh = nh; }
+    sx = Math.max(0, Math.min(source.width - sw, sx)); sy = Math.max(0, Math.min(source.height - sh, sy));
+    ctx.drawImage(source, sx, sy, sw, sh, x, y, w, h);
+  }
+  function rounded(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function fitText(ctx, text, maxWidth) { if (ctx.measureText(text).width <= maxWidth) return text; let t = text; while (t.length > 1 && ctx.measureText(t + '…').width > maxWidth) t = t.slice(0, -1); return t + '…'; }
+  // Wraps at spaces, and inside a word when it is too long (Japanese and Chinese have no spaces).
+  function wrap(ctx, text, maxWidth) {
+    const lines = []; let line = '';
+    for (const token of text.split(/(\s+)/)) {
+      const pieces = ctx.measureText(token).width > maxWidth ? [...token] : [token];
+      for (const piece of pieces) {
+        const next = line + piece;
+        if (ctx.measureText(next).width > maxWidth && line.trim()) { lines.push(line.trimEnd()); line = piece.trimStart(); } else line = next;
+      }
+    }
+    if (line.trim()) lines.push(line.trim()); return lines;
+  }
+  // The renderer draws the whole photo with the makeup, at the analysis size.
+  function rendered(s) { const canvas = document.createElement('canvas'); livePhoto.render(canvas, s); return canvas; }
+  function cardFrame(title, subtitle) {
+    const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, 0, 1350); bg.addColorStop(0, '#f3eafa'); bg.addColorStop(.5, '#fcf9f7'); ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1350);
+    ctx.fillStyle = '#5b21b6'; ctx.font = font(800, 34); ctx.textBaseline = 'alphabetic'; ctx.fillText(tr('화색'), 64, 96);
+    ctx.fillStyle = '#221c29'; ctx.font = font(800, 60); ctx.fillText(fitText(ctx, tr(title), 952), 64, 186);
+    ctx.fillStyle = '#5c5657'; ctx.font = font(500, 32); ctx.fillText(fitText(ctx, tr(subtitle), 952), 64, 240);
+    return { canvas, ctx };
+  }
+  function footer(ctx, text) { ctx.fillStyle = '#8a8183'; ctx.font = font(500, 26); wrap(ctx, tr(text), 952).forEach((line, i) => ctx.fillText(line, 64, 1290 - (wrap(ctx, tr(text), 952).length - 1 - i) * 36)); }
+
+  function voteCard() {
+    const looks = window.HwasaekLooks.looks.slice(0, 4);
+    const { canvas, ctx } = cardFrame('어떤 게 더 어울려?', '마음에 드는 걸 골라서 답장해 줘');
+    const n = looks.length, gap = 24, left = 64, top = 290, width = 952, height = 900;
+    const cols = 2, rows = n > 2 ? 2 : 1, tw = (width - gap) / cols, th = (height - gap * (rows - 1)) / rows;
+    const box = faceBox(1.9, 1.75, .12);
+    looks.forEach((look, i) => {
+      const row = Math.floor(i / cols); let col = i % cols;
+      let x = left + col * (tw + gap); const y = top + row * (th + gap);
+      if (n === 3 && i === 2) x = left + (width - tw) / 2;
+      ctx.save(); rounded(ctx, x, y, tw, th, 28); ctx.clip();
+      drawCover(ctx, rendered(look.state), box, x, y, tw, th);
+      const shade = ctx.createLinearGradient(0, y + th - 150, 0, y + th); shade.addColorStop(0, '#0000'); shade.addColorStop(1, '#000a'); ctx.fillStyle = shade; ctx.fillRect(x, y + th - 150, tw, 150);
+      ctx.restore();
+      ctx.fillStyle = '#5b21b6'; ctx.beginPath(); ctx.arc(x + 48, y + 48, 30, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = font(800, 32); ctx.textAlign = 'center'; ctx.fillText('ABCD'[i], x + 48, y + 59); ctx.textAlign = 'left';
+      ctx.font = font(700, 30); ctx.fillText(fitText(ctx, window.HwasaekLooks.lookName(look.state).split(' · ').map(tr).join(' · '), tw - 48), x + 24, y + th - 30);
+    });
+    footer(ctx, '화색으로 만든 가상 메이크업이에요. 실제 제품 색과 다를 수 있어요.');
+    return canvas;
+  }
+  function salonCard() {
+    const color = state.hair.color;
+    const { canvas, ctx } = cardFrame('이 머리색으로 해 주세요', '화색에서 미리 입혀 본 머리색이에요');
+    const box = faceBox(2.3, 2.3, .3), top = 290, tw = 464, th = 600;
+    const before = document.createElement('canvas'); before.width = livePhoto.base.width; before.height = livePhoto.base.height; before.getContext('2d').drawImage(livePhoto.base, 0, 0);
+    const after = rendered({ ...clone(initial), hair: clone(state.hair) });
+    [[before, '지금'], [after, '원하는 색']].forEach(([source, label], i) => {
+      const x = 64 + i * (tw + 24);
+      ctx.save(); rounded(ctx, x, top, tw, th, 28); ctx.clip(); drawCover(ctx, source, box, x, top, tw, th); ctx.restore();
+      ctx.fillStyle = i ? '#5b21b6' : '#29252699';
+      ctx.font = font(700, 28); const w = ctx.measureText(tr(label)).width + 40; rounded(ctx, x + 20, top + 20, w, 52, 26); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillText(tr(label), x + 40, top + 56);
+    });
+    const y = top + th + 70;
+    ctx.fillStyle = color.hex; ctx.beginPath(); ctx.arc(120, y + 50, 56, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.fillStyle = '#221c29'; ctx.font = font(800, 52); ctx.fillText(fitText(ctx, tr(color.name), 780), 204, y + 40);
+    ctx.fillStyle = '#5c5657'; ctx.font = font(500, 32); ctx.fillText(`${tr(color.category || '')}  ·  ${color.hex.toUpperCase()}  ·  ${tr('진하기')} ${state.hair.intensity}%`, 204, y + 92);
+    footer(ctx, '화면 속 가상 색상이에요. 실제 결과는 모발 상태와 시술 방법에 따라 달라질 수 있어요.');
+    return canvas;
+  }
+
+  // ---- Preview, save and share. ----
+  let current = null;
+  const canShareFiles = file => !inApp && typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] });
+  async function openCard(kind) {
+    if (!livePhoto) return;
+    const canvas = kind === 'vote' ? voteCard() : salonCard();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) { notify('이미지를 만들지 못했어요. 다시 시도해 주세요.'); return; }
+    if (current?.url) URL.revokeObjectURL(current.url);
+    const file = new File([blob], `hwasaek-${kind === 'vote' ? 'question' : 'salon'}-${Date.now()}.png`, { type: 'image/png' });
+    current = { kind, canvas, file, url: URL.createObjectURL(blob) };
+    $('card-title').textContent = kind === 'vote' ? '친구에게 물어보기' : '미용실 카드';
+    $('card-preview').src = current.url;
+    $('card-note').textContent = kind === 'vote' ? '카드를 보내면 친구가 답장으로 골라 줄 수 있어요. 사진은 내가 보내는 곳에만 전달돼요.' : '미용실에서 이 카드를 보여 주세요. 사진은 내가 보내는 곳에만 전달돼요.';
+    $('card-share').hidden = !canShareFiles(file);
+    $('save-sheet').close();
+    $('card-dialog').showModal();
+  }
+  async function saveCard() {
+    if (!current || savingImage) return;
+    try {
+      if (inApp) { await host.confirmSave(); await host.saveCanvas(current.canvas); notify(host.exportNotice || '사진 앱의 Pictures/Hwasaek에 저장했어요.'); }
+      else { const a = document.createElement('a'); a.href = current.url; a.download = current.file.name; a.click(); notify('이미지를 저장했어요.'); }
+      $('card-dialog').close();
+    } catch (error) {
+      if (inApp) await host.request?.('cancelSave').catch(() => {});
+      if (!error.handled) notify(inApp && error.message ? error.message : '이미지를 저장하지 못했어요. 다시 시도해 주세요.');
+    }
+  }
+  async function shareCard() {
+    if (!current) return;
+    try { await navigator.share({ files: [current.file], title: tr('화색') }); $('card-dialog').close(); }
+    catch (error) { if (error?.name !== 'AbortError') notify('공유하지 못했어요. 이미지 저장 후 보내 주세요.'); }
+  }
+  async function shareLink() {
+    if (!hasAnyColor()) { notify('색을 하나 이상 입힌 뒤에 보낼 수 있어요.'); return; }
+    const url = lookLink(state), text = tr('화색에서 만든 룩이에요. 내 사진에도 입혀 볼 수 있어요.');
+    $('save-sheet').close();
+    if (typeof navigator.share === 'function') {
+      try { await navigator.share({ title: tr('화색'), text, url }); return; }
+      catch (error) { if (error?.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); notify('링크를 복사했어요. 사진 없이 색 조합만 담겨 있어요.'); }
+    catch { window.prompt(tr('이 링크를 복사해 보내 주세요.'), url); }
+  }
+  const hasAnyColor = () => Object.keys(state).some(part => typeof changedPart === 'function' ? changedPart(part) : JSON.stringify(state[part]) !== JSON.stringify(initial[part]));
+
+  // ---- The save sheet shows what each option needs. ----
+  function syncSheet() {
+    const looks = window.HwasaekLooks?.looks || [];
+    const ask = $('sheet-ask'), salon = $('sheet-salon');
+    ask.disabled = looks.length < 2 || !livePhoto;
+    $('sheet-ask-note').textContent = looks.length < 2 ? '룩을 2개 이상 담으면 만들 수 있어요' : `담은 룩 ${Math.min(4, looks.length)}개를 카드 한 장으로 만들어요`;
+    salon.disabled = !state.hair.color || !livePhoto;
+    $('sheet-salon-note').textContent = state.hair.color ? '미용실에 보여 줄 머리색 카드를 만들어요' : '머리색을 고르면 만들 수 있어요';
+    $('sheet-link').hidden = inApp; // Apps share links after the native share bridge (release step).
+  }
+  $('save-open').addEventListener('click', syncSheet);
+  $('sheet-ask').addEventListener('click', () => openCard('vote'));
+  $('sheet-salon').addEventListener('click', () => openCard('salon'));
+  $('sheet-link').addEventListener('click', shareLink);
+  $('card-save').addEventListener('click', saveCard);
+  $('card-share').addEventListener('click', shareCard);
+  $('card-close').addEventListener('click', () => $('card-dialog').close());
+  $('card-dialog').addEventListener('click', event => { if (event.target === $('card-dialog')) $('card-dialog').close(); });
+
+  window.HwasaekShare = { encodeLook, decodeLook, lookLink, voteCard, salonCard, get incoming() { return Boolean(incoming); } };
+})();

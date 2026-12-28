@@ -1,0 +1,87 @@
+// Sharing: look links (colors only), question and salon cards. Real sample model in local Chrome.
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {browserTask,pause} from './browser-test.mjs';
+import {startStaticServer} from './static-server.mjs';
+const local=process.env.HWASAEK_URL?null:await startStaticServer();
+const site=new URL(process.env.HWASAEK_URL||local.url);
+const out='screenshots/share';await mkdir(out,{recursive:true});
+try{
+await browserTask(async({send,evaluate,navigate,errors})=>{
+  const shot=async name=>{await evaluate("document.getElementById('toast').classList.remove('visible')");await pause(300);await writeFile(`${out}/${name}.png`,Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));};
+  const waitFor=async(expression,seconds=180)=>{for(let i=0;i<seconds*10;i++){if(await evaluate(expression))return;await pause(100);}assert.fail('Timed out: '+expression);};
+  const ready="typeof livePhoto!=='undefined'&&Boolean(livePhoto)&&photoAssessment?.status==='ready'";
+  await send('Page.addScriptToEvaluateOnNewDocument',{source:"localStorage.setItem('hwasaek.onboarding.v1','seen');sessionStorage.setItem('hwasaek.intro.v1','seen');navigator.clipboard.writeText=text=>{window.__copied=text;return Promise.resolve();};"});
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await navigate(site.href);await waitFor(ready);
+
+  // Links round-trip every color and setting except moles, and clamp or drop bad values.
+  const look=await evaluate(`(()=>{mutate(()=>{state.lip.color=lips[7];state.lip.finish='gloss';state.lip.intensity=72;state.hair.color=palettes.hair[10];state.hair.intensity=80;
+    state.eyes.color=shadows.find(c=>c.finish==='gloss');state.eyes.shadowFinish='gloss';state.eyes.liner=true;state.eyes.linerColor=MakeupPalettes.liner[3];state.eyes.linerAngle=-20;
+    state.eyes.browColor=MakeupPalettes.brow[2];state.eyes.lensColor=MakeupPalettes.lens[4];state.eyes.lensSize=60;state.eyes.aegyo=true;state.eyes.aegyoPosition=-40;
+    state.blush.color=blushes[5];state.blush.size=70;state.foundation.color=palettes.foundation[9];});return JSON.stringify(state);})()`);
+  const code=await evaluate('HwasaekShare.encodeLook(state)');
+  assert(code.length<700,'Links stay short: '+code.length);
+  assert.equal(await evaluate(`JSON.stringify(HwasaekShare.decodeLook(${JSON.stringify(code)}))`),look,'A link restores the exact look');
+  for(const bad of ['','x','1.','1.!!!','1.'+'A'.repeat(3000)])assert.equal(await evaluate(`HwasaekShare.decodeLook(${JSON.stringify(bad)})`),null,'Bad link rejected: '+bad.slice(0,8));
+  const hostile=await evaluate(`(()=>{const b=s=>btoa(unescape(encodeURIComponent(JSON.stringify(s)))).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+    const d=HwasaekShare.decodeLook('1.'+b({lip:{color:'#b52333',intensity:999,finish:'<img src=x onerror=alert(1)>',evil:1},eyes:{linerAngle:-500,liner:'yes'},foundation:{moles:[{x:.5,y:.5,size:40}]},__proto__:{x:1}}));
+    return {name:d.lip.color?.name,palette:lips.includes(d.lip.color),intensity:d.lip.intensity,finish:d.lip.finish,evil:'evil' in d.lip,angle:d.eyes.linerAngle,liner:d.eyes.liner,moles:d.foundation.moles.length};})()`);
+  assert.deepEqual(hostile,{name:'클래식 레드',palette:true,intensity:100,finish:'matte',evil:false,angle:-35,liner:false,moles:0},'Link values are mapped to palette colors and clamped');
+
+  // Sending a link: share sheet if present, otherwise the clipboard.
+  await evaluate("document.getElementById('save-open').click()");
+  assert.equal(await evaluate("document.getElementById('sheet-link').hidden"),false,'The web offers look links');
+  await evaluate("navigator.share=undefined;document.getElementById('sheet-link').click()");await pause(200);
+  const copied=await evaluate('window.__copied');
+  assert(copied?.startsWith(site.href)&&copied.includes('?look=1.'),'The link is copied: '+copied);
+  assert.equal(await evaluate("document.getElementById('toast').textContent"),'링크를 복사했어요. 사진 없이 색 조합만 담겨 있어요.');
+
+  // Opening the link applies the colors on the sample, cleans the address and skips the resume offer.
+  await evaluate('HwasaekLooks.persistNow()');
+  await evaluate("state=JSON.parse(JSON.stringify(initial));render()");
+  await navigate(copied);await waitFor(ready);await waitFor("history.length>0",10);
+  assert.equal(await evaluate('JSON.stringify(state)'),look,'The received look is applied');
+  assert.equal(await evaluate('location.search'),'','The look parameter is removed from the address');
+  assert.equal(await evaluate("document.getElementById('resume-prompt').hidden"),true,'No resume offer over a received look');
+  await evaluate("document.getElementById('undo-button').click()");
+  assert.equal(await evaluate('Object.keys(state).some(changedPart)'),false,'Undo returns to the plain sample');
+  await evaluate("document.getElementById('undo-button')");
+  await navigate(site.href+'?look=1.broken');await waitFor(ready);
+  await waitFor("document.getElementById('toast').textContent.includes('링크를 열지 못했어요')",5);
+
+  // Question card: needs two looks; makes a 1080x1350 image of up to four.
+  await evaluate("state=JSON.parse(JSON.stringify(initial));render();document.getElementById('save-open').click()");
+  assert.equal(await evaluate("document.getElementById('sheet-ask').disabled&&document.getElementById('sheet-ask-note').textContent"),'룩을 2개 이상 담으면 만들 수 있어요');
+  assert.equal(await evaluate("document.getElementById('sheet-salon').disabled&&document.getElementById('sheet-salon-note').textContent"),'머리색을 고르면 만들 수 있어요');
+  await shot('save-sheet-empty');
+  await evaluate("document.getElementById('save-sheet').close()");
+  for(const [tab,i] of [['hair',6],['lip',3],['hair',12]])await evaluate(`selectTab('${tab}');document.querySelectorAll('#quick-swatches .quick-swatch')[${i}].click();document.getElementById('add-look').click()`);
+  assert.equal(await evaluate('HwasaekLooks.looks.length'),3);
+  await evaluate("document.getElementById('save-open').click()");
+  assert.equal(await evaluate("!document.getElementById('sheet-ask').disabled&&document.getElementById('sheet-ask-note').textContent"),'담은 룩 3개를 카드 한 장으로 만들어요');
+  await shot('save-sheet-ready');
+  await evaluate("document.getElementById('sheet-ask').click()");
+  await waitFor("document.getElementById('card-dialog').open&&document.getElementById('card-preview').naturalWidth>0",20);
+  assert.deepEqual(await evaluate("[document.getElementById('card-preview').naturalWidth,document.getElementById('card-preview').naturalHeight]"),[1080,1350]);
+  const varied=c=>`(()=>{const img=document.getElementById('card-preview'),k=document.createElement('canvas');k.width=108;k.height=135;const x=k.getContext('2d');x.drawImage(img,0,0,108,135);const d=x.getImageData(0,0,108,135).data;const set=new Set();for(let i=0;i<d.length;i+=4*7)set.add((d[i]>>4)+'-'+(d[i+1]>>4)+'-'+(d[i+2]>>4));return set.size;})()`;
+  assert(await evaluate(varied())>60,'The card has photos in it');
+  await shot('question-card');
+  await evaluate("document.getElementById('card-save').click()");
+  assert.equal(await evaluate("document.getElementById('toast').textContent"),'이미지를 저장했어요.');
+  assert.equal(await evaluate("document.getElementById('card-dialog').open"),false);
+
+  // Salon card: needs a hair color.
+  await evaluate("document.getElementById('save-open').click()");
+  assert.equal(await evaluate("!document.getElementById('sheet-salon').disabled"),true);
+  await evaluate("document.getElementById('sheet-salon').click()");
+  await waitFor("document.getElementById('card-dialog').open&&document.getElementById('card-preview').naturalWidth>0",20);
+  assert.equal(await evaluate("document.getElementById('card-title').textContent"),'미용실 카드');
+  assert(await evaluate(varied())>60);
+  await shot('salon-card');
+  await evaluate("document.getElementById('card-close').click()");
+  assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
+  assert.deepEqual(errors,[]);
+  console.log('PASS: look links round-trip and reject bad input, received looks apply on the sample, question and salon cards render and save.');
+});
+}finally{await local?.close();}

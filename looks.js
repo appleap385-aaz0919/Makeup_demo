@@ -353,7 +353,7 @@
   }
   async function offerResume() {
     const session = await getItem('session');
-    if (!session || touched || history.length) return;
+    if (!session || touched || history.length || window.HwasaekShare?.incoming) return;
     renderResume(session);
     $('resume-prompt').hidden = false; placeKeepPrompt();
   }
@@ -433,5 +433,5 @@
     if (!$('resume-prompt').hidden) renderResume(await getItem('session'));
   });
 
-  window.HwasaekLooks = { openLooks, showIntro, introDone, get looks() { return looks; }, get library() { return library; }, persistNow: () => persist() };
+  window.HwasaekLooks = { openLooks, showIntro, introDone, lookName, get looks() { return looks; }, get library() { return library; }, persistNow: () => persist() };
 })();

@@ -1,5 +1,37 @@
 for(const row of String.raw`
 저장 중…¦Saving…¦保存中…¦正在保存…¦Guardando…
+담은 룩 2개를 카드 한 장으로 만들어요¦Makes one card from your 2 looks¦2つのルックを1枚のカードにします¦把收藏的 2 个妆容做成一张卡片¦Crea una tarjeta con tus 2 looks
+담은 룩 3개를 카드 한 장으로 만들어요¦Makes one card from your 3 looks¦3つのルックを1枚のカードにします¦把收藏的 3 个妆容做成一张卡片¦Crea una tarjeta con tus 3 looks
+담은 룩 4개를 카드 한 장으로 만들어요¦Makes one card from your 4 looks¦4つのルックを1枚のカードにします¦把收藏的 4 个妆容做成一张卡片¦Crea una tarjeta con tus 4 looks
+친구에게 물어보기¦Ask a friend¦友だちに聞く¦问问朋友¦Pregunta a un amigo
+룩 링크 보내기¦Send look link¦ルックのリンクを送る¦发送妆容链接¦Enviar enlace del look
+사진 없이 색 조합만 링크로 보내요¦Sends only the colors as a link, no photo¦写真なしで色の組み合わせだけをリンクで送ります¦不含照片，只用链接发送颜色组合¦Envía solo los colores en un enlace, sin la foto
+미용실 카드 만들기¦Make a salon card¦美容室カードを作る¦制作美发店卡片¦Crear tarjeta para el salón
+머리색을 고르면 만들 수 있어요¦Choose a hair color to make one¦髪色を選ぶと作れます¦选择发色后即可制作¦Elige un color de cabello para crearla
+미용실에 보여 줄 머리색 카드를 만들어요¦Makes a hair color card to show at the salon¦美容室で見せる髪色カードを作ります¦制作给美发店看的发色卡片¦Crea una tarjeta de color para el salón
+룩을 2개 이상 담으면 만들 수 있어요¦Add 2 or more looks to make one¦ルックを2つ以上追加すると作れます¦收藏2个以上妆容即可制作¦Añade 2 o más looks para crearla
+미용실 카드¦Salon card¦美容室カード¦美发店卡片¦Tarjeta para el salón
+만든 카드 미리보기¦Card preview¦作成したカードのプレビュー¦卡片预览¦Vista previa de la tarjeta
+공유하기¦Share¦共有¦分享¦Compartir
+카드를 보내면 친구가 답장으로 골라 줄 수 있어요. 사진은 내가 보내는 곳에만 전달돼요.¦Send the card and friends can reply with their pick. Your photo goes only where you send it.¦カードを送ると、友だちが返信で選んでくれます。写真は送った相手にだけ届きます。¦发送卡片后，朋友可以回复选择。照片只会发给你选择的对象。¦Envía la tarjeta y tus amigos podrán responder con su elección. La foto solo llega a quien la envíes.
+미용실에서 이 카드를 보여 주세요. 사진은 내가 보내는 곳에만 전달돼요.¦Show this card at the salon. Your photo goes only where you send it.¦美容室でこのカードを見せてください。写真は送った相手にだけ届きます。¦在美发店出示这张卡片。照片只会发给你选择的对象。¦Muestra esta tarjeta en el salón. La foto solo llega a quien la envíes.
+어떤 게 더 어울려?¦Which suits me better?¦どっちが似合う？¦哪个更适合我？¦¿Cuál me queda mejor?
+마음에 드는 걸 골라서 답장해 줘¦Pick your favorite and reply¦好きなのを選んで返信してね¦选一个喜欢的回复我吧¦Elige tu favorito y respóndeme
+화색으로 만든 가상 메이크업이에요. 실제 제품 색과 다를 수 있어요.¦Virtual makeup made with HWASAEK. Real product colors may differ.¦HWASAEKで作ったバーチャルメイクです。実際の製品の色とは異なる場合があります。¦这是用 HWASAEK 制作的虚拟妆容，可能与实际产品颜色不同。¦Maquillaje virtual creado con HWASAEK. Los colores reales pueden variar.
+이 머리색으로 해 주세요¦I'd like this hair color¦この髪色にしてください¦请帮我染这个发色¦Quiero este color de cabello
+화색에서 미리 입혀 본 머리색이에요¦A hair color I tried on in HWASAEK¦HWASAEKで試した髪色です¦这是我在 HWASAEK 试过的发色¦Un color que probé en HWASAEK
+지금¦Now¦今¦现在¦Ahora
+원하는 색¦Wanted¦希望の色¦想要的颜色¦Deseado
+화면 속 가상 색상이에요. 실제 결과는 모발 상태와 시술 방법에 따라 달라질 수 있어요.¦This is a virtual color on screen. Real results depend on your hair and the treatment.¦画面上の仮想カラーです。実際の仕上がりは髪の状態や施術方法によって異なります。¦这是屏幕上的虚拟颜色，实际效果因发质和染发方式而异。¦Es un color virtual. El resultado real depende de tu cabello y del tratamiento.
+이미지를 만들지 못했어요. 다시 시도해 주세요.¦Couldn't make the image. Please try again.¦画像を作成できませんでした。もう一度お試しください。¦无法生成图片，请重试。¦No se pudo crear la imagen. Inténtalo de nuevo.
+이미지를 저장하지 못했어요. 다시 시도해 주세요.¦Couldn't save the image. Please try again.¦画像を保存できませんでした。もう一度お試しください。¦无法保存图片，请重试。¦No se pudo guardar la imagen. Inténtalo de nuevo.
+공유하지 못했어요. 이미지 저장 후 보내 주세요.¦Couldn't share. Save the image and send it instead.¦共有できませんでした。画像を保存してから送ってください。¦无法分享，请保存图片后再发送。¦No se pudo compartir. Guarda la imagen y envíala.
+색을 하나 이상 입힌 뒤에 보낼 수 있어요.¦Try at least one color before sending.¦色を1つ以上試してから送れます。¦至少试一种颜色后才能发送。¦Prueba al menos un color antes de enviar.
+화색에서 만든 룩이에요. 내 사진에도 입혀 볼 수 있어요.¦A look made in HWASAEK. Try it on your own photo too.¦HWASAEKで作ったルックです。自分の写真でも試せます。¦这是在 HWASAEK 制作的妆容，也可以用自己的照片试试。¦Un look creado en HWASAEK. Pruébalo también en tu foto.
+링크를 복사했어요. 사진 없이 색 조합만 담겨 있어요.¦Link copied. It has only the colors, no photo.¦リンクをコピーしました。写真は含まれず色の組み合わせだけです。¦已复制链接，只包含颜色组合，不含照片。¦Enlace copiado. Solo incluye los colores, sin la foto.
+이 링크를 복사해 보내 주세요.¦Copy this link and send it.¦このリンクをコピーして送ってください。¦请复制此链接发送。¦Copia este enlace y envíalo.
+받은 룩을 입혔어요. 사진 바꾸기로 내 사진에도 입혀 보세요.¦Applied the look you received. Use Change photo to try it on yours.¦受け取ったルックを適用しました。写真を変更して自分の写真でも試してみてください。¦已应用收到的妆容。用“更换照片”在自己的照片上试试吧。¦Aplicamos el look que recibiste. Usa Cambiar foto para probarlo en la tuya.
+링크를 열지 못했어요. 링크가 잘렸는지 확인해 주세요.¦Couldn't open the link. Check that it wasn't cut off.¦リンクを開けませんでした。リンクが途中で切れていないか確認してください。¦无法打开链接，请检查链接是否完整。¦No se pudo abrir el enlace. Comprueba que esté completo.
 렌즈 크기¦Lens size¦レンズの大きさ¦美瞳大小¦Tamaño de lente
 서클렌즈처럼 눈동자를 크게 보이게 해요.¦Makes the iris look bigger, like circle lenses.¦サークルレンズのように黒目を大きく見せます。¦像美瞳一样让瞳孔看起来更大。¦Agranda el iris, como las lentillas circle.
 기본¦Default¦標準¦默认¦Normal
