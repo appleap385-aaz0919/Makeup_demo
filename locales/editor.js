@@ -1,6 +1,17 @@
 for(const row of String.raw`
 저장 중…¦Saving…¦保存中…¦正在保存…¦Guardando…
-처음 화면¦Start screen¦スタート画面¦开始页面¦Pantalla de inicio
+화색에 오신 걸¦Welcome to¦HWASAEKへ¦欢迎使用¦Te damos la bienvenida
+환영해요¦HWASAEK¦ようこそ¦HWASAEK¦a HWASAEK
+내 사진에 메이크업과 헤어 색상을 적용하고¦Try makeup and hair colors on your photo,¦自分の写真でメイクやヘアカラーを試して、¦在自己的照片上尝试妆容和发色，¦Prueba maquillaje y colores de cabello en tu foto
+전후 모습을 비교해 보세요.¦then compare the results.¦変化を比べてみましょう。¦对比前后效果。¦y compara los resultados.
+브랜드와 관계없는 가상 색상표예요.¦These virtual shades are not tied to any brand.¦特定ブランドとは関係のない仮想カラーです。¦虚拟色板与任何品牌无关。¦Los tonos virtuales no pertenecen a ninguna marca.
+사진의 조명과 원래 색상에 따라 결과가 달라질 수 있어요.¦Results vary with lighting and the original colors in your photo.¦写真の照明や元の色によって結果は変わります。¦效果可能因照片光线和原始颜色而异。¦El resultado varía según la luz y los colores originales de la foto.
+사진과 얼굴 분석은 기기 안에서만 처리하며 서버로 보내지 않아요.¦Photos and face analysis stay on your device and are not sent to our server.¦写真と顔の解析は端末内で行い、サーバーへ送信しません。¦照片和人脸分析仅在设备上处理，不会发送至服务器。¦Las fotos y el análisis facial se procesan en tu dispositivo, sin enviarse a nuestro servidor.
+확인하고 시작¦Let's start¦確認してはじめる¦开始体验¦Empezar
+화색 소개¦About HWASAEK¦HWASAEKについて¦关于 HWASAEK¦Acerca de HWASAEK
+켜 두면 다음에도 이 사진으로 이어서 할 수 있어요. 끄면 사진은 지우고 색 조합만 남겨요.¦Keep it on to continue with this photo next time. Turning it off deletes the photo and keeps only the colors.¦オンにすると次回もこの写真で続けられます。オフにすると写真を削除し、色の組み合わせだけ残します。¦开启后下次可继续使用这张照片。关闭后将删除照片，只保留颜色组合。¦Actívalo para seguir con esta foto la próxima vez. Al desactivarlo, se borra la foto y solo se guardan los colores.
+미리보기 사진과 함께 보관해요.¦Kept with a preview photo.¦プレビュー写真と一緒に保存します。¦连同预览照片一起保存。¦Se guarda con una foto de vista previa.
+보관한 사진으로 이어서 할 수 있어요¦You can continue with your kept photo¦保存した写真で続けられます¦可以用保存的照片继续¦Puedes seguir con tu foto guardada
 담은 룩¦Looks¦お気に入りルック¦已收集的妆容¦Looks guardados
 담기¦Add look¦ルックを追加¦收藏妆容¦Añadir look
 어떻게 남길까요?¦How would you like to keep it?¦どのように残しますか？¦想怎么保留？¦¿Cómo quieres guardarlo?
@@ -19,22 +30,11 @@ for(const row of String.raw`
 이 룩으로 정하기¦Use this look¦このルックにする¦就用这个妆容¦Usar este look
 마음에 드는 룩을 보관하면 여기에서 다시 볼 수 있어요.¦Looks you keep will appear here.¦保存したルックはここで見られます。¦保存的妆容会显示在这里。¦Los looks que guardes aparecerán aquí.
 사진 보관¦Keep photo¦写真の保存¦保存照片¦Guardar foto
-다음에 이어서 볼 수 있게 사진을 이 기기에만 보관해요.¦Keeps your photo only on this device so you can continue later.¦続きができるよう、写真をこの端末にだけ保存します。¦把照片只保存在本设备上，方便下次继续。¦Guarda tu foto solo en este dispositivo para continuar después.
-다음에 이어서 볼 수 있게 사진을 이 휴대폰에만 보관해요.¦Keeps your photo only on this phone so you can continue later.¦続きができるよう、写真をこのスマホにだけ保存します。¦把照片只保存在这部手机上，方便下次继续。¦Guarda tu foto solo en este teléfono para continuar después.
-다음에 이어서 볼 수 있게 사진을 이 브라우저에만 보관해요.¦Keeps your photo only in this browser so you can continue later.¦続きができるよう、写真をこのブラウザにだけ保存します。¦把照片只保存在本浏览器中，方便下次继续。¦Guarda tu foto solo en este navegador para continuar después.
 보관한 사진과 룩 모두 지우기¦Delete kept photo and looks¦保存した写真とルックをすべて削除¦删除保存的照片和妆容¦Borrar la foto y los looks guardados
 한 번 더 누르면 모두 지워요¦Tap again to delete everything¦もう一度押すとすべて削除します¦再点一次即全部删除¦Toca de nuevo para borrarlo todo
 보관한 사진과 룩을 모두 지웠어요.¦Deleted your kept photo and looks.¦保存した写真とルックをすべて削除しました。¦已删除保存的照片和妆容。¦Se borraron la foto y los looks guardados.
-어떤 색을 입혀 볼까요?¦Which colors would you like to try?¦どの色を試してみますか？¦想试试什么颜色？¦¿Qué colores quieres probar?
-지난번에 편집하던 사진¦The photo you were editing¦前回編集していた写真¦上次编辑的照片¦La foto que estabas editando
-지난번 작업¦Last session¦前回の作業¦上次的编辑¦Última sesión
 이어서 편집하기¦Continue editing¦続きから編集¦继续编辑¦Seguir editando
-사진은 이 기기에만 있어요¦Your photo stays on this device¦写真はこの端末にだけあります¦照片只保存在本设备上¦Tu foto solo está en este dispositivo
-사진은 이 휴대폰에만 있어요¦Your photo stays on this phone¦写真はこのスマホにだけあります¦照片只保存在这部手机上¦Tu foto solo está en este teléfono
-사진은 이 브라우저에만 있어요¦Your photo stays in this browser¦写真はこのブラウザにだけあります¦照片只保存在本浏览器中¦Tu foto solo está en este navegador
 지우기¦Delete¦削除¦删除¦Borrar
-새 사진으로 시작하기¦Start with a new photo¦新しい写真ではじめる¦用新照片开始¦Empezar con una foto nueva
-샘플 사진으로 해 보기¦Try the sample photo¦サンプル写真で試す¦用示例照片试试¦Probar con la foto de ejemplo
 다음에 이어서 볼까요?¦Continue next time?¦次回も続きを見ますか？¦下次接着看吗？¦¿Continuar la próxima vez?
 이 사진을 이 기기에만 보관해 둘게요. 서버로 보내지 않고, 언제든 지울 수 있어요.¦We'll keep this photo only on this device. It's never sent to a server, and you can delete it anytime.¦この写真はこの端末にだけ保存します。サーバーには送らず、いつでも削除できます。¦这张照片只保存在本设备上，不会发送到服务器，随时可以删除。¦Guardaremos esta foto solo en este dispositivo. No se envía a ningún servidor y puedes borrarla cuando quieras.
 이 사진을 이 휴대폰에만 보관해 둘게요. 서버로 보내지 않고, 언제든 지울 수 있어요.¦We'll keep this photo only on this phone. It's never sent to a server, and you can delete it anytime.¦この写真はこのスマホにだけ保存します。サーバーには送らず、いつでも削除できます。¦这张照片只保存在这部手机上，不会发送到服务器，随时可以删除。¦Guardaremos esta foto solo en este teléfono. No se envía a ningún servidor y puedes borrarla cuando quieras.
@@ -57,8 +57,6 @@ for(const row of String.raw`
 지금 사진에 입히기¦Try on this photo¦今の写真で試す¦应用到当前照片¦Probar en esta foto
 보관한 룩을 입혔어요. 되돌리기로 돌아갈 수 있어요.¦Applied your kept look. Undo takes you back.¦保存したルックを適用しました。元に戻すで戻れます。¦已应用保存的妆容，点撤销可返回。¦Se aplicó tu look guardado. Deshacer te devuelve.
 보관함에는 50개까지 넣을 수 있어요. 안 쓰는 룩을 지운 뒤 다시 넣어 주세요.¦The library holds up to 50 looks. Delete one you don't use, then try again.¦ライブラリは50個まで保存できます。使わないルックを削除してから保存してください。¦收藏夹最多保存50个，请删除不用的妆容后再保存。¦La biblioteca admite hasta 50 looks. Borra uno que no uses e inténtalo de nuevo.
-미리보기 사진과 함께 이 휴대폰에만 보관돼요.¦Kept only on this phone, with a preview photo.¦プレビュー写真と一緒にこのスマホにだけ保存されます。¦会连同预览照片只保存在这部手机上。¦Se guarda solo en este teléfono, con una foto de vista previa.
-미리보기 사진과 함께 이 브라우저에만 보관돼요.¦Kept only in this browser, with a preview photo.¦プレビュー写真と一緒にこのブラウザにだけ保存されます。¦会连同预览照片只保存在本浏览器中。¦Se guarda solo en este navegador, con una foto de vista previa.
 사진 없이 색 조합만 보관해요.¦Only the colors are kept, without a photo.¦写真なしで色の組み合わせだけ保存します。¦只保存颜色组合，不含照片。¦Solo se guardan los colores, sin foto.
 보관함에 넣었어요.¦Kept in your library.¦ライブラリに保存しました。¦已存入收藏夹。¦Guardado en tu biblioteca.
 지난번에 고르던 룩이 있어요¦You have a look in progress¦前回選んでいたルックがあります¦有上次正在挑选的妆容¦Tienes un look pendiente
@@ -68,7 +66,6 @@ for(const row of String.raw`
 사진은 보관하지 않았어요. 사진을 다시 고르면 같은 색을 입혀 볼 수 있어요.¦The photo wasn't kept. Choose a photo again to try the same colors.¦写真は保存していません。写真を選び直すと同じ色を試せます。¦没有保存照片，重新选择照片即可试同样的颜色。¦La foto no se guardó. Elige una foto de nuevo para probar los mismos colores.
 보관한 사진을 찾지 못했어요. 색 조합만 이어서 보여 드려요.¦Couldn't find the kept photo. Showing the colors only.¦保存した写真が見つかりませんでした。色の組み合わせだけ表示します。¦找不到保存的照片，仅显示颜色组合。¦No se encontró la foto guardada. Mostramos solo los colores.
 사진은 보관하지 않았어요. 새 사진을 고르면 같은 색을 입혀 볼 수 있어요.¦The photo wasn't kept. Choose a new photo to try the same colors.¦写真は保存していません。新しい写真を選ぶと同じ色を試せます。¦没有保存照片，选择新照片即可试同样的颜色。¦La foto no se guardó. Elige una foto nueva para probar los mismos colores.
-지난 작업을 지웠어요.¦Deleted your last session.¦前回の作業を削除しました。¦已删除上次的编辑。¦Se borró tu última sesión.
 되돌리기¦Undo¦元に戻す¦撤销¦Deshacer
 직전 변경 되돌리기¦Undo last change¦直前の変更を元に戻す¦撤销上一次更改¦Deshacer el último cambio
 모두 지우기¦Clear all¦すべて消す¦全部清除¦Borrar todo

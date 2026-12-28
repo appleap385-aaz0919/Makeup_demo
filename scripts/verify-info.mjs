@@ -5,6 +5,8 @@ const folder='screenshots/info-footer';await mkdir(folder,{recursive:true});
 await browserTask(async({send,evaluate,navigate,pause,errors})=>{
   await send('Emulation.setDeviceMetricsOverride',{width:360,height:800,deviceScaleFactor:2,mobile:true});
   const site=new URL(process.env.HWASAEK_URL||'http://127.0.0.1:4173/');site.searchParams.set('lang','ko');await navigate(site.href);
+  await evaluate("document.getElementById('web-intro').close()");
+  for(let i=0;i<40&&!await evaluate("document.getElementById('onboarding-dialog').open");i++)await pause(50);
   await evaluate("document.getElementById('onboarding-dialog').close()");
   const state=await evaluate('JSON.stringify(state)');
   for(const width of [320,360,440,768,1280]){

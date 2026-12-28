@@ -16,8 +16,14 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   await send('Page.addScriptToEvaluateOnNewDocument',{source:"localStorage.setItem('hwasaek.onboarding.v1','seen')"});
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await navigate(site.href);
+  // The intro opens once per visit, over the sample photo that is already loading.
+  await waitFor("document.getElementById('web-intro')?.open",10);
+  await shot('intro');
+  await evaluate("document.getElementById('web-intro-start').click()");
+  assert.equal(await evaluate("document.getElementById('web-intro').open"),false);
   await waitFor("typeof livePhoto!=='undefined'&&Boolean(livePhoto)&&photoAssessment?.status==='ready'",180);
-  assert.equal(await evaluate("document.getElementById('home-screen').open"),false,'A first visit opens the editor, not the start screen');
+  assert.equal(await evaluate("sampleMode&&!document.getElementById('sample-badge').hidden&&document.getElementById('sample-badge').textContent"),'SAMPLE');
+  assert.equal(await evaluate("document.getElementById('resume-prompt').hidden"),true,'Nothing to continue on a first visit');
   assert.equal(await evaluate("document.getElementById('looks-button').hidden"),true,'No looks button before anything is collected');
 
   // Collect two looks and reject a duplicate.
@@ -29,7 +35,14 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   assert.equal(await evaluate("document.getElementById('toast').textContent"),'이미 담은 룩이에요.');
   await evaluate("selectTab('lip');document.querySelectorAll('#quick-swatches .quick-swatch')[3].click();document.getElementById('add-look').click()");
   assert.equal(await evaluate('HwasaekLooks.looks.length'),2);
-  assert.equal(await evaluate("!document.getElementById('looks-button').hidden&&document.getElementById('looks-label').textContent"),'담은 룩 2');
+  // The visible label may shorten to the count when the bottom row is busy; the name stays whole.
+  assert.equal(await evaluate("!document.getElementById('looks-button').hidden&&document.getElementById('looks-button').getAttribute('aria-label')"),'담은 룩 2');
+  assert.equal(await evaluate("['담은 룩 2','2'].includes(document.getElementById('looks-label').textContent)"),true);
+  // A pointer left over the add button (a tap on a phone) must not hide its label.
+  const add=await evaluate("(()=>{const r=document.getElementById('add-look').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}})()");
+  await send('Input.dispatchMouseEvent',{type:'mouseMoved',...add});
+  assert.equal(await evaluate("(()=>{const b=document.getElementById('add-look'),c=getComputedStyle(b);return b.matches(':hover')&&c.color!==c.backgroundColor&&c.color==='rgb(255, 255, 255)'})()"),true,'Add button label stays visible while hovered');
+  await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:5,y:400});
   assert.equal(await evaluate("document.querySelectorAll('#looks-thumbs img').length"),2,'The looks button previews the collected looks');
   await shot('editor-with-looks');
 
@@ -53,7 +66,7 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   await shot('save-sheet');
   await evaluate("document.getElementById('sheet-keep').click()");
   assert.equal(await evaluate("document.getElementById('keep-dialog').open&&!document.getElementById('save-sheet').open"),true);
-  assert.equal(await evaluate("document.getElementById('keep-dialog-note').textContent"),'미리보기 사진과 함께 이 휴대폰에만 보관돼요.','Sample looks keep a preview');
+  assert.equal(await evaluate("document.getElementById('keep-dialog-note').textContent"),'미리보기 사진과 함께 보관해요.','Sample looks keep a preview');
   await evaluate("document.getElementById('keep-name').value='데이트 룩';document.getElementById('keep-confirm').click()");
   await waitFor("HwasaekLooks.library.length===1");
   assert.equal((await idb('library')).length,1,'The library is stored on the device');
@@ -83,13 +96,14 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   assert.equal(session.hasPhoto,true);assert.equal(session.looks.length,2);
   const savedState=JSON.stringify(session.state);
 
-  // Reload: the start screen offers to continue, and continuing restores everything.
+  // Reload: no intro again in the same visit; the editor offers to continue, and continuing restores everything.
   await navigate(site.href);
-  await waitFor("document.getElementById('home-screen').open",60);
-  assert.equal(await evaluate("!document.getElementById('resume-card').hidden&&!document.getElementById('resume-thumb').hidden"),true);
+  await waitFor("!document.getElementById('resume-prompt').hidden",60);
+  assert.equal(await evaluate("Boolean(document.getElementById('web-intro')?.open)"),false,'The intro shows once per visit');
+  assert.equal(await evaluate("!document.getElementById('resume-thumb').hidden"),true);
   assert.equal(await evaluate("document.getElementById('resume-button').textContent"),'담은 룩 이어서 비교하기');
-  assert.equal(await evaluate("document.getElementById('resume-photo-note').textContent"),'사진은 이 휴대폰에만 있어요');
-  await shot('home-resume');
+  assert.equal(await evaluate("document.getElementById('resume-photo-note').textContent"),'보관한 사진으로 이어서 할 수 있어요');
+  await shot('resume-prompt');
   await waitFor("typeof livePhoto!=='undefined'&&Boolean(livePhoto)",180);
   await evaluate("document.getElementById('resume-button').click()");
   await waitFor("!sampleMode&&Boolean(livePhoto)&&photoAssessment?.status==='ready'&&document.getElementById('looks-screen').open",180);
@@ -109,14 +123,22 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   assert.equal(await idb('library'),null);assert.equal(await evaluate('HwasaekLooks.library.length'),0);
   await evaluate("document.getElementById('looks-back').click()");
 
-  // The back button opens the start screen; the sample starts fresh.
+  // The back button shows the intro again; starting returns to the same edit.
+  const before=await evaluate('JSON.stringify(state)');
   await evaluate("document.getElementById('home-button').click()");
-  await waitFor("document.getElementById('home-screen').open",5);
-  await evaluate("document.getElementById('home-sample').click()");
-  await waitFor("sampleMode&&Boolean(livePhoto)&&photoAssessment?.status==='ready'",180);
-  assert.equal(await evaluate("Boolean(Object.keys(state).some(changedPart)||HwasaekLooks.looks.length)"),false,'Starting with the sample clears edits and looks');
+  await waitFor("document.getElementById('web-intro').open",5);
+  await evaluate("document.getElementById('web-intro-start').click()");
+  assert.equal(await evaluate('JSON.stringify(state)'),before,'Viewing the intro keeps the edit');
+  // Editing after a reload dismisses the offer to continue. 'Delete all' removed the
+  // session, so the current edit is saved first.
+  await evaluate('HwasaekLooks.persistNow()');
+  await navigate(site.href);
+  await waitFor("!document.getElementById('resume-prompt').hidden",60);
+  await waitFor("typeof livePhoto!=='undefined'&&Boolean(livePhoto)&&photoAssessment?.status==='ready'",180);
+  await evaluate("selectTab('lip');document.querySelectorAll('#quick-swatches .quick-swatch')[2].click()");
+  assert.equal(await evaluate("document.getElementById('resume-prompt').hidden"),true,'Editing dismisses the offer to continue');
   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
   assert.deepEqual(errors,[]);
-  console.log('PASS: collect and compare looks, keep in library, ask once to keep the photo, resume after reload, turn keeping off, clear all, start screen.');
+  console.log('PASS: collect and compare looks, keep in library, ask once to keep the photo, resume after reload, turn keeping off, clear all, intro once per visit.');
 });
 }finally{await local?.close();}

@@ -8,6 +8,10 @@ const results=[];
 await browserTask(async({send,evaluate,navigate,pause,errors})=>{
   await send('Emulation.setDeviceMetricsOverride',{width:360,height:800,deviceScaleFactor:2,mobile:true});
   await navigate(at('?lang=en'));
+  // The intro opens first, translated like the rest of the page.
+  assert.equal(await evaluate("document.getElementById('web-intro').open&&!/[가-힣]/.test(document.getElementById('web-intro').innerText)"),true,'Intro is shown and translated');
+  await evaluate("document.getElementById('web-intro-start').click()");
+  for(let i=0;i<40&&!await evaluate("document.getElementById('onboarding-dialog').open");i++)await pause(50);
   await evaluate("document.getElementById('onboarding-dialog').close()");
   for(let i=0;i<240;i++){if(await evaluate("Boolean(livePhoto)&&photoAssessment?.status!=='loading'"))break;await pause(250);}
   assert(await evaluate('Boolean(livePhoto)'),'Real sample model ready');

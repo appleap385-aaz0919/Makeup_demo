@@ -14,7 +14,7 @@
 .overlay-bottom-center{left:50%;bottom:12px;transform:translateX(-50%);flex-direction:column;align-items:center}
 .overlay-chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#fffffff2;color:var(--ink);font-size:13px;font-weight:500;line-height:1;box-shadow:0 1px 5px #29252624;white-space:nowrap}
 .overlay-chip svg{width:16px;height:16px;stroke-width:1.9}
-.overlay-chip:hover:not(:disabled){color:var(--accent)}
+@media(hover:hover){.overlay-chip:not(.add-look):not(.looks-chip):hover:not(:disabled){color:var(--accent)}}
 .overlay-chip[aria-pressed=true]{background:var(--accent);color:#fff;font-weight:700}
 /* Older sheets style these buttons by id; match that specificity here. */
 #upload-button,#compare-view,#photo-big-button,#original-button,#zoom-fit-button{height:44px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#fffffff2;color:var(--ink);font-size:13px;font-weight:500;box-shadow:0 1px 5px #29252624;gap:6px}
@@ -148,7 +148,7 @@
 .brand-area{display:flex;align-items:center;gap:2px}
 .overlay-bottom-left{left:10px;bottom:12px}
 .overlay-bottom-right{right:10px;bottom:12px}
-.overlay-bottom-center{bottom:64px}
+.overlay-bottom-center{bottom:12px}
 .overlay-chip.add-look{background:var(--accent);color:#fff;font-weight:700;box-shadow:0 2px 8px #5b21b659}
 .overlay-chip.add-look svg{stroke-width:2.4}
 .overlay-chip.looks-chip{background:#292526b8;color:#fff;padding-left:5px}
@@ -216,21 +216,13 @@
 .keep-setting-row strong{font-size:15px;color:var(--ink)}
 .danger-text{align-self:flex-start;min-height:44px;color:#a1324a}
 
-.home-head{flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;background:#fff;border-bottom:1px solid var(--line)}
-.home-brand{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:700;color:var(--accent)}
-#home-library{min-height:44px;padding:0 10px;font-size:14px;color:var(--ink)}
-#home-library svg{width:18px;height:18px}
-.home-body{flex:1;overflow-y:auto;width:100%;max-width:520px;margin:0 auto;padding:20px 16px;display:flex;flex-direction:column;gap:12px}
-.home-body h1{font-size:21px;line-height:1.4;margin:4px 0 4px}
-.resume-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .resume-main{display:flex;gap:12px;align-items:flex-start}
-.resume-main img{width:76px;height:95px;border-radius:8px;object-fit:cover;flex-shrink:0}
+.resume-main img{width:52px;height:65px;border-radius:8px;object-fit:cover;flex-shrink:0}
 .resume-main>div{display:flex;flex-direction:column;gap:4px;min-width:0}
-#resume-meta{font-size:12.5px;color:#5c5657}
-#resume-title{font-size:16px;line-height:1.4}
+#resume-title{font-size:13.5px;line-height:1.4;color:#5c5657}
+.resume-prompt .resume-main strong{font-size:16px}
+.resume-prompt p{margin:2px 0 4px}
 .resume-swatches{justify-content:flex-start}
-.resume-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:#5c5657;line-height:1.5}
-#resume-clear{min-height:40px;font-size:12.5px;color:#5c5657;text-decoration:underline}
 
 .keep-prompt{position:fixed;z-index:30;box-sizing:border-box;background:#fff;border-radius:16px;box-shadow:0 10px 34px #29252638;padding:16px;display:flex;flex-direction:column;gap:6px}
 .keep-prompt strong{font-size:16px}
@@ -244,7 +236,7 @@
 @media(max-width:800px){
   .home-button{width:40px}
   .overlay-bottom-left,.overlay-bottom-right{bottom:24px}
-  .overlay-bottom-center{bottom:76px}
+  .overlay-bottom-center{bottom:24px}
   .sheet-dialog{margin:auto auto 0;width:100%;max-width:none;border-radius:18px 18px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 }
 @media(max-width:374px){
@@ -255,7 +247,7 @@
 .effect-badge{bottom:64px}
 @media(max-width:800px){.effect-badge{bottom:76px}}
 /* Korean text wraps between words, not inside them. */
-.library-item,.keep-settings,.home-screen,.keep-prompt,.sheet-option-wrap{word-break:keep-all;overflow-wrap:anywhere}
+.library-item,.keep-settings,.keep-prompt,.sheet-option-wrap{word-break:keep-all;overflow-wrap:anywhere}
 /* The start-screen button takes header room: below 375px the logo stands alone. */
 @media(max-width:374px){.header .brand-name{display:none}}
 @media(max-width:340px){
@@ -263,3 +255,40 @@
   .header-actions #reset-all{padding:0 4px;font-size:12px}
   .header-actions .save-button{padding:0 12px}
 }
+/* SAMPLE sits on the built-in photo as plain text, not a chip. */
+.overlay-top-left .sample-badge{background:none;border:0;border-radius:0;padding:6px 4px;font-size:11px;font-weight:800;letter-spacing:.16em;color:#fff;text-shadow:0 1px 3px #00000080;opacity:.92}
+.sample-badge[hidden]{display:none}
+@media(max-width:800px){
+  /* Photo tools stack on the right edge, so the header is the only row of buttons. */
+  .overlay-top-right{flex-direction:column;align-items:center;gap:6px;right:4px;top:8px}
+  .overlay-top-right #upload-button,.overlay-top-right #compare-view,.overlay-top-right #photo-big-button{flex-direction:column;gap:3px;width:64px;height:auto;min-height:44px;padding:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font-size:11px;font-weight:600;line-height:1.2;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 9px #fff}
+  .overlay-top-right button svg{box-sizing:border-box;width:40px;height:40px;padding:10px;border-radius:50%;background:#fffffff0;box-shadow:0 1px 5px #29252633;color:var(--ink);stroke-width:1.9}
+  .overlay-top-right button span{max-width:64px;text-align:center;word-break:keep-all}
+  .overlay-top-right #compare-view[aria-pressed=true],.overlay-top-right #photo-big-button[aria-pressed=true]{background:none;color:var(--accent);font-weight:700}
+  .overlay-top-right button[aria-pressed=true] svg{background:var(--accent);color:#fff}
+  .overlay-top-left{top:12px;left:12px}
+}
+/* The web intro mirrors the Android and Toss intros. */
+#web-intro{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:linear-gradient(#f2e8fa,#fcf9f7 65%);color:#221c29;overflow:auto}
+#web-intro::backdrop{background:#fcf9f7}
+.web-intro-content{box-sizing:border-box;min-height:100%;max-width:480px;margin:auto;padding:16px 24px 12px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.web-intro-brand{font-family:serif;font-size:30px;font-weight:700;color:#4e168e;margin:0 0 8px}
+.web-intro-portrait{width:min(72%,calc(30dvh * .844),262px);aspect-ratio:560/663;flex-shrink:0}
+/* The photo has a light backdrop; darken lets the page gradient show instead of a box. */
+.web-intro-portrait img{display:block;width:100%;height:100%;mix-blend-mode:darken}
+#web-intro h1{font-size:28px;line-height:1.3;letter-spacing:-.025em;margin:12px 0}
+.web-intro-lead{font-size:15px;line-height:1.65;margin:0;color:#3d3346;word-break:keep-all}
+.web-intro-notes{width:100%;margin:18px 0 20px;text-align:left;color:#716575;font-size:12px;line-height:1.7;word-break:keep-all}
+.web-intro-notes p{margin:0 0 10px}
+#web-intro-start{margin-top:auto;width:100%;min-height:52px;border:0;border-radius:16px;background:#6425bd;color:#fff;padding:12px 18px;font-family:inherit;font-size:17px;font-weight:700;line-height:1.5;display:flex;justify-content:center;align-items:center;gap:6px;cursor:pointer}
+#web-intro-start:focus-visible{outline:3px solid #8e52c9;outline-offset:3px}
+#web-intro nav{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-size:12px}
+#web-intro nav a{display:inline-flex;align-items:center;min-height:44px;color:#716575;text-decoration:none}
+@media(max-height:700px){.web-intro-content{padding-top:8px}.web-intro-brand{font-size:26px}#web-intro h1{font-size:24px;margin:8px 0}.web-intro-notes{margin:12px 0}.web-intro-lead{font-size:14px}}
+@media(max-height:600px){.web-intro-portrait{width:min(60%,calc(16dvh * .844))}.web-intro-content{padding-inline:18px}#web-intro h1{font-size:22px}.web-intro-notes{font-size:11px;line-height:1.6}.web-intro-lead{font-size:13px}}
+/* The center chip moves up a row only when the bottom row is too narrow. */
+.overlay-bottom-center.lifted{bottom:64px}
+@media(max-width:800px){.overlay-bottom-center.lifted{bottom:76px}}
+.overlay-chip.looks-chip.compact{padding-right:12px}
+/* Save moved to the header; the old footer under the palette stays out of the way. */
+.editor-footer:not(:has(button)){display:none}

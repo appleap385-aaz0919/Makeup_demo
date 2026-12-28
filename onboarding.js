@@ -114,5 +114,6 @@
       localStorage.setItem(key,'seen');seen=true;
     }
   }catch{}
-  if(!seen){if(inApp)window.HwasaekApp.whenStarted.then(()=>requestAnimationFrame(open));else requestAnimationFrame(open);}
+  // On the web the guide follows the intro.
+  if(!seen){if(inApp)window.HwasaekApp.whenStarted.then(()=>requestAnimationFrame(open));else(window.HwasaekLooks?.introDone||Promise.resolve()).then(()=>requestAnimationFrame(open));}
 })();

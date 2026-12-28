@@ -48,6 +48,10 @@ try {
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: siteUrl });
+  // The intro comes first on a visit; the first-visit guide waits for it.
+  await waitFor("Boolean(document.getElementById('web-intro')?.open)");
+  assert.equal(await evaluate("document.getElementById('onboarding-dialog').open"),false,'The guide waits for the intro');
+  await evaluate("document.getElementById('web-intro-start').click()");
   await waitFor("Boolean(window.HwasaekPhotoEngine?.workerActive)&&document.getElementById('onboarding-dialog').open");
   const tourTapStarted=Date.now();
   await evaluate("document.getElementById('onboarding-next').click()");
@@ -199,14 +203,16 @@ try {
     assert.equal(await evaluate("document.getElementById('photo-zoom-value').textContent"),'125%');
     await evaluate("document.getElementById('photo-zoom-reset').click()");
     assert.equal(await evaluate("document.getElementById('photo-zoom-value').textContent"),'100%');
-    assert.equal(await evaluate("document.getElementById('portrait').style.transform"),'','Reset leaves the photo untransformed');
+    // Phones rest with the photo filling the frame; larger screens rest untransformed.
+    assert.equal(await evaluate("photoZoom.atHome&&!document.querySelector('.portrait-viewport').classList.contains('is-zoomed')&&(phoneLayout.matches||document.getElementById('portrait').style.transform==='')"),true,'Reset returns to the resting view');
     await evaluate("for(let i=0;i<20;i++)document.getElementById('photo-zoom-in').click()");
     assert.equal(await evaluate("document.getElementById('photo-zoom-value').textContent === '400%' && document.getElementById('photo-zoom-in').disabled"),true);
     await evaluate("for(let i=0;i<20;i++)document.getElementById('photo-zoom-out').click()");
     assert.equal(await evaluate("document.getElementById('photo-zoom-value').textContent === '50%' && document.getElementById('photo-zoom-out').disabled"),true);
     for(const scale of [50,75]){
       if(scale===75)await evaluate("document.getElementById('photo-zoom-in').click()");
-      await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+      // Button zooms glide for about a third of a second; compare the settled photo.
+      await evaluate("new Promise(resolve=>setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve)),420))");
       const points=await evaluate("(()=>{const f=$('portrait-frame').getBoundingClientRect(),v=document.querySelector('.portrait-viewport').getBoundingClientRect(),y=Math.max(v.top+15,Math.min(v.bottom-15,f.top+f.height/2));return [[f.left+f.width*.05,y-8],[f.left+f.width*.05,y+8],[f.right-f.width*.05,y-8],[f.right-f.width*.05,y+8]]})()");
       const sample=async()=>{const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});return evaluate(`(async()=>{const image=new Image();image.src='data:image/png;base64,${shot.data}';await image.decode();const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;const c=canvas.getContext('2d');c.drawImage(image,0,0);return ${JSON.stringify(points)}.map(([x,y])=>Array.from(c.getImageData(Math.floor(x),Math.floor(y),1,1).data))})()`);};
       const withOriginal=await sample();
@@ -214,11 +220,13 @@ try {
       await evaluate("$('comparison-original').style.visibility='hidden'");
       const withoutOriginal=await sample();
       await evaluate("$('comparison-original').style.removeProperty('visibility')");
-      assert.deepEqual(withOriginal,withoutOriginal,`${scale}% comparison must not paint a box outside the scaled photo`);
+      // A painted box changes pixels by tens of levels; edge antialiasing by one or two.
+      const close=(a,b)=>a.every((pixel,i)=>pixel.every((value,j)=>Math.abs(value-b[i][j])<=4));
+      assert(close(withOriginal,withoutOriginal),`${scale}% comparison must not paint a box outside the scaled photo: ${JSON.stringify([withOriginal,withoutOriginal])}`);
       assert.equal(await evaluate("getComputedStyle($('comparison-original')).backgroundColor"),'rgba(0, 0, 0, 0)');
       await evaluate("$('original-button').click()");
       assert.equal(await evaluate('originalMode&&!comparisonMode'),true,'Original view works while zoomed out');
-      assert.deepEqual(await sample(),withoutOriginal,'Original view also leaves the photo surround unchanged');
+      assert(close(await sample(),withoutOriginal),'Original view also leaves the photo surround unchanged');
       await evaluate("$('compare-view').click()");
     }
     await evaluate("document.getElementById('photo-zoom-reset').click()");
@@ -236,7 +244,7 @@ try {
     assert(placement.separate,'Left and right photo tools never overlap');
     assert(placement.unique,'Moving controls never creates duplicate buttons');
     assert(placement.undoInHeader,'Undo and clear-all live in the header');
-    assert.equal(placement.save,width<=800?'header-actions':'editor-footer','Phones save from the header, larger screens under the palette');
+    assert.equal(placement.save,'header-actions','Save sits in the header on every screen size');
     assert.equal(await evaluate("Array.from(document.querySelectorAll('.photo-overlay button:not([hidden]),.header button')).filter(b=>b.getBoundingClientRect().width).every(b=>b.getBoundingClientRect().height>=36)"),true,'Photo and header buttons keep large touch targets');
     assert.equal(await evaluate('document.documentElement.scrollWidth<=window.innerWidth'),true,'Photo tools never cause horizontal page overflow');
     if(width===1024||width===768)await screenshot('photo-actions-'+width);
@@ -341,11 +349,14 @@ try {
   assert.equal(await evaluate('originalMode'),true,'Holding the photo shows the original');
   await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await waitFor('!originalMode');
-  // Lips and eyes zoom to themselves on phones; other tabs show the whole face.
+  // Lips and eyes zoom to themselves on phones; other tabs return to the resting
+  // view, which fills the frame around the whole face.
   await evaluate("document.getElementById('tab-lip').click()");
-  assert(await evaluate('photoZoom.scale')>1.3,'Lip tab zooms to the lips');
+  assert(await evaluate('!photoZoom.atHome&&photoZoom.scale>(restingView()?.scale||1)*1.2'),'Lip tab zooms to the lips');
   await evaluate("document.getElementById('tab-hair').click()");
-  assert.equal(await evaluate('photoZoom.scale'),1,'Hair tab shows the whole face');
+  assert.equal(await evaluate('photoZoom.atHome'),true,'Hair tab returns to the resting view');
+  await evaluate('new Promise(resolve=>setTimeout(resolve,420))');
+  assert.equal(await evaluate("(()=>{const v=document.querySelector('.portrait-viewport').getBoundingClientRect(),p=livePhoto.points,w=livePhoto.base.width,h=livePhoto.base.height,img=$('portrait'),r=img.getBoundingClientRect(),fit=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight),cw=img.naturalWidth*fit,ch=img.naturalHeight*fit,left=r.left+(r.width-cw)/2,top=r.top+(r.height-ch)/2;const xs=p.map(q=>left+q.x/w*cw),ys=p.map(q=>top+q.y/h*ch);return Math.min(...xs)>=v.left-1&&Math.max(...xs)<=v.right+1&&Math.min(...ys)>=v.top-1&&Math.max(...ys)<=v.bottom+1})()"),true,'The resting view keeps the whole face on screen');
   await send('Emulation.setTouchEmulationEnabled',{enabled:false});
   await send('Emulation.setTouchEmulationEnabled',{enabled:false});
   await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 700, deviceScaleFactor: 1, mobile: true });

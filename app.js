@@ -479,12 +479,27 @@ $('quick-detail').addEventListener('click',()=>setEditorView('colors',{detail:tr
 $('sheet-close').addEventListener('click',()=>{if(skinTool==='moles'){skinTool='foundation';moleArmed=false;}setEditorView('normal');});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&editorView==='colors'&&phoneLayout.matches&&!document.querySelector('dialog[open]')){$('sheet-close').click();}});
 
-// On phones, lips and eyes are small in a full portrait, so those tabs zoom to
-// them. 'Photo big' fills the taller frame instead of leaving empty bands.
+// On phones the photo rests filling its frame around the face (no empty bands),
+// and the lip and eye tabs zoom further to those small areas.
 // A zoom the user set by hand is never replaced.
 const zoomRegions={lip:[61,291,0,17,13,14],eyes:[33,133,159,145,263,362,386,374,70,300]};
 let autoZoomed=false;
-function clearAutoZoom(){if(autoZoomed){autoZoomed=false;photoZoom.reset();}}
+function clearAutoZoom(){if(autoZoomed||(photoZoom.atHome&&!photoZoom.userZoomed)){autoZoomed=false;photoZoom.reset();}}
+function restingView(){
+  if(!phoneLayout.matches)return null;
+  const frame=$('portrait-frame'),image=$('portrait');
+  const w=image.naturalWidth,h=image.naturalHeight;if(!w||!h||!frame.clientWidth)return null;
+  const ratio=Math.min(frame.clientWidth/w,frame.clientHeight/h);
+  const scale=Math.min(1.8,Math.max(frame.clientWidth/(w*ratio),frame.clientHeight/(h*ratio)));
+  if(scale<1.02)return null;
+  let nx=.5,ny=.45;
+  const points=livePhoto?.points;
+  if(points?.length){
+    const bw=livePhoto.base.width,bh=livePhoto.base.height,xs=points.map(p=>p.x/bw),ys=points.map(p=>p.y/bh);
+    nx=(Math.min(...xs)+Math.max(...xs))/2;ny=(Math.min(...ys)+Math.max(...ys))/2;
+  }
+  return {nx,ny,scale};
+}
 function autoZoom(){
   if(!phoneLayout.matches){clearAutoZoom();return;}
   if(!livePhoto?.points||comparisonMode||originalMode||moleEditing()||photoZoom.userZoomed)return;
@@ -497,12 +512,8 @@ function autoZoom(){
     const xs=points.map(p=>p.x/w),ys=points.map(p=>p.y/h);
     const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
     const regionW=Math.max(.01,maxX-minX)*w*ratio,regionH=Math.max(.01,maxY-minY)*h*ratio;
-    const target=Math.max(1,Math.min(activeTab==='lip'?2.6:2.2,frame.clientWidth*.75/regionW,frame.clientHeight*.55/regionH));
+    const target=Math.max(restingView()?.scale||1,Math.min(activeTab==='lip'?2.6:2.2,frame.clientWidth*.75/regionW,frame.clientHeight*.55/regionH));
     autoZoomed=true;photoZoom.focus((minX+maxX)/2,(minY+maxY)/2,target);return;
-  }
-  if(editorView==='photo'){
-    const fill=Math.min(1.6,Math.max(frame.clientWidth/(w*ratio),frame.clientHeight/(h*ratio)));
-    if(fill>1.02){autoZoomed=true;photoZoom.focus(.5,.45,fill);return;}
   }
   clearAutoZoom();
 }
@@ -635,7 +646,8 @@ $('photo-menu-close').addEventListener('click', () => $('photo-menu').close());
 const previewSection = document.querySelector('.preview-section');
 // Phones keep saving in the header; larger screens keep it under the palette.
 function syncLayout(){
-  const save=$('save-open'),target=phoneLayout.matches?$('header-actions'):document.querySelector('.editor-footer');
+  // Save lives in the header on every screen size, so it is visible without scrolling.
+  const save=$('save-open'),target=$('header-actions');
   if(save.parentElement!==target)target.append(save);
   if(!savingImage)$('save-button-label').textContent=saveLabel();
   if(!phoneLayout.matches&&editorView!=='normal')setEditorView('normal');
@@ -654,6 +666,7 @@ photoZoom = createPhotoZoom({
   compare: value => { $('split-slider').value = value; renderEffects(); },
   allowGesture: () => !moleArmed,
   onViewChange: ({zoomed}) => { if(!zoomed)autoZoomed=false; $('zoom-fit-button').hidden=!zoomed; renderMoleHandles(); },
+  home: restingView,
 });
 $('zoom-fit-button').addEventListener('click',()=>{autoZoomed=false;photoZoom.reset();});
 // Holding the photo shows the original until release. The comparison controls
@@ -719,11 +732,10 @@ function showPhotoStatus(kind,title,message,retry=false) {
 async function analyzeCurrentPhoto() {
   autoZoomed=false;photoZoom.reset();
   const sequence = ++photoSequence;
-  const label = sampleMode ? '샘플 사진' : '내 사진';
   livePhoto = null; renderedStateKey = '';
   photoAssessment = {status:'loading',message:'사진을 확인하고 있어요.',available:{}};
   showPhotoStatus('loading','사진 확인 중',photoAssessment.message);
-  $('sample-badge').lastChild.textContent = `${label} · 확인 중`;
+  $('sample-badge').hidden = !sampleMode;
   setComparison(false); render();
   try {
     const image = new Image(); image.src = photoUrl; await image.decode();
@@ -734,7 +746,6 @@ async function analyzeCurrentPhoto() {
     if(sequence !== photoSequence)return;
     photoAssessment = result.assessment;
     livePhoto = result.renderer || null;
-    $('sample-badge').lastChild.textContent = livePhoto ? label : `${label} · 확인 필요`;
     if(photoAssessment.status === 'ready') {
       $('photo-status').hidden = true;
       notify('준비를 마쳤어요. 색을 골라 보세요.');
@@ -746,7 +757,6 @@ async function analyzeCurrentPhoto() {
     const analysisFailed = error.message === 'analysis-error';
     photoAssessment = {status:'error',code:unsupported?'unsupported-browser':analysisFailed?'analysis-error':'model-error',message:unsupported?'이 브라우저에서는 얼굴 분석을 실행할 수 없어요. 최신 Chrome 또는 Safari에서 다시 열어주세요.':analysisFailed?'사진 분석을 완료하지 못했어요. 다시 시도하거나 다른 사진을 선택해주세요.':'얼굴 분석 기능을 불러오지 못했어요. 연결을 확인하고 다시 시도해주세요. 사진의 문제는 아니에요.',available:{}};
     showPhotoStatus('error',unsupported?'브라우저를 확인해주세요':analysisFailed?'사진 분석을 완료하지 못했어요':'분석 기능을 준비하지 못했어요',photoAssessment.message,!unsupported);
-    $('sample-badge').lastChild.textContent = `${label} · 분석 대기`;
   }
   render();
   document.dispatchEvent(new CustomEvent('hwasaek:photo',{detail:{ready:Boolean(livePhoto),sequence}}));
@@ -795,7 +805,7 @@ $('return-sample').addEventListener('click', () => {
   $('portrait').alt = '메이크업을 체험할 수 있는 정면 샘플 얼굴';
   $('comparison-original').querySelector('img').src = $('portrait').src;
   $('portrait-frame').classList.remove('photo-mode');
-  $('sample-badge').lastChild.textContent = '샘플 사진';
+  $('sample-badge').hidden = false;
   $('save-button').disabled = false;
   $('save-button').removeAttribute('title');
   if (photoUrl?.startsWith('blob:')) URL.revokeObjectURL(photoUrl);

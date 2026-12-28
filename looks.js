@@ -106,7 +106,12 @@
       thumb: sampleMode || withPhoto ? renderLook(state, 200) : null,
     });
   }
-  renderHooks.push(() => { if (livePhoto && !pendingRestore) schedulePersist(); maybeAskKeep(); });
+  renderHooks.push(() => {
+    if (livePhoto && !pendingRestore) schedulePersist();
+    // Editing on means the user chose to start over; the offer to continue steps aside.
+    if (history.length && !$('resume-prompt').hidden) $('resume-prompt').hidden = true;
+    maybeAskKeep();
+  });
 
   // ---- Asking once whether to keep the photo. ----
   function maybeAskKeep() {
@@ -125,11 +130,13 @@
   }
   // The question floats over the bottom of the photo so the editing controls stay usable.
   function placeKeepPrompt() {
-    const card = $('keep-prompt'); if (card.hidden) return;
     const view = document.querySelector('.portrait-viewport').getBoundingClientRect();
-    card.style.left = Math.round(view.left + 12) + 'px';
-    card.style.width = Math.round(Math.min(440, view.width - 24)) + 'px';
-    card.style.bottom = Math.round(innerHeight - view.bottom + 12) + 'px';
+    for (const card of [$('keep-prompt'), $('resume-prompt')]) {
+      if (card.hidden) continue;
+      card.style.left = Math.round(view.left + 12) + 'px';
+      card.style.width = Math.round(Math.min(440, view.width - 24)) + 'px';
+      card.style.bottom = Math.round(innerHeight - view.bottom + 12) + 'px';
+    }
   }
   // The photo area also changes size with the editor view, not only with the window.
   new ResizeObserver(placeKeepPrompt).observe(document.querySelector('.portrait-viewport'));
@@ -149,7 +156,25 @@
       const image = document.createElement('img'); image.src = url; image.alt = ''; thumbs.append(image);
     }
     thumbs.hidden = !thumbs.childElementCount;
+    $('looks-button').setAttribute('aria-label', looks.length ? `담은 룩 ${looks.length}` : '보관함');
+    layoutBottomRow();
   }
+  // The center chip (whole face / original only) shares the bottom row with the looks
+  // and add buttons. If they would touch, the looks button drops its words, and if that
+  // is not enough, the center chip moves up one row.
+  const centerGroup = document.querySelector('.overlay-bottom-center');
+  function layoutBottomRow() {
+    const left = $('looks-button'), right = $('add-look'), label = $('looks-label');
+    centerGroup.classList.remove('lifted'); left.classList.remove('compact');
+    label.textContent = looks.length ? `담은 룩 ${looks.length}` : '보관함';
+    if (![...centerGroup.children].some(child => !child.hidden)) return;
+    const clash = (a, b) => { if (a.hidden || b.hidden) return false; const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return x.right > y.left - 6 && x.left < y.right + 6 && x.bottom > y.top && x.top < y.bottom; };
+    if (looks.length && clash(left, centerGroup)) { left.classList.add('compact'); label.textContent = String(looks.length); }
+    if (clash(left, centerGroup) || clash(right, centerGroup)) centerGroup.classList.add('lifted');
+  }
+  new MutationObserver(() => layoutBottomRow()).observe(centerGroup, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  addEventListener('resize', () => layoutBottomRow());
+  document.addEventListener('hwasaek:languagechange', () => requestAnimationFrame(layoutBottomRow));
   $('add-look').addEventListener('click', () => {
     if (!canEdit()) return;
     if (!hasEdits(state)) { notify('색을 하나 이상 입힌 뒤에 담을 수 있어요.'); return; }
@@ -240,7 +265,6 @@
   function renderKeepSetting() {
     const keep = keepPhoto() === true;
     $('keep-photo-switch').setAttribute('aria-checked', String(keep));
-    $('keep-setting-note').textContent = `다음에 이어서 볼 수 있게 사진을 ${deviceWord()}에만 보관해요.`;
   }
   $('keep-photo-switch').addEventListener('click', () => { const next = keepPhoto() !== true; setKeepPhoto(next); notify(next ? '사진을 보관할게요. 보관함에서 언제든 끌 수 있어요.' : '보관한 사진을 지웠어요. 앞으로 사진은 보관하지 않아요.'); });
   $('clear-kept').addEventListener('click', async () => {
@@ -258,7 +282,7 @@
     if (library.length >= MAX_LIBRARY) { notify('보관함에는 50개까지 넣을 수 있어요. 안 쓰는 룩을 지운 뒤 다시 넣어 주세요.'); return; }
     keepTarget = clone(s);
     $('keep-name').value = lookName(keepTarget);
-    $('keep-dialog-note').textContent = sampleMode || keepPhoto() === true ? `미리보기 사진과 함께 ${deviceWord()}에만 보관돼요.` : '사진 없이 색 조합만 보관해요.';
+    $('keep-dialog-note').textContent = sampleMode || keepPhoto() === true ? '미리보기 사진과 함께 보관해요.' : '사진 없이 색 조합만 보관해요.';
     if ($('save-sheet').open) $('save-sheet').close();
     $('keep-dialog').showModal();
     $('keep-name').select();
@@ -288,34 +312,24 @@
   $('sheet-keep').addEventListener('click', () => openKeep(state));
   for (const id of ['save-sheet', 'keep-dialog', 'photo-menu']) $(id).addEventListener('click', event => { if (event.target === $(id)) $(id).close(); });
 
-  // ---- Start screen and resuming. ----
-  async function showHome() {
-    await persist();
-    const session = await getItem('session');
-    renderResume(session);
-    if (!$('home-screen').open) $('home-screen').showModal();
-  }
+  // ---- Offering to continue the last session. ----
   function renderResume(session) {
-    const card = $('resume-card');
-    card.hidden = !session;
-    $('home-title').textContent = session ? '지난번에 고르던 룩이 있어요' : '어떤 색을 입혀 볼까요?';
-    if (!session) return;
     $('resume-thumb').hidden = !session.thumb;
     if (session.thumb) $('resume-thumb').src = session.thumb;
-    $('resume-meta').textContent = `${dateText(session.updatedAt)}${session.looks.length ? ` · 담은 룩 ${session.looks.length}` : ''}`;
     $('resume-title').textContent = lookName(session.state);
     swatchRow($('resume-swatches'), session.state);
     $('resume-button').textContent = session.looks.length > 1 ? '담은 룩 이어서 비교하기' : '이어서 편집하기';
-    $('resume-photo-note').textContent = session.hasPhoto ? `사진은 ${deviceWord()}에만 있어요` : session.sampleMode ? '샘플 사진으로 편집했어요' : '사진은 보관하지 않았어요. 사진을 다시 고르면 같은 색을 입혀 볼 수 있어요.';
-    card.dataset.session = '1';
+    $('resume-photo-note').textContent = session.hasPhoto ? '보관한 사진으로 이어서 할 수 있어요' : session.sampleMode ? '샘플 사진으로 편집했어요' : '사진은 보관하지 않았어요. 사진을 다시 고르면 같은 색을 입혀 볼 수 있어요.';
   }
-  function startFresh() {
-    touched = true; looks = []; selected = -1; pendingRestore = null;
-    state = clone(initial); history = []; render(); renderLooksChip();
+  async function offerResume() {
+    const session = await getItem('session');
+    if (!session || touched || history.length) return;
+    renderResume(session);
+    $('resume-prompt').hidden = false; placeKeepPrompt();
   }
   async function resume() {
+    $('resume-prompt').hidden = true;
     const session = await getItem('session');
-    $('home-screen').close();
     if (!session) return;
     touched = true;
     looks = session.looks.map((lookState, i) => ({ id: `r${i}`, state: lookState }));
@@ -341,16 +355,25 @@
     if (!event.detail.ready) return;
     if (pendingRestore) applyPending(); else renderLooksChip();
   });
-  $('home-button').addEventListener('click', showHome);
-  $('home-library').addEventListener('click', () => { $('home-screen').close(); openLooks('library'); });
   $('resume-button').addEventListener('click', resume);
-  $('resume-clear').addEventListener('click', async () => {
-    await Promise.all([removeItem('session'), removeItem('photo')]);
-    lastPersistKey = ''; photoSavedFor = -1; startFresh(); renderResume(null);
-    notify('지난 작업을 지웠어요.');
-  });
-  $('home-new-photo').addEventListener('click', () => { $('home-screen').close(); startFresh(); $('photo-input').click(); });
-  $('home-sample').addEventListener('click', () => { $('home-screen').close(); startFresh(); if (!sampleMode) $('return-sample').click(); });
+  $('resume-dismiss').addEventListener('click', () => { $('resume-prompt').hidden = true; });
+
+  // ---- The intro. Android and Toss show their own before the editor appears. ----
+  const INTRO_KEY = 'hwasaek.intro.v1';
+  const intro = $('web-intro'), hostIntro = Boolean(window.HwasaekApp?.isAndroid || window.HwasaekApp?.isToss);
+  let introClosed;
+  const introDone = new Promise(resolve => { introClosed = resolve; });
+  function showIntro() { if (!intro.open) intro.showModal(); $('web-intro-start').focus(); }
+  if (hostIntro) { intro.remove(); $('home-button').hidden = true; introClosed(); }
+  else {
+    intro.addEventListener('cancel', event => event.preventDefault());
+    // Like an app launch, the intro opens once per visit (browser tab), not on every reload.
+    intro.addEventListener('close', () => { try { sessionStorage.setItem(INTRO_KEY, 'seen'); } catch {} introClosed(); });
+    $('web-intro-start').addEventListener('click', () => intro.close());
+    $('home-button').addEventListener('click', showIntro);
+    let seen = false; try { seen = sessionStorage.getItem(INTRO_KEY) === 'seen'; } catch {}
+    if (seen) introClosed(); else showIntro();
+  }
 
   // Returning visitors with something to continue see the start screen first.
   // Wait for every script (language, onboarding) before deciding. Toss loads the
@@ -368,19 +391,18 @@
       await removeItem('photo'); session = { ...session, hasPhoto: false, thumb: null }; await setItem('session', session);
     }
     renderLooksChip();
-    if (!session && !library.length) return;
-    const show = () => { if (!document.querySelector('dialog[open]')) showHome(); };
-    const intro = $('toss-intro'), tour = $('onboarding-dialog');
-    if (intro?.open) intro.addEventListener('close', show, { once: true });
-    else if (tour?.open) tour.addEventListener('close', show, { once: true });
-    else show();
+    if (!session) return;
+    // Offer to continue once the intro and the first-visit guide are out of the way.
+    await introDone;
+    const tour = $('onboarding-dialog');
+    if (tour?.open) tour.addEventListener('close', offerResume, { once: true }); else offerResume();
   });
 
   // Dates are formatted per language, so redraw them when the language changes.
   document.addEventListener('hwasaek:languagechange', async () => {
     renderLibrary();
-    if ($('home-screen').open) renderResume(await getItem('session'));
+    if (!$('resume-prompt').hidden) renderResume(await getItem('session'));
   });
 
-  window.HwasaekLooks = { openLooks, showHome, get looks() { return looks; }, get library() { return library; }, persistNow: () => persist() };
+  window.HwasaekLooks = { openLooks, showIntro, introDone, get looks() { return looks; }, get library() { return library; }, persistNow: () => persist() };
 })();

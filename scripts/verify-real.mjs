@@ -46,6 +46,8 @@ try {
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1100, deviceScaleFactor: 1, mobile: false });
   await send('Page.navigate', { url: siteUrl });
+  // Close the intro, then the first-visit guide that follows it.
+  for(let i=0;i<40;i++){if(await evaluate("Boolean(document.getElementById('web-intro')?.open)")){await evaluate("document.getElementById('web-intro-start').click()");break;}await new Promise(r=>setTimeout(r,100));}
   for(let i=0;i<40;i++){if(await evaluate("Boolean(document.getElementById('onboarding-dialog')?.open)")){await evaluate("document.getElementById('onboarding-close').click()");break;}await new Promise(r=>setTimeout(r,100));}
   for (let i=0;i<40;i++) { if (await evaluate("document.readyState === 'complete' && document.querySelectorAll('.swatch').length === 24 && document.getElementById('portrait').naturalWidth > 0")) break; await new Promise(r=>setTimeout(r,250)); }
 
