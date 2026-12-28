@@ -47,7 +47,7 @@ for(const row of String.raw`
 사진 바꾸기¦Change photo¦写真を変更¦更换照片¦Cambiar foto
 확대¦Expand¦拡大¦放大¦Ampliar
 축소¦Reduce¦縮小¦缩小¦Reducir
-사진 크게¦Larger photo¦写真を大きく¦放大照片区域¦Más foto
+사진 크게¦Larger photo¦写真を大きく¦放大照片区域¦Foto grande
 색상표 크게¦Larger palette¦パレットを大きく¦放大色板区域¦Más paleta
 원본¦Original¦元の写真¦原图¦Original
 적용 후¦Edited¦適用後¦效果图¦Editada

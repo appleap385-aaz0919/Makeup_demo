@@ -146,16 +146,17 @@ try {
   assert.equal(await evaluate("document.querySelector('.steps .step-active b').textContent"),'2','Ready portrait highlights the makeup step');
   for(const [width,height] of [[320,740],[375,667],[440,956],[768,1024]]){
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<=600});
-    await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+    // Phones show the full eye menu in the expanded color sheet.
+    await evaluate("setEditorView('colors');new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
     assert.equal(await evaluate("Array.from(document.querySelectorAll('[data-eye-tool]')).every(button=>{const r=button.getBoundingClientRect();return r.width>=44&&r.height>=44&&button.scrollWidth<=button.clientWidth})"),true,'All six eye tools retain accessible labels and targets');
     assert(await evaluate("document.getElementById('save-button').getBoundingClientRect().height")>=44,'Save target is at least 44px');
-    const targets=await evaluate("Array.from(document.querySelectorAll('.comparison-toolbar button,#photo-size-button,#upload-button,#save-button')).filter(b=>b.getBoundingClientRect().width>0).map(b=>({id:b.id,width:b.getBoundingClientRect().width,height:b.getBoundingClientRect().height}))");
+    const targets=await evaluate("Array.from(document.querySelectorAll('.photo-overlay button:not([hidden]),.header-actions button,#save-button')).filter(b=>b.getBoundingClientRect().width>0).map(b=>({id:b.id,width:b.getBoundingClientRect().width,height:b.getBoundingClientRect().height}))");
     assert(targets.every(t=>t.width>=44&&t.height>=44),'Compare, undo, reset, photo tools and save meet 44px touch targets');console.log('Touch targets '+width+':',JSON.stringify(targets));
     for(const tool of ['brow','lashes']){
       await evaluate(`document.querySelector('[data-eye-tool=${tool}]').click()`);
       assert.equal(await evaluate('eyeTool'),tool);await screenshot(`eye-${tool}-${width}`);
       if(tool==='brow')assert.equal(await evaluate("Array.from(document.querySelectorAll('#brow-palette button')).every(button=>{const r=button.getBoundingClientRect();return r.width>=44&&r.height>=44&&button.scrollWidth<=button.clientWidth})"),true,'Brow color labels fit accessible touch targets');
-      if(width===375||width===440){await evaluate("document.getElementById('more-palette').click();document.getElementById('more-palette').click()");await screenshot(`eye-${tool}-${width}-controls`);}
+      if(width===375||width===440)await screenshot(`eye-${tool}-${width}-controls`);
       if(width===375&&tool==='lashes'){
         const before=await evaluate("document.getElementById('portrait-frame').getBoundingClientRect().top");
         await evaluate("document.getElementById('lashes-intensity').scrollIntoView({block:'end'})");await screenshot('eye-lashes-375-scrolled');
@@ -249,9 +250,9 @@ try {
   await writeFile('screenshots/real-gloss-lens-mark.png',Buffer.from(details.split(',')[1],'base64'));
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await screenshot('real-makeup-mobile');
-  await evaluate("document.getElementById('compare-view').click();document.getElementById('photo-size-button').click()");
+  await evaluate("setEditorView('photo');document.getElementById('compare-view').click()");
   await screenshot('real-compare-expanded');
-  await evaluate("new Promise(resolve=>{document.getElementById('photo-dialog').addEventListener('close',resolve,{once:true});document.getElementById('photo-size-button').click()})");
+  await evaluate("setComparison(false);setEditorView('normal')");
   async function fixture(kind){await evaluate(`(async()=>{const image=new Image();image.src='assets/sample-portrait.png';await image.decode();const c=document.createElement('canvas');c.width=1200;c.height=800;const ctx=c.getContext('2d');ctx.fillStyle='#e2e3e6';ctx.fillRect(0,0,c.width,c.height);const kind=${JSON.stringify(kind)};if(kind==='multiple'){ctx.drawImage(image,0,100,600,600);ctx.drawImage(image,600,100,600,600);}if(kind==='small')ctx.drawImage(image,550,350,100,100);if(kind==='cropped')ctx.drawImage(image,300,300,650,700,0,0,1200,800);if(kind==='tilted'){ctx.save();ctx.translate(600,400);ctx.rotate(Math.PI/12);ctx.drawImage(image,-350,-350,700,700);ctx.restore();}const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));const transfer=new DataTransfer();transfer.items.add(new File([blob],kind+'.png',{type:'image/png'}));const input=document.getElementById('photo-input');input.files=transfer.files;window.qaBeforeSequence=photoSequence;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);await waitFor("photoSequence > window.qaBeforeSequence && photoAssessment && photoAssessment.status !== 'loading'");return evaluate('photoAssessment');}
   const noFace=await fixture('empty');console.log('Actual empty image:',JSON.stringify(noFace));assert.equal(noFace.code,'no-face');await screenshot('real-no-face');
   const multiple=await fixture('multiple');console.log('Actual two portraits:',JSON.stringify(multiple));assert.equal(multiple.code,'multiple-faces');

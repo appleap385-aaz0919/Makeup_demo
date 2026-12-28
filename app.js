@@ -25,6 +25,8 @@ let history = [];
 let sampleMode = true;
 let comparisonMode = false;
 let originalMode = false;
+let holdingOriginal = false;
+let photoZoom = null;
 let photoUrl = 'assets/sample-portrait.png';
 let toastTimer;
 let livePhoto = null;
@@ -151,14 +153,14 @@ function renderPalette() {
   $('color-count').textContent = `${colors.length}가지`;
   // A visible 'none' option makes removing eyeshadow discoverable, without an extra toggle.
   if (activeTab !== 'foundation') {
-    const none = makeSwatch({ code: '미적용', name: '미적용', hex: '#fff' }, !(lensView?state.eyes.lensColor:state[activeTab].color), () => chooseColor(null));
+    const none = makeSwatch({ code: 'NONE', name: '없음', hex: '#fff' }, !(lensView?state.eyes.lensColor:state[activeTab].color), () => chooseColor(null));
     none.classList.add('no-color');
     grid.append(none);
   }
   const selected = lensView?state.eyes.lensColor:state[activeTab].color;
   for (const color of colors) grid.append(makeSwatch(color, selected?.code === color.code, () => chooseColor(color)));
   $('selected-chip').style.background = selected?.hex || '';
-  $('selected-name').textContent = selected ? `${selected.code === 'CUSTOM' ? '' : selected.code + ' · '}${selected.name}` : (lensView?'렌즈 미적용':activeTab === 'eyes' ? '아이섀도 미적용' : '아직 선택한 색상이 없어요');
+  $('selected-name').textContent = selected ? selected.name : (lensView?'렌즈 미적용':activeTab === 'eyes' ? '아이섀도 미적용' : '아직 선택한 색상이 없어요');
   $('selected-detail').textContent = selected ? `${selected.hex.toUpperCase()} · 가상 색상` : '색상칩을 눌러 시작해보세요.';
   $('custom-color-label').hidden = activeTab === 'foundation';
   if (selected) $('custom-color').value = selected.hex;
@@ -169,14 +171,14 @@ function makeSwatch(color, selected, handler) {
   button.type = 'button';
   button.style.setProperty('--swatch', color.hex);
   button.style.setProperty('--check-color', ['foundation','blush'].includes(activeTab) ? '#6c4248' : '#fff');
-  button.setAttribute('aria-label', `${color.code} ${color.name}`);
+  button.setAttribute('aria-label', color.name);
   button.setAttribute('aria-pressed', String(selected));
-  button.title = `${color.name} ${color.hex}`;
+  button.title = color.code === 'NONE' ? color.name : `${color.name} ${color.hex}`;
   if(color.finish==='gloss')button.classList.add('gloss-swatch');
   const circle = document.createElement('span');
   circle.className = 'swatch-circle';
   const label = document.createElement('span');
-  label.textContent = activeTab === 'hair' ? color.name : color.code;
+  label.textContent = color.name;
   button.append(circle, label);
   button.addEventListener('click', handler);
   return button;
@@ -243,12 +245,14 @@ function renderEffects() {
   $('rendered-photo').hidden = !livePhoto;
   $('effect-badge').textContent = originalMode ? '원본' : (comparisonMode ? '원본 / 적용 후' : Object.keys(state).some(hasEffect) ? '적용 후' : '원본');
   $('preview-caption').textContent = !sampleMode ? (photoAssessment?.message || '사진을 확인하고 있어요.') : comparisonMode ? '구분선을 움직여 원본과 비교해보세요.' : Object.keys(state).some(hasEffect) ? '샘플 사진에 적용한 메이크업입니다.' : '색상을 선택하면 이 사진에 미리 적용됩니다.';
-  const clipVertical=$('photo-dialog').open?'calc(-1 * var(--compare-top, 0px))':'0px';
-  const clipBottom=$('photo-dialog').open?'calc(-1 * var(--compare-bottom, 0px))':'0px';
-  $('comparison-original').style.clipPath = originalMode ? `inset(${clipVertical} 0 ${clipBottom} 0)` : comparisonMode ? `inset(${clipVertical} ${100 - Number($('split-slider').value)}% ${clipBottom} 0)` : 'inset(0 100% 0 0)';
+  // The frame fills the photo viewport, so the clip never needs to extend past it.
+  $('comparison-original').style.clipPath = originalMode ? 'inset(0px 0px 0px 0px)' : comparisonMode ? `inset(0px ${100 - Number($('split-slider').value)}% 0px 0px)` : 'inset(0 100% 0 0)';
   $('split-line').hidden = !comparisonMode || originalMode;
   $('split-slider').hidden = !comparisonMode || originalMode;
   $('split-line').style.left = `${$('split-slider').value}%`;
+  $('portrait-frame').classList.toggle('showing-original',originalMode);
+  $('portrait-frame').classList.toggle('comparing',comparisonMode);
+  $('original-button').hidden = (!comparisonMode && !originalMode) || holdingOriginal;
   renderMoleHandles();
 }
 function render() {
@@ -330,7 +334,7 @@ function render() {
     button.setAttribute('aria-pressed', String(selected));
   }
   const summary = [];
-  for (const part of Object.keys(state)) if (state[part].color && (photoAssessment?.available?.[part])) summary.push(`${partNames[part]} ${state[part].color.code}${part === 'foundation' ? '' : ` ${state[part].intensity}%`}`);
+  for (const part of Object.keys(state)) if (state[part].color && (photoAssessment?.available?.[part])) summary.push(`${partNames[part]} ${state[part].color.name}${part === 'foundation' ? '' : ` ${state[part].intensity}%`}`);
   if (state.eyes.liner && (photoAssessment?.available?.eyes)) summary.push(`아이라이너 ${state.eyes.linerColor.name}`);
   if(state.eyes.browColor&&livePhoto?.browAvailable)summary.push(`눈썹 ${state.eyes.browColor.name}`);
   if(state.eyes.lashes&&photoAssessment?.available?.eyes)summary.push(`속눈썹 ${state.eyes.lashesIntensity}%`);
@@ -355,6 +359,148 @@ function render() {
   $('part-unavailable').textContent = unavailable ? (lensView&&livePhoto?'홍채 위치를 충분히 확인하지 못해 렌즈 기능을 꺼두었어요. 눈이 잘 보이는 사진을 선택해주세요.':photoAssessment?.message || '사진 확인 중에는 메이크업을 선택할 수 없어요.') : '';
   if(unavailable&&livePhoto&&activeTab==='eyes'&&eyeTool==='brow')$('part-unavailable').textContent='눈썹의 명암을 충분히 확인하지 못했어요. 눈썹이 잘 보이는 사진을 선택해주세요.';
   renderMoleControls();
+  renderQuick();
+}
+
+// Compact editor for phones: one row of choices, one row of colors and the main
+// strength. It reads and writes the same state as the full panel below it.
+const eyeToolChips = { shadow: '섀도', liner: '라이너', brow: '눈썹', lashes: '속눈썹', aegyo: '애교살', lens: '렌즈' };
+const hairCategories = ['전체','내추럴','브라운','애쉬','블론드','포인트'];
+let quickStrength = null, quickChipsKey = '', quickSwatchKey = '', quickScrollKey = '';
+function eyeToolApplied(tool){
+  const e=state.eyes,eyes=photoAssessment?.available?.eyes;
+  return Boolean({shadow:e.color&&e.intensity>0&&eyes,liner:e.liner&&e.linerIntensity>0&&eyes,lashes:e.lashes&&e.lashesIntensity>0&&eyes,brow:e.browColor&&e.browIntensity>0&&livePhoto?.browAvailable,lens:e.lensColor&&e.lensIntensity>0&&livePhoto?.lensAvailable,aegyo:e.aegyo&&e.aegyoIntensity>0&&eyes}[tool]);
+}
+function quickModel(){
+  const e=state.eyes,none={code:'NONE',name:'없음',hex:'#fff'};
+  const family=list=>colorFamilies[activeTab]==='전체'?list:list.filter(color=>color.family===colorFamilies[activeTab]);
+  const familyChips=()=>['전체',...new Set(palettes[activeTab].map(color=>color.family))].map(value=>({label:value,pressed:colorFamilies[activeTab]===value,run:()=>{colorFamilies[activeTab]=value;render();}}));
+  const strength=(value,set,enabled=true)=>({value,set,enabled});
+  if(activeTab==='foundation'){
+    const tones=[['all','전체'],['N','뉴트럴'],['C','쿨'],['W','웜']];
+    return {chips:[...tones.map(([value,label])=>({label,pressed:skinTool==='foundation'&&activeTone===value,run:()=>{skinTool='foundation';activeTone=value;render();}})),{label:'점',pressed:skinTool==='moles',dot:state.foundation.moles.length>0,run:()=>{skinTool='moles';setEditorView('colors');}}],
+      colors:foundations.filter(color=>activeTone==='all'||color.tone===activeTone),selected:state.foundation.color,choose:color=>chooseColor(color),none:false,
+      name:state.foundation.color?.name||'아직 고르지 않았어요',strength:null,detail:false};
+  }
+  if(activeTab==='lip'||activeTab==='blush')return {chips:familyChips(),colors:family(palettes[activeTab]),selected:state[activeTab].color,choose:color=>chooseColor(color),none,
+    name:state[activeTab].color?.name||'없음',strength:strength(state[activeTab].intensity,value=>{state[activeTab].intensity=value;}),detail:true};
+  if(activeTab==='hair')return {chips:hairCategories.map(value=>({label:value,pressed:hairCategory===value,run:()=>{hairCategory=value;render();}})),colors:palettes.hair.filter(color=>hairCategory==='전체'||color.category===hairCategory),selected:state.hair.color,choose:color=>chooseColor(color),none,
+    name:state.hair.color?.name||'없음',strength:strength(state.hair.intensity,value=>{state.hair.intensity=value;}),detail:false};
+  const chips=Object.entries(eyeToolChips).map(([tool,label])=>({label,pressed:eyeTool===tool,dot:eyeToolApplied(tool),run:()=>selectEyeTool(tool)}));
+  if(eyeTool==='shadow')return {chips,colors:family(shadows.filter(color=>color.finish===e.shadowFinish)),selected:e.color,choose:color=>chooseColor(color),none,name:e.color?.name||'없음',strength:strength(e.intensity,value=>{e.intensity=value;}),detail:true};
+  if(eyeTool==='lens')return {chips,colors:MakeupPalettes.lens,selected:e.lensColor,choose:color=>chooseColor(color),none,name:e.lensColor?.name||'없음',strength:strength(e.lensIntensity,value=>{e.lensIntensity=value;}),detail:true};
+  if(eyeTool==='liner')return {chips,colors:MakeupPalettes.liner,selected:e.liner?e.linerColor:null,choose:color=>mutate(()=>{if(color){e.liner=true;e.linerColor=color;}else e.liner=false;}),none,name:e.liner?e.linerColor.name:'없음',strength:strength(e.linerIntensity,value=>{e.linerIntensity=value;},e.liner),detail:true};
+  if(eyeTool==='brow')return {chips,colors:MakeupPalettes.brow,selected:e.browColor,choose:color=>mutate(()=>{e.browColor=color;}),none,name:e.browColor?.name||'없음',strength:strength(e.browIntensity,value=>{e.browIntensity=value;},Boolean(e.browColor)),detail:false};
+  const key=eyeTool==='lashes'?'lashes':'aegyo';
+  return {chips,colors:null,toggle:{checked:e[key],run:()=>mutate(()=>{e[key]=!e[key];})},name:eyeToolNames[eyeTool],strength:strength(e[`${key}Intensity`],value=>{e[`${key}Intensity`]=value;},e[key]),detail:true};
+}
+function renderQuick(){
+  const model=quickModel(),available=Boolean(livePhoto)&&partAvailable();
+  const chipsKey=JSON.stringify([activeTab,model.chips.map(chip=>[chip.label,chip.pressed,Boolean(chip.dot)])]);
+  if(chipsKey!==quickChipsKey){
+    quickChipsKey=chipsKey;const row=$('quick-chips'),scroll=row.scrollLeft;row.replaceChildren();
+    row.setAttribute('aria-label',activeTab==='eyes'?'눈 화장 종류':activeTab==='foundation'?'파운데이션 톤':'색 계열');
+    for(const chip of model.chips){
+      const button=document.createElement('button');button.type='button';button.className='quick-chip';button.textContent=chip.label;
+      button.setAttribute('aria-pressed',String(chip.pressed));
+      if(chip.dot){const dot=document.createElement('span');dot.className='quick-dot';dot.setAttribute('aria-hidden','true');button.append(dot);button.setAttribute('aria-description','적용함');}
+      button.addEventListener('click',chip.run);row.append(button);
+    }
+    row.scrollLeft=scroll;
+  }
+  const swatches=$('quick-swatches');
+  swatches.hidden=!model.colors;
+  if(model.colors){
+    const list=model.none?[null,...model.colors]:model.colors;
+    const swatchKey=JSON.stringify([activeTab,eyeTool,list.map(color=>color?.code??'NONE'),model.selected?.code??null,available]);
+    if(swatchKey!==quickSwatchKey){
+      quickSwatchKey=swatchKey;const scroll=swatches.scrollLeft;swatches.replaceChildren();
+      for(const color of list){
+        const button=document.createElement('button');button.type='button';button.className=`quick-swatch${color?'':' no-color'}`;
+        button.style.setProperty('--swatch',color?.hex||'#fff');
+        button.style.setProperty('--check-color',color&&['foundation','blush'].includes(activeTab)?'#6c4248':'#fff');
+        if(color?.finish==='gloss')button.classList.add('gloss-swatch');
+        button.setAttribute('aria-label',color?.name||'없음');button.title=color?.name||'없음';
+        button.setAttribute('aria-pressed',String((model.selected?.code??null)===(color?.code??null)));
+        button.disabled=!available;
+        button.addEventListener('click',()=>model.choose(color));swatches.append(button);
+      }
+      const scrollKey=[activeTab,eyeTool,colorFamilies[activeTab],hairCategory,activeTone].join('|');
+      if(scrollKey!==quickScrollKey){quickScrollKey=scrollKey;const current=swatches.querySelector('[aria-pressed=true]');swatches.scrollLeft=0;if(current&&current.offsetLeft>swatches.clientWidth-50)swatches.scrollLeft=current.offsetLeft-swatches.clientWidth/2+current.offsetWidth/2;}
+      else swatches.scrollLeft=scroll;
+    }
+  }
+  $('quick-color').style.background=model.selected?.hex||'';
+  $('quick-color').hidden=!model.colors||!model.selected;
+  $('quick-name').textContent=model.name;
+  $('quick-switch').hidden=!model.toggle;
+  if(model.toggle){$('quick-switch').setAttribute('aria-checked',String(model.toggle.checked));$('quick-switch').setAttribute('aria-label',eyeToolNames[eyeTool]);$('quick-switch').disabled=!available;}
+  quickStrength=model.strength;
+  $('quick-strength').hidden=!model.strength;document.querySelector('.quick-label').hidden=!model.strength;
+  if(model.strength){$('quick-strength').value=model.strength.value;$('quick-strength').style.setProperty('--progress',`${model.strength.value}%`);$('quick-strength').disabled=!available||!model.strength.enabled;}
+  $('quick-detail').hidden=!model.detail;$('quick-detail').disabled=!available;
+  document.querySelector('.quick-row').classList.toggle('no-strength',!model.strength);
+}
+$('quick-switch').addEventListener('click',()=>quickModel().toggle?.run());
+{
+  const input=$('quick-strength');let started=false;
+  input.addEventListener('pointerdown',()=>{if(livePhoto&&quickStrength?.enabled){remember();started=true;}});
+  input.addEventListener('input',()=>{
+    if(!quickStrength||!canEdit()){input.value=quickStrength?.value??50;return;}
+    if(!started){remember();started=true;}
+    quickStrength.set(Number(input.value));render();
+  });
+  input.addEventListener('change',()=>{started=false;});input.addEventListener('blur',()=>{started=false;});
+}
+
+// Phones switch between three panel states. Larger screens always show the full panel.
+let editorView='normal';
+const phoneLayout=window.matchMedia('(max-width: 800px)');
+const detailTargets={lip:'lip-finish',blush:'blush-settings',shadow:'shadow-settings',liner:'liner-controls',lashes:'lashes-controls',aegyo:'aegyo-controls',lens:'lens-settings'};
+function setEditorView(view,{detail=false}={}){
+  editorView=view;document.body.dataset.editorView=view;
+  $('photo-big-button').setAttribute('aria-pressed',String(view==='photo'));
+  $('quick-more').setAttribute('aria-expanded',String(view==='colors'));
+  render();
+  if(view==='colors'){
+    $('editor-panel').scrollTop=0;
+    const target=detail&&$(detailTargets[activeTab==='eyes'?eyeTool:activeTab]);
+    if(target)requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
+  }
+  if(photoZoom)autoZoom();
+}
+$('photo-big-button').addEventListener('click',()=>setEditorView(editorView==='photo'?'normal':'photo'));
+$('quick-more').addEventListener('click',()=>setEditorView('colors'));
+$('quick-detail').addEventListener('click',()=>setEditorView('colors',{detail:true}));
+$('sheet-close').addEventListener('click',()=>{if(skinTool==='moles'){skinTool='foundation';moleArmed=false;}setEditorView('normal');});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&editorView==='colors'&&phoneLayout.matches&&!document.querySelector('dialog[open]')){$('sheet-close').click();}});
+
+// On phones, lips and eyes are small in a full portrait, so those tabs zoom to
+// them. 'Photo big' fills the taller frame instead of leaving empty bands.
+// A zoom the user set by hand is never replaced.
+const zoomRegions={lip:[61,291,0,17,13,14],eyes:[33,133,159,145,263,362,386,374,70,300]};
+let autoZoomed=false;
+function clearAutoZoom(){if(autoZoomed){autoZoomed=false;photoZoom.reset();}}
+function autoZoom(){
+  if(!phoneLayout.matches){clearAutoZoom();return;}
+  if(!livePhoto?.points||comparisonMode||originalMode||moleEditing()||photoZoom.userZoomed)return;
+  const frame=$('portrait-frame'),w=livePhoto.base.width,h=livePhoto.base.height;
+  const ratio=Math.min(frame.clientWidth/w,frame.clientHeight/h);
+  const indices=zoomRegions[activeTab];
+  if(indices){
+    const points=indices.map(i=>livePhoto.points[i]).filter(Boolean);
+    if(!points.length)return;
+    const xs=points.map(p=>p.x/w),ys=points.map(p=>p.y/h);
+    const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+    const regionW=Math.max(.01,maxX-minX)*w*ratio,regionH=Math.max(.01,maxY-minY)*h*ratio;
+    const target=Math.max(1,Math.min(activeTab==='lip'?2.6:2.2,frame.clientWidth*.75/regionW,frame.clientHeight*.55/regionH));
+    autoZoomed=true;photoZoom.focus((minX+maxX)/2,(minY+maxY)/2,target);return;
+  }
+  if(editorView==='photo'){
+    const fill=Math.min(1.6,Math.max(frame.clientWidth/(w*ratio),frame.clientHeight/(h*ratio)));
+    if(fill>1.02){autoZoomed=true;photoZoom.focus(.5,.45,fill);return;}
+  }
+  clearAutoZoom();
 }
 
 function selectTab(tab, focus = false) {
@@ -364,6 +510,7 @@ function selectTab(tab, focus = false) {
   $('editor-panel').scrollTop = 0;
   if(tab==='eyes')revealEyeTool();
   if (focus) $(`tab-${tab}`).focus();
+  autoZoom();
 }
 document.querySelectorAll('[data-tab]').forEach(button => {
   button.addEventListener('click', () => selectTab(button.dataset.tab));
@@ -445,7 +592,7 @@ $('custom-color').addEventListener('change', event => chooseColor({ code: 'CUSTO
 document.querySelectorAll('[data-finish]').forEach(button => button.addEventListener('click', () => mutate(() => { state.lip.finish = button.dataset.finish; })));
 $('undo-button').addEventListener('click', () => { if (history.length && (livePhoto)) { state = history.pop(); render(); notify('직전 변경을 되돌렸어요.'); } });
 $('reset-part').addEventListener('click', () => { const name = activeTab==='eyes'&&eyeTool==='lens'?'컬러 렌즈':partNames[activeTab]; mutate(() => { if (activeTab === 'eyes') { for (const key of eyeToolKeys[eyeTool==='lens'?'lens':'shadow']) state.eyes[key] = clone(initial.eyes[key]); } else if(activeTab==='foundation')state.foundation.color=null;else state[activeTab] = clone(initial[activeTab]); }); notify(`${name}을 초기화했어요.`); });
-$('reset-all').addEventListener('click', () => { if(!livePhoto)return; remember(); state=clone(initial); render(); notify('모든 메이크업을 초기화했어요. 실행 취소로 되돌릴 수 있어요.'); });
+$('reset-all').addEventListener('click', () => { if(!livePhoto)return; remember(); state=clone(initial); render(); notify('메이크업을 모두 지웠어요. 되돌리기로 다시 돌아와요.'); });
 $('add-mole').addEventListener('click',()=>{if(!livePhoto||state.foundation.moles.length>=3)return;moleArmed=!moleArmed;setComparison(false);render();});
 $('delete-mole').addEventListener('click',()=>{if(selectedMole<0)return;mutate(()=>state.foundation.moles.splice(selectedMole,1));});
 $('reset-moles').addEventListener('click',()=>mutate(()=>{state.foundation.moles=[];selectedMole=-1;moleArmed=false;}));
@@ -458,8 +605,9 @@ document.querySelectorAll('[data-mole-move]').forEach(button=>button.addEventLis
 function setComparison(value) {
   comparisonMode = value;
   originalMode = false;
+  if(value&&autoZoomed){autoZoomed=false;photoZoom.reset();}
   $('original-button').setAttribute('aria-pressed', 'false');
-  $('original-button').textContent = '원본 보기';
+  $('original-button').textContent = '원본만 보기';
   $('compare-view').classList.toggle('selected', value);
   $('compare-view').setAttribute('aria-pressed', String(value));
   renderEffects();
@@ -471,42 +619,58 @@ $('original-button').addEventListener('click', () => {
   setComparison(false);
   originalMode = showOriginal;
   $('original-button').setAttribute('aria-pressed', String(originalMode));
-  $('original-button').textContent = originalMode ? '적용 후 보기' : '원본 보기';
+  $('original-button').textContent = originalMode ? '적용 후 보기' : '원본만 보기';
   renderEffects();
 });
 
-$('upload-button').addEventListener('click', () => $('photo-input').click());
+// With a sample, choosing a photo is the only action. With the user's own photo,
+// the sample remains one tap away.
+$('upload-button').addEventListener('click', () => { if(sampleMode)$('photo-input').click(); else $('photo-menu').showModal(); });
+$('pick-photo').addEventListener('click', () => { $('photo-menu').close(); $('photo-input').click(); });
+$('photo-menu-close').addEventListener('click', () => $('photo-menu').close());
 const previewSection = document.querySelector('.preview-section');
-const photoActions = document.querySelector('.header > .preview-actions');
-const editUtilities = document.querySelector('.comparison-toolbar > .edit-utilities');
-const phonePhotoActions = window.matchMedia('(max-width: 600px)');
-const stackedPaletteActions = window.matchMedia('(min-width: 601px) and (max-width: 800px)');
-function syncPhotoActions(){
-  const slot=$('photo-actions-slot'),target=phonePhotoActions.matches?document.querySelector('.header'):slot;
-  if(photoActions.parentElement!==target)target.append(photoActions);
-  const editTarget=phonePhotoActions.matches?document.querySelector('.comparison-toolbar'):$('editor-actions-slot');
-  if(editUtilities.parentElement!==editTarget)editTarget.append(editUtilities);
-  const editSlot=$('editor-actions-slot');
-  if(stackedPaletteActions.matches)document.querySelector('.workspace').insertBefore(editSlot,document.querySelector('.editor'));
-  else if(editSlot.parentElement!==$('workspace-tools'))$('workspace-tools').append(editSlot);
-  editSlot.hidden=phonePhotoActions.matches;
-  $('workspace-tools').hidden=phonePhotoActions.matches;
-  slot.hidden=phonePhotoActions.matches;
+// Phones keep saving in the header; larger screens keep it under the palette.
+function syncLayout(){
+  const save=$('save-button'),target=phoneLayout.matches?$('header-actions'):document.querySelector('.editor-footer');
+  if(save.parentElement!==target)target.append(save);
+  if(!savingImage)$('save-button-label').textContent=saveLabel();
+  if(!phoneLayout.matches&&editorView!=='normal')setEditorView('normal');
+  else if(photoZoom)autoZoom();
 }
-phonePhotoActions.addEventListener('change',syncPhotoActions);
-stackedPaletteActions.addEventListener('change',syncPhotoActions);
-syncPhotoActions();
-const previewAnchor = document.createComment('Photo preview position');
-previewSection.before(previewAnchor);
+function saveLabel(){return phoneLayout.matches?'저장':'사진 저장';}
+phoneLayout.addEventListener('change',syncLayout);
+syncLayout();
+document.body.dataset.editorView=editorView;
 moleOverlay=document.createElement('div');moleOverlay.className='mole-overlay';moleOverlay.setAttribute('aria-label','점 위치 편집');
 const photoViewport=previewSection.querySelector('.portrait-viewport');photoViewport.append(moleOverlay);
-const photoZoom = createPhotoZoom({
+photoZoom = createPhotoZoom({
   viewport: photoViewport,
   frame: $('portrait-frame'),
   isComparing: () => comparisonMode && !originalMode,
   compare: value => { $('split-slider').value = value; renderEffects(); },
-  onViewChange: renderMoleHandles,
+  allowGesture: () => !moleArmed,
+  onViewChange: ({zoomed}) => { if(!zoomed)autoZoomed=false; $('zoom-fit-button').hidden=!zoomed; renderMoleHandles(); },
 });
+$('zoom-fit-button').addEventListener('click',()=>{autoZoomed=false;photoZoom.reset();});
+// Holding the photo shows the original until release. The comparison controls
+// offer the same view with a button.
+{
+  let timer=0,start=null;const active=new Set();
+  const cancel=()=>{clearTimeout(timer);timer=0;};
+  photoViewport.addEventListener('pointerdown',event=>{
+    active.add(event.pointerId);
+    if(active.size>1){cancel();return;}
+    if(event.button>0||event.target.closest('button,.photo-status')||comparisonMode||originalMode||moleEditing()||!livePhoto)return;
+    start={x:event.clientX,y:event.clientY};cancel();
+    timer=setTimeout(()=>{timer=0;holdingOriginal=true;originalMode=true;renderEffects();},450);
+  });
+  photoViewport.addEventListener('pointermove',event=>{if(timer&&start&&Math.hypot(event.clientX-start.x,event.clientY-start.y)>8)cancel();});
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])photoViewport.addEventListener(name,event=>{
+    active.delete(event.pointerId);cancel();
+    if(holdingOriginal&&!active.size){holdingOriginal=false;originalMode=false;renderEffects();}
+  });
+  photoViewport.addEventListener('contextmenu',event=>event.preventDefault());
+}
 let moleGesture=null;
 const molePointers=new Set();
 photoViewport.addEventListener('pointerdown',event=>{
@@ -540,32 +704,6 @@ document.addEventListener('pointerup',event=>{
 document.addEventListener('pointercancel',event=>{molePointers.delete(event.pointerId);moleGesture=null;});
 window.addEventListener('blur',()=>{molePointers.clear();moleGesture=null;});
 new ResizeObserver(renderMoleHandles).observe(photoViewport);
-$('photo-size-button').addEventListener('click', () => {
-  const dialog = $('photo-dialog');
-  if (dialog.open) {
-    dialog.close();
-    return;
-  }
-  dialog.append(previewSection);
-  moleArmed=false;
-  $('photo-size-button').setAttribute('aria-expanded', 'true');
-  $('photo-size-button').querySelector('span').textContent = '축소';
-  $('photo-size-button').querySelector('path').setAttribute('d', 'M3 8h5V3M21 8h-5V3M8 21v-5H3M16 21v-5h5');
-  dialog.showModal();
-  photoZoom.reset();
-  renderEffects();
-  $('close-photo-dialog').focus({ preventScroll: true });
-});
-$('close-photo-dialog').addEventListener('click', () => $('photo-dialog').close());
-$('photo-dialog').addEventListener('close', () => {
-  photoZoom.clear();
-  renderEffects();
-  previewAnchor.after(previewSection);
-  $('photo-size-button').setAttribute('aria-expanded', 'false');
-  $('photo-size-button').querySelector('span').textContent = '확대';
-  $('photo-size-button').querySelector('path').setAttribute('d', 'M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5');
-  $('photo-size-button').focus({ preventScroll: true });
-});
 function showPhotoStatus(kind,title,message,retry=false) {
   $('photo-status').hidden = false;
   $('photo-status').dataset.state = kind;
@@ -575,7 +713,7 @@ function showPhotoStatus(kind,title,message,retry=false) {
   $('use-sample-photo').hidden = sampleMode;
 }
 async function analyzeCurrentPhoto() {
-  photoZoom.reset();
+  autoZoomed=false;photoZoom.reset();
   const sequence = ++photoSequence;
   const label = sampleMode ? '샘플 사진' : '내 사진';
   livePhoto = null; renderedStateKey = '';
@@ -595,7 +733,8 @@ async function analyzeCurrentPhoto() {
     $('sample-badge').lastChild.textContent = livePhoto ? label : `${label} · 확인 필요`;
     if(photoAssessment.status === 'ready') {
       $('photo-status').hidden = true;
-      notify('사진을 확인했어요. 메이크업을 선택해주세요.');
+      notify('준비를 마쳤어요. 색을 골라 보세요.');
+      autoZoom();
     } else showPhotoStatus(photoAssessment.status,livePhoto?'일부 기능만 사용할 수 있어요':'다른 사진이 필요해요',photoAssessment.message,Boolean(livePhoto));
   } catch(error) {
     if(sequence !== photoSequence)return;
@@ -630,12 +769,12 @@ $('photo-input').addEventListener('change', async event => {
   $('portrait').alt = '사용자가 선택한 사진 미리보기';
   $('comparison-original').querySelector('img').src = photoUrl;
   $('portrait-frame').classList.add('photo-mode');
-  $('sample-return').hidden = false;
   $('save-button').removeAttribute('title');
   analyzeCurrentPhoto();
   event.target.value = '';
 });
 $('return-sample').addEventListener('click', () => {
+  if($('photo-menu').open)$('photo-menu').close();
   clearMolesForNewPhoto();
   photoLoadSequence++;
   photoSequence++;
@@ -648,7 +787,6 @@ $('return-sample').addEventListener('click', () => {
   $('comparison-original').querySelector('img').src = $('portrait').src;
   $('portrait-frame').classList.remove('photo-mode');
   $('sample-badge').lastChild.textContent = '샘플 사진';
-  $('sample-return').hidden = true;
   $('save-button').disabled = false;
   $('save-button').removeAttribute('title');
   if (photoUrl?.startsWith('blob:')) URL.revokeObjectURL(photoUrl);
@@ -703,7 +841,7 @@ $('save-button').addEventListener('click', async () => {
     if(!error.handled)notify(window.HwasaekApp?.isAndroid?error.message:'이미지를 저장하지 못했어요. 다시 시도해주세요.');
   } finally {
     savingImage = false;
-    $('save-button-label').textContent='이미지 저장';button.removeAttribute('aria-busy');
+    $('save-button-label').textContent=saveLabel();button.removeAttribute('aria-busy');
     button.disabled = !livePhoto;
   }
 });

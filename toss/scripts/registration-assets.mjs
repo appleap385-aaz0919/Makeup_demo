@@ -36,8 +36,7 @@ try {
     state.eyes.liner=true;state.eyes.linerColor=MakeupPalettes.liner[1];state.eyes.linerIntensity=55;
     state.hair.color=hairs.find(c=>c.name==='로즈 브라운')||hairs[2];state.hair.intensity=48;
     activeTab='lip';render();setComparison(true);
-    const handle=document.getElementById('panel-resizer');
-    for(const key of ['Home','ArrowUp','ArrowUp'])handle.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true}));
+    setEditorView('normal');
   });
   await page.waitForTimeout(4000); // Let the genuine photo-import toast dismiss.
   if(!thirdOnly)await page.screenshot({path:path.join(out,'02-makeup-compare.png')});
@@ -51,13 +50,13 @@ try {
     state.hair.color=hairs.find(c=>c.name==='와인 레드');state.hair.intensity=70;
     activeTab='eyes';eyeTool='liner';render();setComparison(true);
   });
-  await page.locator('#photo-size-button').click();
+  await page.evaluate(()=>setEditorView('photo'));
   await page.evaluate(()=>{document.getElementById('photo-zoom-reset').click();for(let i=0;i<6;i++)document.getElementById('photo-zoom-in').click();});
   assert.equal(await page.locator('#photo-zoom-value').textContent(),'250%');
   assert.equal(await page.evaluate(()=>state.foundation.moles.length),0);
-  assert.equal(await page.locator('#photo-dialog').evaluate(el=>el.open),true);
+  assert.equal(await page.evaluate(()=>document.body.dataset.editorView),'photo');
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-  assert.equal(await page.evaluate(()=>{const line=document.getElementById('split-line').getBoundingClientRect(),view=document.querySelector('#photo-dialog .portrait-viewport').getBoundingClientRect();return line.top<=view.top+1&&line.bottom>=view.bottom-1;}),true);
+  assert.equal(await page.evaluate(()=>{const line=document.getElementById('split-line').getBoundingClientRect(),view=document.querySelector('.portrait-viewport').getBoundingClientRect();return line.top<=view.top+1&&line.bottom>=view.bottom-1;}),true);
   await page.screenshot({path:path.join(out,'03-hair-compare.png')});
   const file=await readFile(path.join(out,'03-hair-compare.png'));
   assert.equal(file.readUInt32BE(16),636);assert.equal(file.readUInt32BE(20),1048);

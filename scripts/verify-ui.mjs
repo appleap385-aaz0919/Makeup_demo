@@ -98,7 +98,8 @@ try {
   await waitFor("!document.getElementById('onboarding-dialog').open");
   for(const width of [320,375,440]){
     await send('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:1,mobile:true});
-    await evaluate("document.getElementById('tab-eyes').click();document.querySelector('[data-eye-tool=liner]').click()");
+    // On phones the full eye menu lives in the expanded color sheet.
+    await evaluate("setEditorView('colors');document.getElementById('tab-eyes').click();document.querySelector('[data-eye-tool=liner]').click()");
     await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
     const before=await evaluate("({scroll:document.querySelector('.eye-menu').scrollLeft,tabs:Array.from(document.querySelectorAll('[data-eye-tool]')).map(b=>({left:b.getBoundingClientRect().left,width:b.getBoundingClientRect().width}))})");
     await evaluate("document.getElementById('liner-toggle').click()");
@@ -109,7 +110,7 @@ try {
   }
   await evaluate('history=[]');
   await send('Emulation.setDeviceMetricsOverride',{width:375,height:667,deviceScaleFactor:1,mobile:true});
-  await evaluate("document.getElementById('tab-eyes').click();document.querySelector('[data-eye-tool=shadow]').click();document.querySelector('.eye-menu').scrollLeft=0");
+  await evaluate("setEditorView('colors');document.getElementById('tab-eyes').click();document.querySelector('[data-eye-tool=shadow]').click();document.querySelector('.eye-menu').scrollLeft=0");
   await waitFor("document.querySelector('.eye-menu-wrap').classList.contains('can-scroll-next')");await screenshot('mobile-eye-tabs-start');
   const cue=await evaluate("(()=>{const b=document.querySelector('.eye-menu-cue-next'),r=b.getBoundingClientRect();return {width:r.width,height:r.height,icon:b.querySelector('svg').getBoundingClientRect().width}})()");
   assert(cue.width>=44&&cue.height>=44&&cue.icon>=28,'Overflow control has a large outlined icon and touch target');
@@ -129,12 +130,13 @@ try {
   assert.equal(await evaluate('eyeTool'),'lens');
   await waitFor("!document.querySelector('.eye-menu-wrap').classList.contains('can-scroll-next')");await screenshot('mobile-eye-tabs-end');
   await click('[data-eye-tool=aegyo]');assert.equal(await evaluate('eyeTool'),'aegyo','A revealed tab can be selected with a pointer');
-  for(const width of [320,375,600,601,768,1024,1440]){
+  for(const width of [320,375,600,801,1024,1440]){
     await send('Emulation.setDeviceMetricsOverride',{width,height:width>800?1100:844,deviceScaleFactor:1,mobile:width<=800});
-    if(width<=600){assert.equal(await evaluate("(()=>{const a=document.querySelector('.brand-area').getBoundingClientRect(),b=document.querySelector('.header>.preview-actions').getBoundingClientRect();return a.right<=b.left+1})()"),true,'Logo help and mobile photo tools do not overlap');}
-    else assert.equal(await evaluate("new Set(Array.from(document.querySelectorAll('[data-eye-tool]')).map(b=>Math.round(b.getBoundingClientRect().top))).size"),2,'PC and tablet keep the existing two-row eye menu');
+    await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+    assert.equal(await evaluate("(()=>{const a=document.querySelector('.brand-area').getBoundingClientRect(),b=document.getElementById('header-actions').getBoundingClientRect();return a.right<=b.left+1&&b.right<=innerWidth})()"),true,'Logo help and header actions do not overlap');
+    if(width>800)assert.equal(await evaluate("new Set(Array.from(document.querySelectorAll('[data-eye-tool]')).map(b=>Math.round(b.getBoundingClientRect().top))).size"),2,'PC keeps the existing two-row eye menu');
   }
-  await evaluate("document.getElementById('tab-foundation').click()");
+  await evaluate("setEditorView('normal');document.getElementById('tab-foundation').click()");
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1100,deviceScaleFactor:1,mobile:false});
   await evaluate("document.querySelectorAll('.swatch')[9].click(); document.getElementById('tab-lip').click(); document.querySelectorAll('.swatch')[6].click(); document.getElementById('tab-blush').click(); document.querySelectorAll('.swatch')[2].click(); document.getElementById('tab-eyes').click(); document.querySelector('[data-eye-tool=liner]').click(); document.getElementById('liner-toggle').click(); document.querySelector('[data-eye-tool=aegyo]').click(); document.getElementById('aegyo-toggle').click(); document.querySelector('[data-eye-tool=shadow]').click(); document.querySelectorAll('.swatch')[6].click();");
   assert.equal(await evaluate("document.getElementById('liner-toggle').getAttribute('aria-checked')"), 'true');
@@ -146,7 +148,8 @@ try {
   await evaluate("document.getElementById('undo-button').click(); document.getElementById('tab-hair').click(); document.querySelectorAll('.swatch')[8].click()");
   assert.notEqual(await evaluate('state.hair.color'), null);
   await evaluate("document.getElementById('tab-foundation').click()");
-  assert.equal(await evaluate("document.querySelector('.swatch[aria-pressed=true]').getAttribute('aria-label')"), '21N 21호 뉴트럴');
+  assert.equal(await evaluate("document.querySelector('.swatch[aria-pressed=true]').getAttribute('aria-label')"), '21호 뉴트럴');
+  assert.equal(await evaluate("document.querySelector('.swatch[aria-pressed=true] span:last-child').textContent"), '21호 뉴트럴','Swatches show color names instead of internal codes');
   await evaluate("document.getElementById('compare-view').click(); document.getElementById('split-slider').value=35; document.getElementById('split-slider').dispatchEvent(new Event('input',{bubbles:true}))");
   assert.equal(await evaluate("document.getElementById('comparison-original').style.clipPath"), 'inset(0px 65% 0px 0px)');
   await evaluate("document.getElementById('original-button').click()");
@@ -183,37 +186,28 @@ try {
   await send('Emulation.setEmulatedMedia', {features:[]});
   await send('Emulation.setDeviceMetricsOverride', {width:1440,height:1100,deviceScaleFactor:1,mobile:false});
   await evaluate("document.getElementById('tab-lip').click()");
-  async function checkPhotoExpansion(screenshotName) {
-    await evaluate("document.getElementById('compare-view').click(); document.getElementById('editor-panel').scrollTop=80");
-    const before = await evaluate("({look:document.getElementById('look-summary').textContent,clip:document.getElementById('comparison-original').style.clipPath,tab:document.querySelector('[role=tab][aria-selected=true]').id,scroll:document.getElementById('editor-panel').scrollTop})");
-    await evaluate("document.getElementById('photo-size-button').click()");
-    assert.equal(await evaluate("document.getElementById('photo-dialog').open"), true);
-    assert.equal(await evaluate("document.getElementById('photo-size-button').textContent.trim()"), '축소');
-    const widthRatio = await evaluate("document.getElementById('portrait-frame').getBoundingClientRect().width / window.innerWidth");
-    assert(widthRatio >= .90 && widthRatio <= 1, 'Expanded photo must fill 90–100% of viewport width');
-    assert.equal(await evaluate("document.querySelectorAll('#portrait').length"), 1);
-    assert.equal(await evaluate("document.getElementById('split-slider').hidden"), false);
-    if (screenshotName) await screenshot(screenshotName);
-    const centered=await evaluate("(()=>{const v=document.querySelector('#photo-dialog .portrait-viewport').getBoundingClientRect(),f=document.getElementById('portrait-frame').getBoundingClientRect();return Math.abs(v.top+v.height/2-f.top-f.height/2)<2})()");
-    assert(centered,'Expanded photo stays vertically centered');
+  async function checkZoom(screenshotName) {
+    // Zoom works in place: no separate photo window.
+    await evaluate("setComparison(true); photoZoom.reset()");
+    const before = await evaluate("JSON.stringify({state,tab:activeTab})");
     await evaluate("document.getElementById('photo-zoom-in').click();document.getElementById('photo-zoom-in').click()");
     assert.equal(await evaluate("document.getElementById('photo-zoom-value').textContent"),'150%');
-    assert.equal(await evaluate("document.getElementById('portrait').style.transform === document.getElementById('rendered-photo').style.transform && document.getElementById('portrait').style.transform === document.querySelector('#comparison-original img').style.transform"),true,'All photo layers share zoom');
+    assert.equal(await evaluate("document.getElementById('portrait').style.transform!=='' && document.getElementById('portrait').style.transform === document.getElementById('rendered-photo').style.transform && document.getElementById('portrait').style.transform === document.querySelector('#comparison-original img').style.transform"),true,'All photo layers share zoom');
+    assert.equal(await evaluate("document.getElementById('split-slider').hidden"), false,'Comparison stays available while zoomed');
+    if (screenshotName) await screenshot(screenshotName);
     await evaluate("document.getElementById('photo-zoom-out').click()");
     assert.equal(await evaluate("document.getElementById('photo-zoom-value').textContent"),'125%');
     await evaluate("document.getElementById('photo-zoom-reset').click()");
     assert.equal(await evaluate("document.getElementById('photo-zoom-value').textContent"),'100%');
+    assert.equal(await evaluate("document.getElementById('portrait').style.transform"),'','Reset leaves the photo untransformed');
     await evaluate("for(let i=0;i<20;i++)document.getElementById('photo-zoom-in').click()");
     assert.equal(await evaluate("document.getElementById('photo-zoom-value').textContent === '400%' && document.getElementById('photo-zoom-in').disabled"),true);
-    const fullComparison=await evaluate("(()=>{const v=document.querySelector('#photo-dialog .portrait-viewport').getBoundingClientRect(),l=document.getElementById('split-line').getBoundingClientRect(),c=getComputedStyle(document.getElementById('comparison-original')).clipPath;return {covers:l.top<=v.top+1&&l.bottom>=v.bottom-1,clip:c}})()");
-    assert(fullComparison.covers,'Comparison divider covers the full viewport at 400%');
-    assert.equal(await evaluate("(()=>{const f=$('portrait-frame').getBoundingClientRect(),v=document.querySelector('#photo-dialog .portrait-viewport').getBoundingClientRect();return f.height>=v.height||parseFloat(getComputedStyle($('portrait-frame')).getPropertyValue('--compare-top'))>0})()"),true,'Original clip extends to the viewport when the unscaled frame is shorter');
     await evaluate("for(let i=0;i<20;i++)document.getElementById('photo-zoom-out').click()");
     assert.equal(await evaluate("document.getElementById('photo-zoom-value').textContent === '50%' && document.getElementById('photo-zoom-out').disabled"),true);
     for(const scale of [50,75]){
       if(scale===75)await evaluate("document.getElementById('photo-zoom-in').click()");
       await evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
-      const points=await evaluate("(()=>{const f=$('portrait-frame').getBoundingClientRect(),v=document.querySelector('#photo-dialog .portrait-viewport').getBoundingClientRect(),y=Math.max(v.top+15,Math.min(v.bottom-15,f.top+f.height/2));return [[f.left+f.width*.05,y-8],[f.left+f.width*.05,y+8],[f.right-f.width*.05,y-8],[f.right-f.width*.05,y+8]]})()");
+      const points=await evaluate("(()=>{const f=$('portrait-frame').getBoundingClientRect(),v=document.querySelector('.portrait-viewport').getBoundingClientRect(),y=Math.max(v.top+15,Math.min(v.bottom-15,f.top+f.height/2));return [[f.left+f.width*.05,y-8],[f.left+f.width*.05,y+8],[f.right-f.width*.05,y-8],[f.right-f.width*.05,y+8]]})()");
       const sample=async()=>{const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});return evaluate(`(async()=>{const image=new Image();image.src='data:image/png;base64,${shot.data}';await image.decode();const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;const c=canvas.getContext('2d');c.drawImage(image,0,0);return ${JSON.stringify(points)}.map(([x,y])=>Array.from(c.getImageData(Math.floor(x),Math.floor(y),1,1).data))})()`);};
       const withOriginal=await sample();
       if(screenshotName)await screenshot(`${screenshotName}-${scale}`);
@@ -228,19 +222,8 @@ try {
       await evaluate("$('compare-view').click()");
     }
     await evaluate("document.getElementById('photo-zoom-reset').click()");
-    await evaluate("new Promise(resolve => { document.getElementById('photo-dialog').addEventListener('close',resolve,{once:true}); document.getElementById('close-photo-dialog').click(); })");
-    assert.equal(await evaluate("document.getElementById('portrait').style.transform"),'','Closing removes zoom from the editor');
-    const after = await evaluate("({look:document.getElementById('look-summary').textContent,clip:document.getElementById('comparison-original').style.clipPath,tab:document.querySelector('[role=tab][aria-selected=true]').id,scroll:document.getElementById('editor-panel').scrollTop})");
-    assert.deepEqual(after,before,'Closing photo view must preserve makeup, comparison, active tab and panel scroll');
-    assert.equal(await evaluate("document.activeElement.id"), 'photo-size-button');
-    await evaluate("document.getElementById('photo-size-button').click()");
-    await evaluate("window.qaPhotoClosed = new Promise(resolve => document.getElementById('photo-dialog').addEventListener('close',()=>resolve(true),{once:true})); true");
-    await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
-    await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
-    await evaluate('window.qaPhotoClosed');
-    assert.equal(await evaluate("document.getElementById('photo-dialog').open"), false);
-    assert.equal(await evaluate("document.getElementById('photo-size-button').getAttribute('aria-expanded')"), 'false');
-    await evaluate("setComparison(false); document.getElementById('editor-panel').scrollTop=0");
+    assert.equal(await evaluate("JSON.stringify({state,tab:activeTab})"),before,'Zoom never changes makeup or the active tab');
+    await evaluate("setComparison(false)");
   }
   assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true);
   assert.equal(await evaluate("getComputedStyle(document.getElementById('save-button')).backgroundColor"), 'rgb(91, 33, 182)');
@@ -248,22 +231,13 @@ try {
   for(const width of [1440,1024,900,820,768,601,600,390,320]){
     await send('Emulation.setDeviceMetricsOverride',{width,height:width>800?1100:844,deviceScaleFactor:1,mobile:width<1100});
     await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
-    const placement=await evaluate("(()=>{const button=document.getElementById('upload-button'),slot=document.getElementById('photo-actions-slot'),photo=document.getElementById('portrait-frame'),r=button.getBoundingClientRect(),p=photo.getBoundingClientRect();return{header:Boolean(button.closest('.header')),nearPhoto:r.bottom<=p.top&&p.top-r.bottom<=12&&r.right<=p.right+1,unique:document.querySelectorAll('#upload-button').length===1&&document.querySelectorAll('#photo-size-button').length===1,slotHidden:slot.hidden}})()");
-    assert.equal(placement.header,width<=600,'Phones retain header controls; tablets and PCs use photo controls');
+    const placement=await evaluate("(()=>{const frame=document.getElementById('portrait-frame').getBoundingClientRect(),inside=id=>{const r=document.getElementById(id).getBoundingClientRect();return r.left>=frame.left-1&&r.right<=frame.right+1&&r.top>=frame.top-1&&r.bottom<=frame.bottom+1};const left=document.querySelector('.overlay-top-left').getBoundingClientRect(),right=document.querySelector('.overlay-top-right').getBoundingClientRect();return{photoTools:inside('upload-button')&&inside('compare-view'),separate:left.right<=right.left,unique:document.querySelectorAll('#upload-button').length===1&&document.querySelectorAll('#save-button').length===1,save:document.getElementById('save-button').parentElement.id||document.getElementById('save-button').parentElement.className,undoInHeader:Boolean(document.getElementById('undo-button').closest('.header'))}})()");
+    assert(placement.photoTools,'Photo tools sit on the photo at every width');
+    assert(placement.separate,'Left and right photo tools never overlap');
     assert(placement.unique,'Moving controls never creates duplicate buttons');
-    const editPlacement=await evaluate("({parent:document.getElementById('undo-button').parentElement.parentElement.id,aligned:Math.abs(document.getElementById('undo-button').getBoundingClientRect().top-document.getElementById('photo-size-button').getBoundingClientRect().top)<1,text:getComputedStyle(document.querySelector('#undo-button span')).display!=='none',border:getComputedStyle(document.getElementById('upload-button')).borderTopWidth})");
-    assert(editPlacement.text,'Undo is labeled on phones and larger screens');
-    if(width>600){
-      assert.equal(editPlacement.parent,'editor-actions-slot');
-      if(width>800)assert(editPlacement.aligned,'Side-by-side photo tools and palette actions share one row');
-      assert.equal(editPlacement.border,'0px','Large-screen photo tools use text styling');
-      assert.equal(await evaluate("(()=>{const slot=document.getElementById('editor-actions-slot').getBoundingClientRect(),action=document.getElementById('reset-all').getBoundingClientRect(),panel=document.querySelector('.editor').getBoundingClientRect();return Math.abs(action.right-slot.right)<2&&action.bottom<=panel.top&&panel.top-action.bottom<12})()"),true,'Undo and reset align right immediately above the palette');
-    }else assert.equal(await evaluate("Boolean(document.getElementById('undo-button').closest('.comparison-toolbar'))"),true,'Mobile edit controls retain their existing location');
-    if(width>600){assert(placement.nearPhoto&&!placement.slotHidden,'Tablet and PC buttons stay immediately above the photo');assert.equal(await evaluate("Math.abs(document.getElementById('upload-button').getBoundingClientRect().right-document.getElementById('portrait-frame').getBoundingClientRect().right)<2"),true,'Photo actions align to the right edge of the photo');}
-    const alignment=await evaluate("(()=>{const expand=document.getElementById('photo-size-button').getBoundingClientRect(),upload=document.getElementById('upload-button').getBoundingClientRect(),photo=document.getElementById('portrait-frame').getBoundingClientRect(),editor=document.querySelector('.editor').getBoundingClientRect(),toolbar=document.querySelector('.comparison-toolbar').getBoundingClientRect();return{height:Math.abs(expand.height-upload.height),top:Math.abs(expand.top-upload.top),panel:Math.abs(photo.top-editor.top),overflow:Array.from(document.querySelector('.comparison-toolbar').children).some(el=>{const r=el.getBoundingClientRect();return r.left<toolbar.left-1||r.right>toolbar.right+1||r.bottom>toolbar.bottom+1})}})()");
-    assert(alignment.height<1&&alignment.top<1,'Photo buttons have the same height and baseline');
-    if(width>800)assert(alignment.panel<1,'The photo and right panel start at the same height');
-    assert(!alignment.overflow,'Comparison controls stay inside their own row at every width');
+    assert(placement.undoInHeader,'Undo and clear-all live in the header');
+    assert.equal(placement.save,width<=800?'header-actions':'editor-footer','Phones save from the header, larger screens under the palette');
+    assert.equal(await evaluate("Array.from(document.querySelectorAll('.photo-overlay button:not([hidden]),.header button')).filter(b=>b.getBoundingClientRect().width).every(b=>b.getBoundingClientRect().height>=36)"),true,'Photo and header buttons keep large touch targets');
     assert.equal(await evaluate('document.documentElement.scrollWidth<=window.innerWidth'),true,'Photo tools never cause horizontal page overflow');
     if(width===1024||width===768)await screenshot('photo-actions-'+width);
     if(width===320)await screenshot('mobile-undo-320');
@@ -279,21 +253,20 @@ try {
   await send('Page.setInterceptFileChooserDialog',{enabled:false});
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1100,deviceScaleFactor:1,mobile:false});
   await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
-  await checkPhotoExpansion('desktop-expanded');
+  await checkZoom('desktop-zoom');
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-  await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
-  assert.equal(await evaluate("!document.getElementById('help-button') && !document.getElementById('preview-heading') && document.querySelector('.header #photo-size-button') !== null"),true,'Photo controls occupy brand header');
+  await evaluate("setEditorView('normal');new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
+  assert.equal(await evaluate("Boolean(document.querySelector('.header #save-button'))&&!document.getElementById('photo-dialog')&&!document.getElementById('photo-size-button')"),true,'Phones save from the header; the separate photo window is gone');
   const photoHeight=await evaluate("document.getElementById('portrait-frame').getBoundingClientRect().height");
-  await evaluate("document.getElementById('more-photo').click()");
-  assert(await evaluate("document.getElementById('portrait-frame').getBoundingClientRect().height")>photoHeight+20,'Photo grows when panel shrinks');
-  await evaluate("document.getElementById('more-palette').click()");
-  assert(Math.abs(await evaluate("document.getElementById('portrait-frame').getBoundingClientRect().height")-photoHeight)<3);
-  const handle=await evaluate("(()=>{const r=document.getElementById('panel-resizer').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}})()");
-  await send('Input.dispatchMouseEvent',{type:'mousePressed',x:handle.x,y:handle.y,button:'left',clickCount:1});
-  await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:handle.x,y:handle.y+40,button:'left',buttons:1});
-  await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:handle.x,y:handle.y+40,button:'left',clickCount:1});
-  assert(await evaluate("document.getElementById('portrait-frame').getBoundingClientRect().height")>photoHeight+20,'Dragging the panel boundary enlarges the photo');
-  await evaluate("document.querySelector('.editor').style.removeProperty('--editor-size')");
+  assert(photoHeight>=innerHeightOf(844)*.55,'The photo uses most of a phone screen: '+photoHeight);
+  assert.equal(await evaluate("!document.getElementById('quick-bar').hidden&&getComputedStyle(document.getElementById('editor-panel')).display==='none'"),true,'Phones start with the one-row quick bar');
+  await evaluate("document.getElementById('photo-big-button').click()");
+  assert(await evaluate("document.getElementById('portrait-frame').getBoundingClientRect().height")>photoHeight+20,'Photo grows when the color rows fold away');
+  assert.equal(await evaluate("getComputedStyle(document.getElementById('zoom-controls')).display"),'flex','Zoom buttons appear with the larger photo');
+  await evaluate("document.getElementById('photo-big-button').click()");
+  assert(Math.abs(await evaluate("document.getElementById('portrait-frame').getBoundingClientRect().height")-photoHeight)<3,'Photo returns to its normal size');
+  await evaluate("document.getElementById('quick-more').click()");
+  assert.equal(await evaluate("getComputedStyle(document.getElementById('editor-panel')).display!=='none'&&document.querySelector('.editor').getBoundingClientRect().height>innerHeight*.5"),true,'All colors open as a taller sheet');
   await evaluate("document.getElementById('tab-eyes').click()");
   assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'), true);
   assert.equal(await evaluate('document.documentElement.scrollHeight <= window.innerHeight'), true, 'Page must fit the mobile viewport');
@@ -338,12 +311,12 @@ try {
     assert.equal(await evaluate("document.querySelectorAll('[data-eye-tool][aria-pressed=true]').length"),1);
     assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'),true);
   }
-  await evaluate("document.getElementById('tab-lip').click()");
+  await evaluate("setEditorView('normal');document.getElementById('tab-lip').click()");
   await screenshot('mobile');
-  await checkPhotoExpansion('mobile-expanded');
+  await checkZoom('mobile-zoom');
   await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
-  await evaluate("document.getElementById('photo-size-button').click();setComparison(false)");
-  const touchCenter=await evaluate("(()=>{const r=document.querySelector('#photo-dialog .portrait-viewport').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}})()");
+  await evaluate("setComparison(false);document.getElementById('tab-hair').click();photoZoom.reset()");
+  const touchCenter=await evaluate("(()=>{const r=document.querySelector('.portrait-viewport').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}})()");
   const touches=distance=>[{x:touchCenter.x-distance,y:touchCenter.y,id:1},{x:touchCenter.x+distance,y:touchCenter.y,id:2}];
   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:touches(40)});
   await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:touches(80)});
@@ -354,13 +327,26 @@ try {
   const pinchedDown=await evaluate("parseInt(document.getElementById('photo-zoom-value').textContent)");
   assert(pinchedDown<150,'Real touch pinch zooms out: '+pinchedDown);
   await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  assert.equal(await evaluate('originalMode'),false,'A pinch never triggers the hold-to-compare view');
   await evaluate("document.getElementById('photo-zoom-in').click();document.getElementById('photo-zoom-in').click()");
   await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:touchCenter.x,y:touchCenter.y,id:1}]});
   await send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:touchCenter.x+45,y:touchCenter.y,id:1}]});
   await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   assert.equal(await evaluate("!document.getElementById('portrait').style.transform.startsWith('translate(0px,')"),true,'Zoomed image pans with one finger');
   await screenshot('mobile-pinch-zoom');
-  await evaluate("new Promise(resolve=>{document.getElementById('photo-dialog').addEventListener('close',resolve,{once:true});document.getElementById('close-photo-dialog').click()})");
+  await evaluate("photoZoom.reset()");
+  // Holding the photo shows the original until release.
+  await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:touchCenter.x,y:touchCenter.y,id:1}]});
+  await new Promise(r=>setTimeout(r,650));
+  assert.equal(await evaluate('originalMode'),true,'Holding the photo shows the original');
+  await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await waitFor('!originalMode');
+  // Lips and eyes zoom to themselves on phones; other tabs show the whole face.
+  await evaluate("document.getElementById('tab-lip').click()");
+  assert(await evaluate('photoZoom.scale')>1.3,'Lip tab zooms to the lips');
+  await evaluate("document.getElementById('tab-hair').click()");
+  assert.equal(await evaluate('photoZoom.scale'),1,'Hair tab shows the whole face');
+  await send('Emulation.setTouchEmulationEnabled',{enabled:false});
   await send('Emulation.setTouchEmulationEnabled',{enabled:false});
   await send('Emulation.setDeviceMetricsOverride', { width: 320, height: 700, deviceScaleFactor: 1, mobile: true });
   for (const tab of ['foundation','lip','blush','eyes','hair']) {
@@ -371,10 +357,10 @@ try {
     await evaluate(`document.getElementById('tab-eyes').click();document.querySelector('[data-eye-tool=${tool}]').click()`);
     assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth && document.documentElement.scrollHeight <= window.innerHeight'),true,tool+' fits 320px');
   }
-  await checkPhotoExpansion();
+  await checkZoom();
   // Exercise the expanded palettes and point/lens editing against the real sample.
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
-  await evaluate('window.qaFeatureState=clone(state)');
+  await evaluate("setEditorView('colors');window.qaFeatureState=clone(state)");
   for(const part of ['lip','blush','eyes']){
     await evaluate(`document.getElementById('tab-${part}').click();if(activeTab==='eyes')document.querySelector('[data-eye-tool=shadow]').click()`);
     for(const family of ['레드','핑크','코랄','오렌지','브라운/누드','플럼/버건디']){
@@ -385,7 +371,7 @@ try {
     await evaluate("document.getElementById('family-filter').selectedIndex=0;document.getElementById('family-filter').dispatchEvent(new Event('change'))");
   }
   await evaluate("document.getElementById('shadow-finish-select').value='gloss';document.getElementById('shadow-finish-select').dispatchEvent(new Event('change'));document.querySelectorAll('.swatch')[5].click()");
-  assert.equal(await evaluate("state.eyes.shadowFinish==='gloss' && state.eyes.color.finish==='gloss' && document.querySelectorAll('.gloss-swatch').length===48"),true);
+  assert.equal(await evaluate("state.eyes.shadowFinish==='gloss' && state.eyes.color.finish==='gloss' && document.querySelectorAll('#swatch-grid .gloss-swatch').length===48"),true);
   await screenshot('mobile-gloss-palette');
   await evaluate("document.querySelector('[data-eye-tool=liner]').click()");
   await setRange('liner-angle',-30);
@@ -422,7 +408,7 @@ try {
   await evaluate("document.querySelector('[data-mole-move=right]').click()");
   assert(await evaluate('state.foundation.moles[0].x')>oldMole.x,'Arrow controls adjust mark position');
   await screenshot('mobile-beauty-marks');
-  await evaluate("document.getElementById('photo-size-button').click();document.getElementById('photo-zoom-in').click();document.getElementById('photo-zoom-in').click()");
+  await evaluate("setEditorView('photo');document.getElementById('photo-zoom-in').click();document.getElementById('photo-zoom-in').click()");
   const zoomedMark=await evaluate("(()=>{const r=document.querySelector('[data-mole-index=\"0\"]').getBoundingClientRect(),image=moleImageRect();return{x:r.left+r.width/2,y:r.top+r.height/2,width:image.width,oldX:state.foundation.moles[0].x}})()");
   await send('Input.dispatchMouseEvent',{type:'mousePressed',x:zoomedMark.x,y:zoomedMark.y,button:'left',clickCount:1});
   await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:zoomedMark.x+8,y:zoomedMark.y+8,buttons:1});
@@ -431,7 +417,7 @@ try {
   await screenshot('mobile-mark-zoom');
   const movedMarkX=await evaluate('state.foundation.moles[0].x');
   assert(Math.abs(movedMarkX-zoomedMark.oldX-8/zoomedMark.width)<.002,'Mark drag follows zoomed photo coordinates: '+JSON.stringify({zoomedMark,movedMarkX}));
-  await evaluate("new Promise(resolve=>{document.getElementById('photo-dialog').addEventListener('close',resolve,{once:true});document.getElementById('close-photo-dialog').click()})");
+  await evaluate("photoZoom.reset();setEditorView('colors')");
   await evaluate("document.querySelector('[data-skin-tool=foundation]').click();document.querySelectorAll('.swatch')[9].click();document.getElementById('reset-part').click()");
   assert.equal(await evaluate('state.foundation.moles.length'),3,'Foundation reset preserves beauty marks');
   await evaluate("document.querySelector('[data-skin-tool=moles]').click()");
@@ -448,10 +434,9 @@ try {
   await setRange('intensity',75);
   for(const [width,height] of [[320,740],[375,667],[440,956],[768,1024],[1440,1100]]){
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<=800});
-    await evaluate("document.getElementById('tab-hair').click()");
+    await evaluate("setEditorView('colors');document.getElementById('tab-hair').click()");
     assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,'The extra hair filter does not overflow the page');
     assert.equal(await evaluate("Array.from(document.querySelectorAll('#swatch-grid .swatch')).every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44&&parseFloat(getComputedStyle(b).fontSize)>=11})"),true,'Blonde swatches retain readable labels and touch targets');
-    if(width===375||width===440)await evaluate("document.getElementById('more-palette').click();document.getElementById('more-palette').click()");
     await screenshot(`blonde-hair-${width}`);
     await evaluate("document.getElementById('tab-eyes').click();document.querySelector('[data-eye-tool=brow]').click()");
     assert.equal(await evaluate("document.querySelectorAll('#brow-palette button').length"),15,'Fourteen brow colors and none are available');
@@ -501,6 +486,7 @@ try {
   async function uploadAgain() {
     await send('DOM.setFileInputFiles',{nodeId:fileInput.nodeId,files:[path.resolve('assets/sample-portrait.png')]});
   }
+  function innerHeightOf(height){return height;}
   async function waitFor(expression,seconds=3) {
     for(let i=0;i<seconds*20;i++){if(await evaluate(expression))return;await new Promise(r=>setTimeout(r,50));}
     assert.fail(`UI did not settle: ${expression}; ${await evaluate("JSON.stringify({savingImage,disabled:document.getElementById('save-button').disabled,toast:document.getElementById('toast').textContent})")}`);
@@ -539,7 +525,7 @@ try {
   await evaluate("document.getElementById('tab-lip').click()");
   assert.equal(await evaluate("document.querySelector('.swatch').disabled"),false);
   assert.equal(await evaluate("document.getElementById('rendered-photo').hidden"),false);
-  await checkPhotoExpansion();
+  await checkZoom();
   await evaluate("window.HwasaekPhotoEngine.analyze=()=>new Promise(resolve=>{window.qaResolveAnalysis=resolve})");
   await uploadAgain();
   await waitFor("typeof window.qaResolveAnalysis === 'function' && photoAssessment?.status === 'loading'");

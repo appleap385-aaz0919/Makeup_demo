@@ -1,0 +1,142 @@
+/* v2 editor: the photo comes first and phone controls fit one row each.
+   Loaded after the original sheets, so rules here intentionally override them. */
+
+/* Photo tools sit on the photo itself. They never scale with zoom. */
+.portrait-viewport{position:relative;touch-action:none}
+/* The original layer must not paint outside the photo when zoomed out. */
+.comparison-original{background:transparent}
+.preview-caption{display:none}
+.photo-overlay{position:absolute;inset:0;pointer-events:none;z-index:4}
+.overlay-group{position:absolute;display:flex;gap:6px;pointer-events:none}
+.overlay-group>*{pointer-events:auto}
+.overlay-top-left{left:10px;top:10px;flex-direction:column;align-items:flex-start}
+.overlay-top-right{right:10px;top:10px}
+.overlay-bottom-center{left:50%;bottom:12px;transform:translateX(-50%);flex-direction:column;align-items:center}
+.overlay-chip{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#fffffff2;color:var(--ink);font-size:13px;font-weight:500;line-height:1;box-shadow:0 1px 5px #29252624;white-space:nowrap}
+.overlay-chip svg{width:16px;height:16px;stroke-width:1.9}
+.overlay-chip:hover:not(:disabled){color:var(--accent)}
+.overlay-chip[aria-pressed=true]{background:var(--accent);color:#fff;font-weight:700}
+/* Older sheets style these buttons by id; match that specificity here. */
+#upload-button,#compare-view,#photo-big-button,#original-button,#zoom-fit-button{height:44px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#fffffff2;color:var(--ink);font-size:13px;font-weight:500;box-shadow:0 1px 5px #29252624;gap:6px}
+#compare-view[aria-pressed=true],#photo-big-button[aria-pressed=true],#original-button[aria-pressed=true]{background:var(--accent);color:#fff;font-weight:700}
+.overlay-top-left .sample-badge{position:static;font-size:12px;padding:5px 10px;color:#4f4749}
+.effect-badge{display:none;top:auto;right:auto;left:10px;bottom:12px;font-size:12px}
+.portrait-frame.comparing .effect-badge,.portrait-frame.showing-original .effect-badge{display:block}
+.zoom-controls{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:6px;pointer-events:auto}
+.zoom-controls button{width:44px;height:44px;border:0;border-radius:22px;background:#fffffff2;color:var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px #29252624;padding:0}
+.zoom-controls button svg{width:18px;height:18px;stroke-width:2}
+#photo-zoom-reset{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
+.portrait-viewport.is-zoomed{cursor:grab}
+
+/* Whole-photo actions live in the header on every screen. */
+.header-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
+.header-actions .edit-utilities{display:flex;align-items:center;gap:4px;margin:0}
+.header-actions .undo-button{min-height:44px;min-width:44px;padding:0 8px;font-size:13px;color:var(--ink);width:auto}
+.header-actions .undo-button span{display:inline}
+.header-actions #reset-all{min-height:44px;padding:0 8px;font-size:13px;color:#5c5657}
+.header-actions .save-button{width:auto;min-height:44px;padding:0 16px;border-radius:10px;font-size:14px;font-weight:700}
+.header-actions .save-button svg{display:none}
+
+/* Phone-only parts are hidden on larger screens. */
+.quick-bar,.sheet-bar{display:none}
+
+/* Changing the photo when one is already loaded. */
+#photo-menu[open]{display:flex;flex-direction:column;gap:8px;max-width:380px}
+.photo-menu h2{font-size:16px;margin:0 0 6px}
+.photo-menu button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:15px}
+#pick-photo{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+#photo-menu-close{border:0;color:#5c5657;justify-content:center}
+
+/* Swatches show color names, not internal codes. */
+.swatch{font-size:11px;line-height:1.25;text-align:center;word-break:keep-all;min-height:62px}
+.swatch>span:last-child{max-width:100%;overflow-wrap:anywhere}
+
+@media(min-width:801px){
+  #photo-big-button{display:none}
+  .zoom-controls{display:flex}
+}
+
+@media(max-width:800px){
+  .header{flex:0 0 52px;height:52px;padding:0 4px 0 12px;gap:4px}
+  .header .brand{font-size:19px;gap:6px}
+  .brand-symbol{width:30px;height:30px}
+  .brand-symbol img{width:30px;height:30px}
+  #show-onboarding{min-width:40px;min-height:44px}
+  .header-actions{gap:2px}
+  .header-actions .undo-button span{display:none}
+  .header-actions .save-button{margin:0 4px}
+  .preview-section{padding:0}
+  .portrait-frame{border-radius:0}
+  .photo-note,.look-summary,.editor-footer{display:none}
+  body[data-editor-view=photo] .zoom-controls{display:flex}
+  .overlay-bottom-center{bottom:24px}
+  .effect-badge{bottom:24px}
+
+  .editor{flex:0 0 auto;height:auto;min-height:0;border-radius:14px 14px 0 0;display:flex;flex-direction:column;margin-top:-12px;position:relative;z-index:5;box-shadow:0 -3px 14px #29252614}
+  .panel-resize-bar{display:none!important}
+  .sheet-bar{order:1}
+  #editor-panel{display:none;order:2}
+  .quick-bar{display:flex;flex-direction:column;gap:6px;order:2;padding:10px 0 4px}
+  .tabs{order:5;flex:0 0 56px;min-height:56px;border-top:1px solid #f0ecea;border-bottom:0;padding:0 4px}
+  .tabs button{min-height:56px;padding:6px 2px 8px;gap:3px;font-size:12px}
+  .tabs button svg{width:20px;height:20px}
+  .tabs button[aria-selected=true]:after{top:-1px;bottom:auto}
+  .tabs .applied-dot{top:7px}
+
+  body[data-editor-view=colors] .editor{flex:0 0 62%;height:62%}
+  body[data-editor-view=colors] .sheet-bar{display:flex}
+  body[data-editor-view=colors] #editor-panel{display:block;flex:1;min-height:0;overflow-y:auto}
+  body[data-editor-view=colors] .quick-bar{display:none}
+  body[data-editor-view=photo] .quick-chips-row,body[data-editor-view=photo] .quick-swatches{display:none!important}
+
+  .sheet-bar{align-items:center;justify-content:space-between;height:44px;flex:0 0 44px;padding:0 4px 0 16px;border-bottom:1px solid #f0ecea}
+  .sheet-title{font-size:13px;color:var(--accent)}
+  .sheet-grip{width:36px;height:4px;border-radius:2px;background:#d9d4d2}
+  #sheet-close{min-height:44px;padding:0 10px;font-size:13px;font-weight:700;color:var(--accent)}
+  #sheet-close svg{width:14px;height:14px;stroke-width:2.4}
+
+  .quick-chips-row{display:flex;align-items:center;gap:4px;padding:0 2px 0 12px}
+  .quick-chips{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:3px 0}
+  .quick-chips::-webkit-scrollbar{display:none}
+  .quick-chip{position:relative;flex:0 0 auto;height:32px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#5c5657;font-size:12px;white-space:nowrap}
+  .quick-chip[aria-pressed=true]{border-color:var(--accent);background:var(--tint);color:var(--accent);font-weight:700}
+  .quick-dot{position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--accent);border:1.5px solid #fff}
+  .quick-more{flex:0 0 auto;display:flex;align-items:center;gap:2px;min-height:40px;padding:0 8px;border:0;background:none;color:var(--accent);font-size:12px;font-weight:700}
+  .quick-more svg{width:12px;height:12px;stroke-width:2.4}
+  .quick-swatches{display:flex;align-items:center;gap:10px;height:52px;overflow-x:auto;padding:0 12px;scrollbar-width:none}
+  .quick-swatches::-webkit-scrollbar{display:none}
+  .quick-swatch{position:relative;flex:0 0 40px;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid #0000000f;background:var(--swatch)}
+  .quick-swatch.gloss-swatch{background:radial-gradient(circle at 34% 30%,#ffffffb3 0 12%,transparent 34%),var(--swatch)}
+  .quick-swatch[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}
+  .quick-swatch[aria-pressed=true]:after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--check-color,#fff);font-size:15px;text-shadow:0 1px 2px #0003}
+  .quick-swatch.no-color{background:#fff linear-gradient(135deg,transparent 47%,#a182c9 48%,#a182c9 52%,transparent 53%);border-color:#ded2d6}
+  .quick-swatch.no-color[aria-pressed=true]:after{display:none}
+  .quick-row{display:flex;align-items:center;gap:8px;height:40px;padding:0 8px 0 16px}
+  .quick-chip-color{flex:0 0 18px;width:18px;height:18px;border-radius:50%;border:1px solid #0000000f}
+  .quick-name{flex:0 1 auto;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700}
+  .quick-label{flex-shrink:0;font-size:12px;color:#5c5657}
+  #quick-strength{flex:1;min-width:56px;height:36px;margin:0;background-size:100% 5px;background-repeat:no-repeat;background-position:center}
+  .quick-detail{flex-shrink:0;display:flex;align-items:center;gap:4px;height:32px;padding:0 10px;border:1px solid var(--accent);border-radius:8px;background:#fff;color:var(--accent);font-size:12px;font-weight:700}
+  .quick-detail svg{width:14px;height:14px;stroke-width:2}
+  .quick-switch{flex-shrink:0}
+  .swatch-grid,.swatch-grid.hair-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 6px}
+  .swatch,.swatch-grid.hair-grid .swatch{font-size:11px;min-height:62px}
+
+  #photo-menu{margin:auto auto 0;width:100%;max-width:none;border-radius:18px 18px 0 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
+  #photo-menu[open]{max-width:none}
+}
+
+@media(max-width:800px){
+  .quick-row.no-strength .quick-name{max-width:none}
+}
+@media(max-width:374px){
+  #upload-button,#compare-view,#photo-big-button{padding:0 10px;font-size:12px;gap:5px}
+  .overlay-top-left{left:8px}.overlay-top-right{right:8px;gap:5px}
+}
+/* Translated brand names are longer than 화색; phones keep the logo mark only. */
+@media(max-width:420px){
+  html:not([lang=ko]) .header .brand-name{display:none}
+}
+@media(max-width:340px){
+  .header .brand-name{display:none}
+}

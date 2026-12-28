@@ -25,7 +25,7 @@ try {
   console.log('PASS: actual bundled face/skin/hair models ready; two-page onboarding');
   assert.equal(await page.evaluate(() => __tossPreview.capture), true, 'Capture SDK was requested (mock only)');
   await page.evaluate(() => { state.lip.color = lips[2]; state.hair.color = hairs[2]; state.eyes.color = shadows[2]; render(); setComparison(true); });
-  await page.locator('#photo-size-button').click();
+  await page.evaluate(() => setEditorView('photo'));
   await page.locator('#photo-zoom-out').click({ clickCount: 2 });
   // Real clickCount does not imply two click events on every platform.
   await page.evaluate(() => { $('photo-zoom-reset').click(); $('photo-zoom-out').click(); $('photo-zoom-out').click(); });
@@ -34,8 +34,8 @@ try {
   await page.screenshot({ path: path.join(artifacts, 'zoom-50.png') });
   await page.evaluate(() => { $('photo-zoom-reset').click(); for (let i=0;i<6;i++) $('photo-zoom-in').click(); });
   assert.equal(await page.locator('#photo-zoom-value').textContent(), '250%');
-  assert.equal(await page.evaluate(() => { const line=$('split-line').getBoundingClientRect(), view=document.querySelector('#photo-dialog .portrait-viewport').getBoundingClientRect(); return line.top <= view.top+1 && line.bottom >= view.bottom-1; }), true);
-  await page.locator('#close-photo-dialog').click();
+  assert.equal(await page.evaluate(() => { const line=$('split-line').getBoundingClientRect(), view=document.querySelector('.portrait-viewport').getBoundingClientRect(); return line.top <= view.top+1 && line.bottom >= view.bottom-1; }), true);
+  await page.evaluate(() => { photoZoom.reset(); setEditorView('normal'); });
   const look = await page.evaluate(() => JSON.stringify(state));
   await page.locator('#save-button').click(); await page.locator('.toss-export-dialog [value=cancel]').click();
   await page.waitForFunction(() => !savingImage); assert.equal(await page.evaluate(() => __tossPreview.saves.length), 0);

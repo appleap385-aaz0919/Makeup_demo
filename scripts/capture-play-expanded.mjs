@@ -22,7 +22,7 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   const input=await send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'#photo-input'});
   await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[path.resolve(root,'../hwasaek-site/assets/before.png')]});
   await ready("!sampleMode&&Boolean(livePhoto)&&photoAssessment?.status==='ready'");
-  await evaluate(`state=clone(${JSON.stringify(look)});activeTab='eyes';eyeTool='liner';render();setComparison(true);document.getElementById('photo-size-button').click();`);
+  await evaluate(`state=clone(${JSON.stringify(look)});activeTab='eyes';eyeTool='liner';render();setComparison(true);setEditorView('photo');`);
   await pause(3500);
   for(const variant of [
     {name:'mobile-expanded',width:360,height:640,dpr:3,pixels:[1080,1920]},
@@ -33,7 +33,7 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
     await pause(400);
     await evaluate("document.getElementById('photo-zoom-reset').click();for(let i=0;i<6;i++)document.getElementById('photo-zoom-in').click();");
     await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
-    const status=await evaluate("(()=>{const line=document.getElementById('split-line').getBoundingClientRect(),view=document.querySelector('#photo-dialog .portrait-viewport').getBoundingClientRect();return {zoom:document.getElementById('photo-zoom-value').textContent,comparison:comparisonMode,moles:state.foundation.moles.length,fullDivider:line.top<=view.top+1&&line.bottom>=view.bottom-1,dialog:document.getElementById('photo-dialog').open,assessment:photoAssessment.status};})()");
+    const status=await evaluate("(()=>{const line=document.getElementById('split-line').getBoundingClientRect(),view=document.querySelector('.portrait-viewport').getBoundingClientRect();return {zoom:document.getElementById('photo-zoom-value').textContent,comparison:comparisonMode,moles:state.foundation.moles.length,fullDivider:line.top<=view.top+1&&line.bottom>=view.bottom-1,dialog:document.body.dataset.editorView==='photo',assessment:photoAssessment.status};})()");
     assert.equal(status.zoom,'250%');assert.equal(status.moles,0);assert(status.comparison&&status.fullDivider&&status.dialog);assert.equal(status.assessment,'ready');
     const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
     const bytes=Buffer.from(shot.data,'base64');

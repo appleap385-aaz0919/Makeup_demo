@@ -1,5 +1,29 @@
 for(const row of String.raw`
 저장 중…¦Saving…¦保存中…¦正在保存…¦Guardando…
+되돌리기¦Undo¦元に戻す¦撤销¦Deshacer
+직전 변경 되돌리기¦Undo last change¦直前の変更を元に戻す¦撤销上一次更改¦Deshacer el último cambio
+모두 지우기¦Clear all¦すべて消す¦全部清除¦Borrar todo
+모든 부위의 메이크업 지우기¦Clear makeup on every area¦すべての部位のメイクを消す¦清除所有部位的妆容¦Borrar el maquillaje de todas las zonas
+메이크업을 모두 지웠어요. 되돌리기로 다시 돌아와요.¦All makeup cleared. Undo brings it back.¦メイクをすべて消しました。元に戻すで戻せます。¦已清除全部妆容，点撤销即可恢复。¦Se borró todo el maquillaje. Deshacer lo recupera.
+비교¦Compare¦比較¦对比¦Comparar
+원본만 보기¦Original only¦元の写真だけ見る¦仅看原图¦Solo original
+얼굴 전체 보기¦Whole face¦顔全体を見る¦查看整张脸¦Ver toda la cara
+빠른 색 고르기¦Quick color picker¦クイックカラー選択¦快速选色¦Selección rápida de color
+색 전체 보기¦All colors¦すべての色¦全部颜色¦Todos los colores
+접기¦Collapse¦閉じる¦收起¦Contraer
+세부¦Details¦詳細¦详细¦Detalles
+색 고르기¦Choose a color¦色を選ぶ¦选择颜色¦Elegir color
+파운데이션 톤¦Foundation undertone¦ファンデーションのトーン¦粉底色调¦Subtono de base
+색 계열¦Color family¦色の系統¦色系¦Familia de color
+섀도¦Shadow¦シャドウ¦眼影¦Sombra
+라이너¦Liner¦ライナー¦眼线¦Delineador
+없음¦None¦なし¦无¦Ninguno
+아직 고르지 않았어요¦Not chosen yet¦まだ選んでいません¦尚未选择¦Aún sin elegir
+적용함¦Applied¦適用中¦已应用¦Aplicado
+다른 사진 고르기¦Choose another photo¦別の写真を選ぶ¦选择其他照片¦Elegir otra foto
+저장¦Save¦保存¦保存¦Guardar
+사진 저장¦Save photo¦写真を保存¦保存照片¦Guardar foto
+준비를 마쳤어요. 색을 골라 보세요.¦Ready. Pick a color to try.¦準備ができました。色を選んでみましょう。¦准备好了，选个颜色试试吧。¦Listo. Elige un color para probar.
 아직 선택한 색상이 없어요¦No color selected¦色が選択されていません¦尚未选择颜色¦Ningún color seleccionado
 색상칩을 눌러 시작해보세요.¦Tap a swatch to begin.¦色をタップしてはじめましょう。¦点击色块开始。¦Toca un color para empezar.
 아직 적용한 메이크업이 없어요.¦No makeup applied yet.¦メイクはまだ適用されていません。¦尚未应用妆容。¦Aún no se ha aplicado maquillaje.
