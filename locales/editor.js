@@ -1,5 +1,11 @@
 for(const row of String.raw`
 저장 중…¦Saving…¦保存中…¦正在保存…¦Guardando…
+공유 창에서 '이미지 저장'을 누르면 사진 앱에 저장돼요.¦Tap “Save image” in the share sheet to put it in your photos.¦共有メニューで「画像を保存」を押すと写真アプリに保存されます。¦在分享面板中点“存储图像”即可保存到相册。¦Toca «Guardar imagen» en el menú de compartir para guardarla en tus fotos.
+공유 창에서 '이미지 저장'을 누르면 사진 앱에 저장돼요¦Tap “Save image” in the share sheet to put it in your photos¦共有メニューで「画像を保存」を押すと写真アプリに保存されます¦在分享面板中点“存储图像”即可保存到相册¦Toca «Guardar imagen» en el menú de compartir para guardarla en tus fotos
+아래 버튼을 누르면 공유 창이 열려요.¦The button below opens the share sheet.¦下のボタンを押すと共有メニューが開きます。¦点击下方按钮打开分享面板。¦El botón de abajo abre el menú de compartir.
+저장하거나 보내기¦Save or send¦保存・送信¦保存或发送¦Guardar o enviar
+지금 보이는 사진을 이미지 파일로 저장해요¦Saves the photo you see as an image file¦今の写真を画像ファイルとして保存します¦将当前照片保存为图片文件¦Guarda la foto que ves como archivo de imagen
+공유 창을 열지 못해 이미지 파일로 저장했어요.¦Couldn't open the share sheet, so it was saved as an image file.¦共有メニューを開けなかったため、画像ファイルとして保存しました。¦无法打开分享面板，已保存为图片文件。¦No se pudo abrir el menú de compartir; se guardó como archivo de imagen.
 담은 룩 2개를 카드 한 장으로 만들어요¦Makes one card from your 2 looks¦2つのルックを1枚のカードにします¦把收藏的 2 个妆容做成一张卡片¦Crea una tarjeta con tus 2 looks
 담은 룩 3개를 카드 한 장으로 만들어요¦Makes one card from your 3 looks¦3つのルックを1枚のカードにします¦把收藏的 3 个妆容做成一张卡片¦Crea una tarjeta con tus 3 looks
 담은 룩 4개를 카드 한 장으로 만들어요¦Makes one card from your 4 looks¦4つのルックを1枚のカードにします¦把收藏的 4 个妆容做成一张卡片¦Crea una tarjeta con tus 4 looks

@@ -66,8 +66,8 @@
     if (!livePhoto) return null;
     const key = JSON.stringify([photoSequence, size, face, s]);
     if (thumbCache.has(key)) return thumbCache.get(key);
-    let full = $('rendered-photo');
-    if (JSON.stringify(s) !== renderedStateKey) { full = document.createElement('canvas'); livePhoto.render(full, s); }
+    let full = $('rendered-photo'), own = false;
+    if (JSON.stringify(s) !== renderedStateKey) { full = document.createElement('canvas'); livePhoto.render(full, s); own = true; }
     // A face crop: a square around the landmarks, for small round previews.
     let sx = 0, sy = 0, sw = full.width, sh = full.height;
     const points = livePhoto.points, bw = livePhoto.base.width, bh = livePhoto.base.height;
@@ -82,6 +82,9 @@
     canvas.width = Math.max(1, Math.round(sw * ratio)); canvas.height = Math.max(1, Math.round(sh * ratio));
     canvas.getContext('2d').drawImage(full, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
     const url = canvas.toDataURL('image/jpeg', .85);
+    // Empty the full-size canvas right away: iOS Safari limits total canvas memory.
+    if (own) full.width = full.height = 0;
+    canvas.width = canvas.height = 0;
     if (thumbCache.size > 40) thumbCache.clear();
     thumbCache.set(key, url);
     return url;
@@ -393,7 +396,7 @@
   const intro = $('web-intro'), hostIntro = Boolean(window.HwasaekApp?.isAndroid || window.HwasaekApp?.isToss);
   let introClosed;
   const introDone = new Promise(resolve => { introClosed = resolve; });
-  function showIntro() { if (!intro.open) intro.showModal(); $('web-intro-start').focus(); }
+  function showIntro() { if (!intro.open) intro.showModal(); }
   if (hostIntro) { intro.remove(); introClosed(); }
   else {
     intro.addEventListener('cancel', event => event.preventDefault());

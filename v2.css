@@ -329,3 +329,7 @@
 .card-actions{display:flex;gap:8px}
 .card-actions button{flex:1;min-height:48px}
 .card-actions button[hidden]{display:none}
+
+/* Sheets take focus themselves when they open (autofocus), so no button shows a focus box
+   until the keyboard is used. */
+dialog:focus{outline:none}

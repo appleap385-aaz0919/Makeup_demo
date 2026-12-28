@@ -890,12 +890,13 @@ $('save-button').addEventListener('click', async () => {
       return;
     }
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    // Empty the full-size canvases now: iOS Safari limits total canvas memory.
+    canvas.width = canvas.height = overlay.width = overlay.height = 0;
     if (!blob) throw new Error('Image encoding failed');
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url; anchor.download = `hwasaek-${Date.now()}.png`; anchor.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    notify('이미지를 저장했어요.');
+    $('save-sheet').close();
+    // Phones save through the share sheet ("Save image" puts it in the photo library).
+    const how = await window.HwasaekShare.saveFile(blob, `hwasaek-${Date.now()}.png`, '사진 저장');
+    if (how === 'downloaded') notify('이미지를 저장했어요.');
   } catch (error) {
     if(window.HwasaekApp?.isAndroid)await window.HwasaekApp.request('cancelSave').catch(()=>{});
     if(!error.handled)notify(window.HwasaekApp?.isAndroid?error.message:'이미지를 저장하지 못했어요. 다시 시도해주세요.');

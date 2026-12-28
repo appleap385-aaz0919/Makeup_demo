@@ -81,7 +81,30 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   await shot('salon-card');
   await evaluate("document.getElementById('card-close').click()");
   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
+
+  // Phones: a web page cannot write to the photo library, so saving opens the share sheet
+  // (its "Save image" goes to Photos). If iOS refuses the sheet after a slow export, a preview
+  // asks for one more tap. Sheets open with focus on the sheet, not on their close button.
+  await send('Page.addScriptToEvaluateOnNewDocument',{source:`const coarse=window.matchMedia.bind(window);window.matchMedia=q=>q==='(pointer: coarse)'?{matches:true,media:q,addEventListener(){},removeEventListener(){}}:coarse(q);
+    window.__shared=[];navigator.canShare=()=>true;navigator.share=async data=>{if(window.__denyShare){window.__denyShare=false;throw new DOMException('activation','NotAllowedError');}window.__shared.push(data.files?.[0]?.name||data.url);};`});
+  await navigate(site.href);await waitFor(ready);
+  await evaluate("selectTab('hair');document.querySelectorAll('#quick-swatches .quick-swatch')[6].click();document.getElementById('save-open').click()");
+  assert.equal(await evaluate("document.activeElement===document.getElementById('save-sheet')"),true,'The sheet itself takes focus');
+  assert.equal(await evaluate("document.getElementById('save-button-note').textContent"),"공유 창에서 '이미지 저장'을 누르면 사진 앱에 저장돼요");
+  await evaluate("document.getElementById('save-button').click()");await waitFor('window.__shared.length===1',20);
+  assert.match(await evaluate('window.__shared[0]'),/^hwasaek-\d+\.png$/,'Photo save goes to the share sheet');
+  await evaluate("window.__denyShare=true;document.getElementById('save-open').click();document.getElementById('save-button').click()");
+  await waitFor("document.getElementById('card-dialog').open",20);
+  assert.deepEqual(await evaluate("[document.getElementById('card-title').textContent,document.getElementById('card-save').hidden,document.getElementById('card-share').textContent]"),['사진 저장',true,'저장하거나 보내기'],'A refused sheet falls back to a one-tap preview');
+  assert.equal(await evaluate("document.activeElement===document.getElementById('card-dialog')"),true,'The preview opens without a focus box on Close');
+  await evaluate("document.getElementById('card-share').click()");await waitFor('window.__shared.length===2',5);
+  await waitFor("!document.getElementById('card-dialog').open",5);
+  await evaluate("document.getElementById('save-open').click();document.getElementById('sheet-salon').click()");
+  await waitFor("document.getElementById('card-dialog').open&&document.getElementById('card-preview').naturalWidth>0",20);
+  assert.equal(await evaluate("document.getElementById('card-save').hidden&&!document.getElementById('card-share').hidden"),true,'Phones get one button for save or send');
+  await evaluate("document.getElementById('card-share').click()");await waitFor('window.__shared.length===3',5);
+  assert.match(await evaluate('window.__shared[2]'),/^hwasaek-salon-\d+\.png$/);
   assert.deepEqual(errors,[]);
-  console.log('PASS: look links round-trip and reject bad input, received looks apply on the sample, question and salon cards render and save.');
+  console.log('PASS: look links round-trip and reject bad input, received looks apply on the sample, question and salon cards render and save; phones save through the share sheet with a one-tap fallback; sheets open without a focus box.');
 });
 }finally{await local?.close();}

@@ -2,6 +2,13 @@
    user saves or hands to another app. Nothing here uploads a photo. */
 (function () {
   'use strict';
+  // Sheets marked autofocus take focus themselves when they open. Browsers otherwise focus
+  // their first button (Close), and some phones then draw a focus box on it.
+  const showModal = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () {
+    showModal.call(this);
+    if (this.hasAttribute('autofocus')) { this.tabIndex = -1; this.focus({ preventScroll: true }); }
+  };
   const host = window.HwasaekApp || {};
   const inApp = Boolean(host.isAndroid || host.isToss);
   const tr = text => window.HwasaekI18n?.t ? window.HwasaekI18n.t(text) : text;
@@ -132,8 +139,11 @@
     }
     if (line.trim()) lines.push(line.trim()); return lines;
   }
-  // The renderer draws the whole photo with the makeup, at the analysis size.
-  function rendered(s) { const canvas = document.createElement('canvas'); livePhoto.render(canvas, s); return canvas; }
+  // The renderer draws the whole photo with the makeup, at the analysis size. One canvas is
+  // reused and emptied afterwards: iOS Safari caps total canvas memory and draws nothing past it.
+  let scratch = null;
+  function rendered(s) { scratch ||= document.createElement('canvas'); livePhoto.render(scratch, s); return scratch; }
+  function releaseScratch() { if (scratch) { scratch.width = scratch.height = 0; scratch = null; } }
   function cardFrame(title, subtitle) {
     const canvas = document.createElement('canvas'); canvas.width = 1080; canvas.height = 1350;
     const ctx = canvas.getContext('2d');
@@ -170,9 +180,8 @@
     const color = state.hair.color;
     const { canvas, ctx } = cardFrame('이 머리색으로 해 주세요', '화색에서 미리 입혀 본 머리색이에요');
     const box = faceBox(2.3, 2.3, .3), top = 290, tw = 464, th = 600;
-    const before = document.createElement('canvas'); before.width = livePhoto.base.width; before.height = livePhoto.base.height; before.getContext('2d').drawImage(livePhoto.base, 0, 0);
-    const after = rendered({ ...clone(initial), hair: clone(state.hair) });
-    [[before, '지금'], [after, '원하는 색']].forEach(([source, label], i) => {
+    [[livePhoto.base, '지금'], [null, '원하는 색']].forEach(([source, label], i) => {
+      source ||= rendered({ ...clone(initial), hair: clone(state.hair) });
       const x = 64 + i * (tw + 24);
       ctx.save(); rounded(ctx, x, top, tw, th, 28); ctx.clip(); drawCover(ctx, source, box, x, top, tw, th); ctx.restore();
       ctx.fillStyle = i ? '#5b21b6' : '#29252699';
@@ -188,28 +197,67 @@
   }
 
   // ---- Preview, save and share. ----
+  // A web page cannot write to the phone's photo library: a download lands in Files or
+  // Downloads. The share sheet's "Save image" is the way into the library, so phones use it.
   let current = null;
-  const canShareFiles = file => !inApp && typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] });
+  const touch = window.matchMedia('(pointer: coarse)');
+  const canShareFiles = file => !inApp && typeof navigator.share === 'function' && Boolean(navigator.canShare?.({ files: [file] }));
+  const viaShareSheet = file => touch.matches && canShareFiles(file);
+  function download(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; a.click(); }
+  // Returns how the file left: shared, cancelled, preview (needs one more tap) or downloaded.
+  async function saveFile(blob, name, title) {
+    const file = new File([blob], name, { type: blob.type || 'image/png' });
+    if (viaShareSheet(file)) {
+      try { await navigator.share({ files: [file] }); return 'shared'; }
+      catch (error) {
+        if (error?.name === 'AbortError') return 'cancelled';
+        // iOS allows the share sheet only right after a tap; preparing the photo can take longer.
+        if (error?.name === 'NotAllowedError') { showPreview({ kind: 'file', file, canvas: null }, title); return 'preview'; }
+        throw error;
+      }
+    }
+    const url = URL.createObjectURL(blob); download(url, name); setTimeout(() => URL.revokeObjectURL(url), 1500);
+    return 'downloaded';
+  }
+  function releaseCurrent() {
+    if (!current) return;
+    if (current.url) URL.revokeObjectURL(current.url);
+    if (current.canvas) current.canvas.width = current.canvas.height = 0;
+    current = null;
+  }
+  function showPreview(next, title) {
+    releaseCurrent();
+    current = { ...next, url: URL.createObjectURL(next.file) };
+    const sheet = viaShareSheet(current.file);
+    $('card-title').textContent = title;
+    $('card-preview').src = current.url;
+    $('card-note').textContent = next.kind === 'vote' ? '카드를 보내면 친구가 답장으로 골라 줄 수 있어요. 사진은 내가 보내는 곳에만 전달돼요.'
+      : next.kind === 'salon' ? '미용실에서 이 카드를 보여 주세요. 사진은 내가 보내는 곳에만 전달돼요.'
+      : '아래 버튼을 누르면 공유 창이 열려요.';
+    if (sheet) $('card-note').textContent += ' ' + tr("공유 창에서 '이미지 저장'을 누르면 사진 앱에 저장돼요.");
+    // Phones: one button opens the share sheet (save to photos or send). Elsewhere: save, and share if supported.
+    $('card-save').hidden = sheet;
+    $('card-share').hidden = !sheet && !canShareFiles(current.file);
+    $('card-share').textContent = sheet ? '저장하거나 보내기' : '공유하기';
+    if ($('save-sheet').open) $('save-sheet').close();
+    if (!$('card-dialog').open) $('card-dialog').showModal();
+  }
   async function openCard(kind) {
     if (!livePhoto) return;
-    const canvas = kind === 'vote' ? voteCard() : salonCard();
+    let canvas;
+    try { canvas = kind === 'vote' ? voteCard() : salonCard(); } finally { releaseScratch(); }
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
     if (!blob) { notify('이미지를 만들지 못했어요. 다시 시도해 주세요.'); return; }
-    if (current?.url) URL.revokeObjectURL(current.url);
     const file = new File([blob], `hwasaek-${kind === 'vote' ? 'question' : 'salon'}-${Date.now()}.png`, { type: 'image/png' });
-    current = { kind, canvas, file, url: URL.createObjectURL(blob) };
-    $('card-title').textContent = kind === 'vote' ? '친구에게 물어보기' : '미용실 카드';
-    $('card-preview').src = current.url;
-    $('card-note').textContent = kind === 'vote' ? '카드를 보내면 친구가 답장으로 골라 줄 수 있어요. 사진은 내가 보내는 곳에만 전달돼요.' : '미용실에서 이 카드를 보여 주세요. 사진은 내가 보내는 곳에만 전달돼요.';
-    $('card-share').hidden = !canShareFiles(file);
-    $('save-sheet').close();
-    $('card-dialog').showModal();
+    // Apps save the canvas itself; the web needs only the file.
+    if (!inApp) canvas.width = canvas.height = 0;
+    showPreview({ kind, file, canvas: inApp ? canvas : null }, kind === 'vote' ? '친구에게 물어보기' : '미용실 카드');
   }
   async function saveCard() {
     if (!current || savingImage) return;
     try {
       if (inApp) { await host.confirmSave(); await host.saveCanvas(current.canvas); notify(host.exportNotice || '사진 앱의 Pictures/Hwasaek에 저장했어요.'); }
-      else { const a = document.createElement('a'); a.href = current.url; a.download = current.file.name; a.click(); notify('이미지를 저장했어요.'); }
+      else { download(current.url, current.file.name); notify('이미지를 저장했어요.'); }
       $('card-dialog').close();
     } catch (error) {
       if (inApp) await host.request?.('cancelSave').catch(() => {});
@@ -218,8 +266,12 @@
   }
   async function shareCard() {
     if (!current) return;
-    try { await navigator.share({ files: [current.file], title: tr('화색') }); $('card-dialog').close(); }
-    catch (error) { if (error?.name !== 'AbortError') notify('공유하지 못했어요. 이미지 저장 후 보내 주세요.'); }
+    try { await navigator.share({ files: [current.file] }); $('card-dialog').close(); }
+    catch (error) {
+      if (error?.name === 'AbortError') return;
+      if (!$('card-save').hidden) notify('공유하지 못했어요. 이미지 저장 후 보내 주세요.');
+      else { download(current.url, current.file.name); notify('공유 창을 열지 못해 이미지 파일로 저장했어요.'); }
+    }
   }
   async function shareLink() {
     if (!hasAnyColor()) { notify('색을 하나 이상 입힌 뒤에 보낼 수 있어요.'); return; }
@@ -243,6 +295,8 @@
     salon.disabled = !state.hair.color || !livePhoto;
     $('sheet-salon-note').textContent = state.hair.color ? '미용실에 보여 줄 머리색 카드를 만들어요' : '머리색을 고르면 만들 수 있어요';
     $('sheet-link').hidden = inApp; // Apps share links after the native share bridge (release step).
+    const probe = new File([new Blob([''], { type: 'image/png' })], 'probe.png', { type: 'image/png' });
+    $('save-button-note').textContent = inApp ? '지금 보이는 사진을 갤러리에 저장해요' : viaShareSheet(probe) ? "공유 창에서 '이미지 저장'을 누르면 사진 앱에 저장돼요" : '지금 보이는 사진을 이미지 파일로 저장해요';
   }
   $('save-open').addEventListener('click', syncSheet);
   $('sheet-ask').addEventListener('click', () => openCard('vote'));
@@ -252,6 +306,7 @@
   $('card-share').addEventListener('click', shareCard);
   $('card-close').addEventListener('click', () => $('card-dialog').close());
   $('card-dialog').addEventListener('click', event => { if (event.target === $('card-dialog')) $('card-dialog').close(); });
+  $('card-dialog').addEventListener('close', releaseCurrent);
 
-  window.HwasaekShare = { encodeLook, decodeLook, lookLink, voteCard, salonCard, get incoming() { return Boolean(incoming); } };
+  window.HwasaekShare = { encodeLook, decodeLook, lookLink, voteCard, salonCard, saveFile, get incoming() { return Boolean(incoming); } };
 })();

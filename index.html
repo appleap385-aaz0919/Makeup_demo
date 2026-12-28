@@ -155,36 +155,36 @@
       <div class="onboarding-actions"><button id="onboarding-back" class="text-button">이전</button><button id="onboarding-next">다음</button></div>
     </section>
   </dialog>
-  <dialog id="photo-menu" class="photo-menu" aria-labelledby="photo-menu-title">
+  <dialog id="photo-menu" autofocus class="photo-menu" aria-labelledby="photo-menu-title">
     <h2 id="photo-menu-title">사진 바꾸기</h2>
     <button id="pick-photo">다른 사진 고르기</button>
     <button id="return-sample">샘플 사진으로 돌아가기</button>
     <button id="photo-menu-close" class="text-button">닫기</button>
   </dialog>
-  <dialog id="save-sheet" class="sheet-dialog" aria-labelledby="save-sheet-title">
+  <dialog id="save-sheet" autofocus class="sheet-dialog" aria-labelledby="save-sheet-title">
     <div class="sheet-head"><h2 id="save-sheet-title">어떻게 남길까요?</h2><button class="text-button" id="save-sheet-close">닫기</button></div>
     <p class="sheet-note" id="save-sheet-note" hidden>비교 화면 그대로 저장해요.</p>
-    <div class="sheet-option-wrap"><button class="save-button" id="save-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span class="sheet-option-text"><strong id="save-button-label">이미지 저장</strong><span>지금 보이는 사진을 갤러리에 저장해요</span></span></button></div>
+    <div class="sheet-option-wrap"><button class="save-button" id="save-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span class="sheet-option-text"><strong id="save-button-label">이미지 저장</strong><span id="save-button-note">지금 보이는 사진을 갤러리에 저장해요</span></span></button></div>
     <button class="sheet-option" id="sheet-ask"><span class="sheet-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/></svg></span><span class="sheet-option-text"><strong>친구에게 물어보기</strong><span id="sheet-ask-note">룩을 2개 이상 담으면 만들 수 있어요</span></span></button>
     <button class="sheet-option" id="sheet-link"><span class="sheet-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span class="sheet-option-text"><strong>룩 링크 보내기</strong><span>사진 없이 색 조합만 링크로 보내요</span></span></button>
     <button class="sheet-option" id="sheet-salon"><span class="sheet-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg></span><span class="sheet-option-text"><strong>미용실 카드 만들기</strong><span id="sheet-salon-note">머리색을 고르면 만들 수 있어요</span></span></button>
     <button class="sheet-option" id="sheet-keep"><span class="sheet-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg></span><span class="sheet-option-text"><strong>보관함에 넣기</strong><span>다음에 이 룩을 다시 볼 수 있어요</span></span></button>
     <button class="sheet-option sheet-option-quiet" id="sheet-library"><span class="sheet-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span class="sheet-option-text"><strong>보관함 보기</strong><span>보관한 룩과 사진 보관 설정</span></span></button>
   </dialog>
-  <dialog id="card-dialog" class="sheet-dialog card-dialog" aria-labelledby="card-title">
+  <dialog id="card-dialog" autofocus class="sheet-dialog card-dialog" aria-labelledby="card-title">
     <div class="sheet-head"><h2 id="card-title">친구에게 물어보기</h2><button class="text-button" id="card-close">닫기</button></div>
     <img id="card-preview" alt="만든 카드 미리보기" width="1080" height="1350">
     <p class="card-note" id="card-note"></p>
     <div class="card-actions"><button class="secondary-button" id="card-save">이미지 저장</button><button class="primary-button" id="card-share">공유하기</button></div>
   </dialog>
-  <dialog id="keep-dialog" class="sheet-dialog" aria-labelledby="keep-dialog-title">
+  <dialog id="keep-dialog" autofocus class="sheet-dialog" aria-labelledby="keep-dialog-title">
     <div class="sheet-head"><h2 id="keep-dialog-title">보관함에 넣기</h2></div>
     <label class="field-label" for="keep-name">이름</label>
     <input id="keep-name" maxlength="20" autocomplete="off">
     <p class="sheet-note" id="keep-dialog-note"></p>
     <div class="dialog-actions"><button class="text-button" id="keep-cancel">닫기</button><button class="primary-button" id="keep-confirm">보관하기</button></div>
   </dialog>
-  <dialog id="looks-screen" class="full-dialog" aria-labelledby="looks-title">
+  <dialog id="looks-screen" autofocus class="full-dialog" aria-labelledby="looks-title">
     <div class="full-head"><button class="home-button" id="looks-back" aria-label="편집으로 돌아가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h2 id="looks-title" class="visually-hidden">룩 모아 보기</h2>
       <div class="segmented-tabs" role="tablist" aria-label="룩 목록"><button role="tab" id="looks-tab-current" aria-selected="true">담은 룩 <span id="looks-count">0</span></button><button role="tab" id="looks-tab-library" aria-selected="false">보관함 <span id="library-count">0</span></button></div></div>
     <section id="looks-current" class="full-body" aria-labelledby="looks-tab-current">
@@ -202,7 +202,7 @@
       </div>
     </section>
   </dialog>
-  <dialog id="web-intro" class="web-intro" aria-labelledby="web-intro-title">
+  <dialog id="web-intro" autofocus class="web-intro" aria-labelledby="web-intro-title">
     <div class="web-intro-content">
       <p class="web-intro-brand">화색</p>
       <div class="web-intro-portrait" aria-hidden="true"><img src="assets/intro-portrait.jpg" alt="" width="560" height="663" loading="lazy"></div>
