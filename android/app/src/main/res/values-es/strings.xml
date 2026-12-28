@@ -127,6 +127,8 @@
   <string name="msg_9978d1b09627" formatted="false">"Políticas del servicio"</string>
   <string name="msg_eeed0c41fa45" formatted="false">"Fotos y comparación"</string>
   <string name="msg_3e5b0513f43e" formatted="false">"Maquillaje y guardado"</string>
+  <string name="msg_5558031600ad" formatted="false">"Elige colores y añade looks"</string>
+  <string name="msg_5f916f66f213" formatted="false">"Guardar y conservar"</string>
   <string name="msg_2f0bd45b1d2c" formatted="false">"Herramientas de edición"</string>
   <string name="msg_fb6d3928413b" formatted="false">"Guía de color"</string>
   <string name="msg_7f7318129632" formatted="false">"Guía rápida"</string>
@@ -184,7 +186,7 @@
   <string name="msg_5d80ba0a2e2f" formatted="false">"Looks para conservar. Se quedan en este dispositivo hasta que los borres."</string>
   <string name="msg_bd3867052de3" formatted="false">"Mis elecciones"</string>
   <string name="msg_479134f8a064" formatted="false">"Las familias que más elegiste"</string>
-  <string name="msg_823d0f48297c" formatted="false">"Solo cuenta los looks que añadiste, guardaste o descargaste, en este dispositivo. Al vaciar la biblioteca también se borra."</string>
+  <string name="msg_52118eb5b565" formatted="false">"Solo cuenta los looks que añadiste, guardaste o descargaste, y lo calcula solo en este dispositivo. Al vaciar la biblioteca también se borra."</string>
   <string name="msg_e826ea42069f" formatted="false">"Para teñir de este color"</string>
   <string name="msg_e8ce14d84450" formatted="false">"Claridad (nivel)"</string>
   <string name="msg_b6e12923b3f6" formatted="false">"Decoloración desde cabello oscuro"</string>
@@ -193,8 +195,8 @@
   <string name="msg_0764f371ef19" formatted="false">"base"</string>
   <string name="msg_f2905d686282" formatted="false">"No hace falta"</string>
   <string name="msg_7cda911f242f" formatted="false">"Normalmente no hace falta"</string>
-  <string name="msg_31c14e97c9f1" formatted="false">"Puede bastar un tinte aclarante"</string>
-  <string name="msg_e67ddabde9cc" formatted="false">"Para un tono sutil no; para uno intenso, una vez"</string>
+  <string name="msg_e1d746b3692b" formatted="false">"Con un tinte aclarante puede no hacer falta"</string>
+  <string name="msg_ca0a681c6c98" formatted="false">"Para un tono sutil no; para uno intenso, una vez"</string>
   <string name="msg_890c16d5a2e2" formatted="false">"Puede necesitar 1–2 veces"</string>
   <string name="msg_f5e5c4e4bc53" formatted="false">"Puede necesitar una vez"</string>
   <string name="msg_968865d297ae" formatted="false">"Puede necesitar 2–3 veces"</string>
@@ -318,7 +320,7 @@
   <string name="msg_503df96de7f7" formatted="false">"Prueba al menos un color antes de añadir un look."</string>
   <string name="msg_d90f598bcbf7" formatted="false">"Ya añadiste este look."</string>
   <string name="msg_f957f4c7b7ac" formatted="false">"Puedes añadir hasta 4 looks. Quita uno para añadir otro."</string>
-  <string name="msg_c4722095ef0a" formatted="false">"Look añadido. Añade 2 o más para compararlos."</string>
+  <string name="msg_4538ffc0aa59" formatted="false">"Look añadido. Añade uno más para compararlos."</string>
   <string name="msg_e46808fb7bed" formatted="false">"Look añadido. Puedes añadir hasta 4."</string>
   <string name="msg_dcf119656c35" formatted="false">"Quitar"</string>
   <string name="msg_5caf45978041" formatted="false">"Añade un look más para compararlos."</string>
@@ -344,7 +346,7 @@
   <string name="msg_e2a846d7c45b" formatted="false">"Deshacer el último cambio"</string>
   <string name="msg_645b60b46aa4" formatted="false">"Borrar todo"</string>
   <string name="msg_6b19603727e9" formatted="false">"Borrar el maquillaje de todas las zonas"</string>
-  <string name="msg_5bf94771c22d" formatted="false">"Se borró todo el maquillaje. Deshacer lo recupera."</string>
+  <string name="msg_18ad4d5852da" formatted="false">"Se borró todo el maquillaje. Puedes recuperarlo con Deshacer."</string>
   <string name="msg_c0154c812ab6" formatted="false">"Comparar"</string>
   <string name="msg_cc42d27b9dd6" formatted="false">"Solo original"</string>
   <string name="msg_af77d6b4e324" formatted="false">"Ver toda la cara"</string>
@@ -380,7 +382,7 @@
   <string name="msg_035dc3c8ff7c" formatted="false">"Mueve la línea para comparar con el original."</string>
   <string name="msg_b6f2e72c60d1" formatted="false">"Maquillaje aplicado a la foto de muestra."</string>
   <string name="msg_2ee5aaa7afee" formatted="false">"Elige un color para verlo en esta foto."</string>
-  <string name="msg_7af6086dde06" formatted="false">"Tu foto solo se usa en esta pantalla y no se sube a nuestro servidor."</string>
+  <string name="msg_4d0249bdf566" formatted="false">"Tu foto nunca se sube a nuestro servidor. Si activas «Guardar foto», solo se queda en este dispositivo."</string>
   <string name="msg_9cc7200692ad" formatted="false">"Maquillaje restablecido. Usa Deshacer para recuperarlo."</string>
   <string name="msg_29b450f17d10" formatted="false">"Último cambio deshecho."</string>
   <string name="msg_5b45f92e198a" formatted="false">"Comprobando tu foto…"</string>
@@ -422,6 +424,8 @@
   <string name="msg_90ea753f7aac" formatted="false">"Mueve la línea para comparar el antes y el después."</string>
   <string name="msg_3272ecaa391d" formatted="false">"Elige piel, labios, colorete, ojos o cabello y ajusta colores y opciones."</string>
   <string name="msg_f1fc232c6efb" formatted="false">"Guarda el resultado como foto."</string>
+  <string name="msg_38ed63d9643c" formatted="false">"Añade las combinaciones que te gusten para comparar hasta 4 a la vez."</string>
+  <string name="msg_57601800a0a4" formatted="false">"Guárdalo como foto, crea una tarjeta o déjalo en tu biblioteca."</string>
   <string name="msg_5b2b877b4d20" formatted="false">"Completa un anuncio para guardar. Si no hay anuncios, se guarda sin uno."</string>
   <string name="msg_34a1d996ec44" formatted="false">"¿Los colores se ven mal?"</string>
   <string name="msg_ca8cb2496028" formatted="false">"Si los colores se ven oscuros o distintos en Samsung Internet, revisa estos ajustes."</string>

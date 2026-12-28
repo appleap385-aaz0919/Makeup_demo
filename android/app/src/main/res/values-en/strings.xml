@@ -127,6 +127,8 @@
   <string name="msg_9978d1b09627" formatted="false">"Service policies"</string>
   <string name="msg_eeed0c41fa45" formatted="false">"Photos &amp; comparison"</string>
   <string name="msg_3e5b0513f43e" formatted="false">"Makeup &amp; saving"</string>
+  <string name="msg_5558031600ad" formatted="false">"Pick colors &amp; add looks"</string>
+  <string name="msg_5f916f66f213" formatted="false">"Saving &amp; keeping"</string>
   <string name="msg_2f0bd45b1d2c" formatted="false">"Editing tools"</string>
   <string name="msg_fb6d3928413b" formatted="false">"Color guidance"</string>
   <string name="msg_7f7318129632" formatted="false">"Quick guide"</string>
@@ -184,7 +186,7 @@
   <string name="msg_5d80ba0a2e2f" formatted="false">"Looks to keep. They stay on this device until you delete them."</string>
   <string name="msg_bd3867052de3" formatted="false">"My choices"</string>
   <string name="msg_479134f8a064" formatted="false">"The families you chose most"</string>
-  <string name="msg_823d0f48297c" formatted="false">"Counts only looks you added, kept or saved, on this device. Clearing the library clears this too."</string>
+  <string name="msg_52118eb5b565" formatted="false">"Counts only looks you added, kept or saved, and works it out on this device only. Clearing the library clears this too."</string>
   <string name="msg_e826ea42069f" formatted="false">"Dyeing to this color"</string>
   <string name="msg_e8ce14d84450" formatted="false">"Lightness (level)"</string>
   <string name="msg_b6e12923b3f6" formatted="false">"Bleaching from dark hair"</string>
@@ -193,8 +195,8 @@
   <string name="msg_0764f371ef19" formatted="false">"base"</string>
   <string name="msg_f2905d686282" formatted="false">"Not needed"</string>
   <string name="msg_7cda911f242f" formatted="false">"Usually not needed"</string>
-  <string name="msg_31c14e97c9f1" formatted="false">"A lightening dye may be enough"</string>
-  <string name="msg_e67ddabde9cc" formatted="false">"None for a subtle tone; about once for a vivid one"</string>
+  <string name="msg_e1d746b3692b" formatted="false">"A lightening dye may be enough without bleach"</string>
+  <string name="msg_ca0a681c6c98" formatted="false">"None for a subtle tone; about once for a vivid one"</string>
   <string name="msg_890c16d5a2e2" formatted="false">"May need 1–2 times"</string>
   <string name="msg_f5e5c4e4bc53" formatted="false">"May need about once"</string>
   <string name="msg_968865d297ae" formatted="false">"May need 2–3 times"</string>
@@ -318,7 +320,7 @@
   <string name="msg_503df96de7f7" formatted="false">"Try at least one color before adding a look."</string>
   <string name="msg_d90f598bcbf7" formatted="false">"You\'ve already added this look."</string>
   <string name="msg_f957f4c7b7ac" formatted="false">"You can add up to 4 looks. Remove one to add another."</string>
-  <string name="msg_c4722095ef0a" formatted="false">"Look added. Add 2 or more to compare them side by side."</string>
+  <string name="msg_4538ffc0aa59" formatted="false">"Look added. Add one more to compare them side by side."</string>
   <string name="msg_e46808fb7bed" formatted="false">"Look added. You can add up to 4."</string>
   <string name="msg_dcf119656c35" formatted="false">"Remove"</string>
   <string name="msg_5caf45978041" formatted="false">"Add one more look to compare them side by side."</string>
@@ -344,7 +346,7 @@
   <string name="msg_e2a846d7c45b" formatted="false">"Undo last change"</string>
   <string name="msg_645b60b46aa4" formatted="false">"Clear all"</string>
   <string name="msg_6b19603727e9" formatted="false">"Clear makeup on every area"</string>
-  <string name="msg_5bf94771c22d" formatted="false">"All makeup cleared. Undo brings it back."</string>
+  <string name="msg_18ad4d5852da" formatted="false">"All makeup cleared. You can bring it back with Undo."</string>
   <string name="msg_c0154c812ab6" formatted="false">"Compare"</string>
   <string name="msg_cc42d27b9dd6" formatted="false">"Original only"</string>
   <string name="msg_af77d6b4e324" formatted="false">"Whole face"</string>
@@ -380,7 +382,7 @@
   <string name="msg_035dc3c8ff7c" formatted="false">"Move the divider to compare with the original."</string>
   <string name="msg_b6f2e72c60d1" formatted="false">"Makeup applied to the sample photo."</string>
   <string name="msg_2ee5aaa7afee" formatted="false">"Choose a color to preview it on this photo."</string>
-  <string name="msg_7af6086dde06" formatted="false">"Your photo is used on this screen only and is not uploaded to our server."</string>
+  <string name="msg_4d0249bdf566" formatted="false">"Your photo is never uploaded to our server. If you turn on Keep photo, it stays on this device only."</string>
   <string name="msg_9cc7200692ad" formatted="false">"All makeup reset. Use Undo to restore it."</string>
   <string name="msg_29b450f17d10" formatted="false">"Last change undone."</string>
   <string name="msg_5b45f92e198a" formatted="false">"Checking your photo…"</string>
@@ -422,6 +424,8 @@
   <string name="msg_90ea753f7aac" formatted="false">"Move the divider to compare before and after."</string>
   <string name="msg_3272ecaa391d" formatted="false">"Choose skin, lips, blush, eyes or hair, then adjust colors and options."</string>
   <string name="msg_f1fc232c6efb" formatted="false">"Save your finished look as a photo."</string>
+  <string name="msg_38ed63d9643c" formatted="false">"Add looks you like to compare up to 4 side by side."</string>
+  <string name="msg_57601800a0a4" formatted="false">"Save it as a photo, make a card, or keep it in your library."</string>
   <string name="msg_5b2b877b4d20" formatted="false">"Complete an ad to save. If no ad is available, save without one."</string>
   <string name="msg_34a1d996ec44" formatted="false">"Do the colors look wrong?"</string>
   <string name="msg_ca8cb2496028" formatted="false">"If colors look dark or different in Samsung Internet, check these settings."</string>

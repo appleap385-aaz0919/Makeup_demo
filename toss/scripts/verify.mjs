@@ -18,11 +18,13 @@ try {
   assert.equal(await page.evaluate(() => HwasaekApp.isToss && !HwasaekApp.isAndroid), true);
   await page.locator('#toss-intro-start').click();
   await page.locator('#onboarding-next').click();
-  assert.equal(await page.locator('#onboarding-title').textContent(), '메이크업과 저장');
+  assert.equal(await page.locator('#onboarding-title').textContent(), '색 고르고 담기');
+  await page.locator('#onboarding-next').click();
+  assert.equal(await page.locator('#onboarding-title').textContent(), '저장과 보관');
   await page.locator('#onboarding-next').click();
   assert.equal(await page.locator('#onboarding-dialog').evaluate(dialog => dialog.open), false, 'No Samsung browser page in Toss');
   await page.waitForFunction(() => typeof livePhoto !== 'undefined' && livePhoto && photoAssessment.status === 'ready', null, { timeout: 180000 });
-  console.log('PASS: actual bundled face/skin/hair models ready; two-page onboarding');
+  console.log('PASS: actual bundled face/skin/hair models ready; three-page onboarding');
   assert.equal(await page.evaluate(() => __tossPreview.capture), true, 'Capture SDK was requested (mock only)');
   await page.evaluate(() => { state.lip.color = lips[2]; state.hair.color = hairs[2]; state.eyes.color = shadows[2]; render(); setComparison(true); });
   await page.evaluate(() => setEditorView('photo'));

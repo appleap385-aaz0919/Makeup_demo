@@ -55,7 +55,7 @@ try {
   await waitFor("Boolean(window.HwasaekPhotoEngine?.workerActive)&&document.getElementById('onboarding-dialog').open");
   const tourTapStarted=Date.now();
   await evaluate("document.getElementById('onboarding-next').click()");
-  assert.equal(await evaluate("document.getElementById('onboarding-title').textContent"),'메이크업과 저장');
+  assert.equal(await evaluate("document.getElementById('onboarding-title').textContent"),'색 고르고 담기');
   assert(Date.now()-tourTapStarted<1000,'Onboarding advances while the real model is working');
   console.log('Onboarding during real worker inference:',Date.now()-tourTapStarted,'ms');
   await evaluate("document.getElementById('onboarding-back').click()");
@@ -74,7 +74,7 @@ try {
     await evaluate("document.getElementById('onboarding-close').click()");
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<=800});
     await click('#show-onboarding');await click('#info-guide');
-    for(let step=0;step<3;step++){
+    for(let step=0;step<4;step++){
       await waitFor("document.getElementById('onboarding-card').style.visibility === 'visible'");
       await new Promise(r=>setTimeout(r,220));
       assert.equal(await evaluate("(()=>{const r=document.getElementById('onboarding-card').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})()"),true,'Onboarding card fits the viewport');
@@ -83,9 +83,9 @@ try {
         await click('#tab-lip');assert.equal(await evaluate('activeTab'),'foundation','Onboarding blocks background editing');
         if(width<=440)assert.equal(await evaluate("(()=>{const paths=Array.from(document.querySelectorAll('[data-tour-arrow]')),a=paths[0].getPointAtLength(0),b=paths[1].getPointAtLength(0);return Math.abs(a.x-b.x)>document.getElementById('onboarding-card').offsetWidth*.25})()"),true,'Mobile coach arrows use separate lanes');
       }
-      if(step===2){
+      if(step===3){
         const text=await evaluate("document.getElementById('onboarding-content').textContent");assert(text.includes('웹 콘텐츠에 다크 모드 강제 적용')&&text.includes('밝은 웹페이지')&&text.includes('밝은 화면 모드'));
-        await click('#onboarding-back');assert.equal(await evaluate("document.getElementById('onboarding-title').textContent"),'메이크업과 저장');await click('#onboarding-next');
+        await click('#onboarding-back');assert.equal(await evaluate("document.getElementById('onboarding-title').textContent"),'저장과 보관');await click('#onboarding-next');
       }
       await click('#onboarding-next');
     }
@@ -420,6 +420,8 @@ try {
   assert(await evaluate('state.foundation.moles[0].x')>oldMole.x,'Arrow controls adjust mark position');
   await screenshot('mobile-beauty-marks');
   await evaluate("setEditorView('photo');document.getElementById('photo-zoom-in').click();document.getElementById('photo-zoom-in').click()");
+  // Zoom and the photo-view change glide for 0.34s; measure the mark once the photo has stopped.
+  await new Promise(r=>setTimeout(r,700));
   const zoomedMark=await evaluate("(()=>{const r=document.querySelector('[data-mole-index=\"0\"]').getBoundingClientRect(),image=moleImageRect();return{x:r.left+r.width/2,y:r.top+r.height/2,width:image.width,oldX:state.foundation.moles[0].x}})()");
   await send('Input.dispatchMouseEvent',{type:'mousePressed',x:zoomedMark.x,y:zoomedMark.y,button:'left',clickCount:1});
   await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:zoomedMark.x+8,y:zoomedMark.y+8,buttons:1});

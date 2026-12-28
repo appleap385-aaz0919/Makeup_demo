@@ -251,7 +251,7 @@
     lookAddedOnPhoto = true; recordTaste(clone(state));
     looks.push({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, state: clone(state) });
     renderLooksChip();
-    notify(looks.length === 1 ? '룩을 담았어요. 2개 이상 담으면 나란히 비교할 수 있어요.' : '룩을 담았어요. 4개까지 담을 수 있어요.');
+    notify(looks.length === 1 ? '룩을 담았어요. 하나 더 담으면 나란히 비교할 수 있어요.' : '룩을 담았어요. 4개까지 담을 수 있어요.');
     schedulePersist(); maybeAskKeep();
   });
   $('looks-button').addEventListener('click', () => openLooks(looks.length ? 'current' : 'library'));

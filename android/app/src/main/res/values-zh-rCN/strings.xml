@@ -127,6 +127,8 @@
   <string name="msg_9978d1b09627" formatted="false">"服务政策"</string>
   <string name="msg_eeed0c41fa45" formatted="false">"照片与对比"</string>
   <string name="msg_3e5b0513f43e" formatted="false">"化妆与保存"</string>
+  <string name="msg_5558031600ad" formatted="false">"挑选颜色并加入对比"</string>
+  <string name="msg_5f916f66f213" formatted="false">"保存与收藏夹"</string>
   <string name="msg_2f0bd45b1d2c" formatted="false">"编辑菜单"</string>
   <string name="msg_fb6d3928413b" formatted="false">"颜色说明"</string>
   <string name="msg_7f7318129632" formatted="false">"使用指引"</string>
@@ -184,7 +186,7 @@
   <string name="msg_5d80ba0a2e2f" formatted="false">"长期保留的妆容，删除前会一直保存在本设备上。"</string>
   <string name="msg_bd3867052de3" formatted="false">"我的选择倾向"</string>
   <string name="msg_479134f8a064" formatted="false">"你最常选的色系"</string>
-  <string name="msg_823d0f48297c" formatted="false">"只统计你收藏、保存过的妆容，并在本设备上计算。清空收藏夹时也会一并删除。"</string>
+  <string name="msg_52118eb5b565" formatted="false">"只统计你加入对比、存入收藏夹或保存过的妆容，并且只在本设备上计算。清空收藏夹时也会一并删除。"</string>
   <string name="msg_e826ea42069f" formatted="false">"想染成这个颜色"</string>
   <string name="msg_e8ce14d84450" formatted="false">"亮度（度数）"</string>
   <string name="msg_b6e12923b3f6" formatted="false">"从黑发开始漂发"</string>
@@ -193,8 +195,8 @@
   <string name="msg_0764f371ef19" formatted="false">"底色"</string>
   <string name="msg_f2905d686282" formatted="false">"不需要"</string>
   <string name="msg_7cda911f242f" formatted="false">"通常不需要"</string>
-  <string name="msg_31c14e97c9f1" formatted="false">"用提亮染发剂也许就可以"</string>
-  <string name="msg_e67ddabde9cc" formatted="false">"淡淡的不需要，鲜艳的约需1次"</string>
+  <string name="msg_e1d746b3692b" formatted="false">"用提亮染发剂可能不需要漂发"</string>
+  <string name="msg_ca0a681c6c98" formatted="false">"淡色不需要，鲜艳色约需1次"</string>
   <string name="msg_890c16d5a2e2" formatted="false">"可能需要1~2次"</string>
   <string name="msg_f5e5c4e4bc53" formatted="false">"可能需要约1次"</string>
   <string name="msg_968865d297ae" formatted="false">"可能需要2~3次"</string>
@@ -236,16 +238,16 @@
   <string name="msg_e045dfebfb34" formatted="false">"保存或发送"</string>
   <string name="msg_8855a5d509ab" formatted="false">"将当前照片保存为图片文件"</string>
   <string name="msg_27e4d409f626" formatted="false">"无法打开分享面板，已保存为图片文件。"</string>
-  <string name="msg_19a81dd86967" formatted="false">"把收藏的 2 个妆容做成一张卡片"</string>
-  <string name="msg_aaa839d5c6cf" formatted="false">"把收藏的 3 个妆容做成一张卡片"</string>
-  <string name="msg_3e44bd393a8a" formatted="false">"把收藏的 4 个妆容做成一张卡片"</string>
+  <string name="msg_19a81dd86967" formatted="false">"把对比中的 2 个妆容做成一张卡片"</string>
+  <string name="msg_aaa839d5c6cf" formatted="false">"把对比中的 3 个妆容做成一张卡片"</string>
+  <string name="msg_3e44bd393a8a" formatted="false">"把对比中的 4 个妆容做成一张卡片"</string>
   <string name="msg_e450273a6cd3" formatted="false">"问问朋友"</string>
   <string name="msg_1cde60005538" formatted="false">"发送妆容链接"</string>
   <string name="msg_576b02796036" formatted="false">"不含照片，只用链接发送颜色组合"</string>
   <string name="msg_1d748583a4fd" formatted="false">"制作美发店卡片"</string>
   <string name="msg_3bdb0d371656" formatted="false">"选择发色后即可制作"</string>
   <string name="msg_4c130bbdfb21" formatted="false">"制作给美发店看的发色卡片"</string>
-  <string name="msg_43a2b4914f0f" formatted="false">"收藏2个以上妆容即可制作"</string>
+  <string name="msg_43a2b4914f0f" formatted="false">"加入2个以上妆容即可制作"</string>
   <string name="msg_c2776fc94471" formatted="false">"美发店卡片"</string>
   <string name="msg_0668e0210a97" formatted="false">"卡片预览"</string>
   <string name="msg_ab886497e530" formatted="false">"分享"</string>
@@ -286,8 +288,8 @@
   <string name="msg_e75939477cc1" formatted="false">"开启后下次可继续使用这张照片。关闭后将删除照片，只保留颜色组合。"</string>
   <string name="msg_a6b0ddeec1e9" formatted="false">"连同预览照片一起保存。"</string>
   <string name="msg_f756d45cbb76" formatted="false">"可以用保存的照片继续"</string>
-  <string name="msg_79bba1baf030" formatted="false">"已收集的妆容"</string>
-  <string name="msg_88b2761d6c69" formatted="false">"收藏妆容"</string>
+  <string name="msg_79bba1baf030" formatted="false">"对比中的妆容"</string>
+  <string name="msg_88b2761d6c69" formatted="false">"加入对比"</string>
   <string name="msg_0dedc43155fb" formatted="false">"想怎么保留？"</string>
   <string name="msg_98d8f6e4f259" formatted="false">"按对比画面原样保存。"</string>
   <string name="msg_9da714498758" formatted="false">"按原图画面原样保存。"</string>
@@ -300,7 +302,7 @@
   <string name="msg_3c99069540f1" formatted="false">"妆容一览"</string>
   <string name="msg_953dc643fe5f" formatted="false">"妆容列表"</string>
   <string name="msg_5fdc441ca725" formatted="false">"收藏夹"</string>
-  <string name="msg_609eea59260f" formatted="false">"试好喜欢的颜色后点“收藏妆容”，即可在这里并排对比。"</string>
+  <string name="msg_609eea59260f" formatted="false">"试好喜欢的颜色后点“加入对比”，即可在这里并排对比。"</string>
   <string name="msg_bd9c5093d02a" formatted="false">"就用这个妆容"</string>
   <string name="msg_44d63037cd0a" formatted="false">"保存的妆容会显示在这里。"</string>
   <string name="msg_b8a51cc007fa" formatted="false">"保存照片"</string>
@@ -315,13 +317,13 @@
   <string name="msg_703eedc15831" formatted="false">"这张照片只保存在本浏览器中，不会发送到服务器，随时可以删除。"</string>
   <string name="msg_5178ce8c337c" formatted="false">"将保存照片，可随时在收藏夹中关闭。"</string>
   <string name="msg_883fec16cfdc" formatted="false">"已删除保存的照片，今后不再保存照片。"</string>
-  <string name="msg_503df96de7f7" formatted="false">"至少试一种颜色后才能收藏。"</string>
-  <string name="msg_d90f598bcbf7" formatted="false">"这个妆容已经收藏过了。"</string>
-  <string name="msg_f957f4c7b7ac" formatted="false">"最多可收藏4个，移除一个后才能再收藏。"</string>
-  <string name="msg_c4722095ef0a" formatted="false">"已收藏妆容，收藏2个以上即可并排对比。"</string>
-  <string name="msg_e46808fb7bed" formatted="false">"已收藏妆容，最多可收藏4个。"</string>
+  <string name="msg_503df96de7f7" formatted="false">"至少试一种颜色后才能加入对比。"</string>
+  <string name="msg_d90f598bcbf7" formatted="false">"这个妆容已经加入过了。"</string>
+  <string name="msg_f957f4c7b7ac" formatted="false">"最多可加入4个，移除一个后才能再加入。"</string>
+  <string name="msg_4538ffc0aa59" formatted="false">"已加入妆容，再加入1个即可并排对比。"</string>
+  <string name="msg_e46808fb7bed" formatted="false">"已加入妆容，最多可加入4个。"</string>
   <string name="msg_dcf119656c35" formatted="false">"移除"</string>
-  <string name="msg_5caf45978041" formatted="false">"再收藏一个即可并排对比。"</string>
+  <string name="msg_5caf45978041" formatted="false">"再加入一个即可并排对比。"</string>
   <string name="msg_cd8d5814c4d2" formatted="false">"不同部位："</string>
   <string name="msg_3bf5a60a9bab" formatted="false">"唇部"</string>
   <string name="msg_ab5a9d50b20c" formatted="false">"发色"</string>
@@ -344,7 +346,7 @@
   <string name="msg_e2a846d7c45b" formatted="false">"撤销上一次更改"</string>
   <string name="msg_645b60b46aa4" formatted="false">"全部清除"</string>
   <string name="msg_6b19603727e9" formatted="false">"清除所有部位的妆容"</string>
-  <string name="msg_5bf94771c22d" formatted="false">"已清除全部妆容，点撤销即可恢复。"</string>
+  <string name="msg_18ad4d5852da" formatted="false">"已清除全部妆容，可用撤销恢复。"</string>
   <string name="msg_c0154c812ab6" formatted="false">"对比"</string>
   <string name="msg_cc42d27b9dd6" formatted="false">"仅看原图"</string>
   <string name="msg_af77d6b4e324" formatted="false">"查看整张脸"</string>
@@ -380,7 +382,7 @@
   <string name="msg_035dc3c8ff7c" formatted="false">"移动分隔线与原图对比。"</string>
   <string name="msg_b6f2e72c60d1" formatted="false">"这是示例照片的化妆效果。"</string>
   <string name="msg_2ee5aaa7afee" formatted="false">"选择颜色即可在照片上预览。"</string>
-  <string name="msg_7af6086dde06" formatted="false">"所选照片仅在此页面使用，不会上传至服务器。"</string>
+  <string name="msg_4d0249bdf566" formatted="false">"所选照片不会上传到服务器。开启“保存照片”后，照片只留在本设备上。"</string>
   <string name="msg_9cc7200692ad" formatted="false">"已重置所有妆容，可通过撤销恢复。"</string>
   <string name="msg_29b450f17d10" formatted="false">"已撤销上一次更改。"</string>
   <string name="msg_5b45f92e198a" formatted="false">"正在检查照片…"</string>
@@ -422,6 +424,8 @@
   <string name="msg_90ea753f7aac" formatted="false">"移动分隔线对比前后效果。"</string>
   <string name="msg_3272ecaa391d" formatted="false">"选择肌肤、口红、腮红、眼妆或头发，调整颜色和选项。"</string>
   <string name="msg_f1fc232c6efb" formatted="false">"将完成的效果保存为照片。"</string>
+  <string name="msg_38ed63d9643c" formatted="false">"加入喜欢的搭配，最多可并排对比4个。"</string>
+  <string name="msg_57601800a0a4" formatted="false">"可以保存为照片、制作卡片，或放入收藏夹。"</string>
   <string name="msg_5b2b877b4d20" formatted="false">"看完广告后保存，无法提供广告时可直接保存。"</string>
   <string name="msg_34a1d996ec44" formatted="false">"颜色显示异常？"</string>
   <string name="msg_ca8cb2496028" formatted="false">"若三星浏览器中的色板偏暗或异常，请检查以下设置。"</string>
@@ -614,7 +618,7 @@
   <string name="msg_8dc7f7ead442" formatted="false">"所选照片及面部、皮肤、头发分析结果在设备上处理。HWASAEK 不会将照片或面部坐标上传至服务器，不用于身份识别或认证，也不会将面部信息传给广告 SDK。照片用于编辑。仅当您选择保存时，才会将照片和编辑状态保存在本设备上；保存的照片不会发送到服务器，30天未使用或您删除时将被清除。未选择保存时，更换照片或关闭应用时释放编辑引用。仅当您选择分享时，才会把制作的图片或颜色组合链接传给您选择的应用或对象，不会发送到 HWASAEK 服务器。妆容链接不包含照片。您保存的图片仍留在设备相册中，可自行删除。"</string>
   <string name="msg_33a2fa2c7a45" formatted="false">"2. 设置与权限"</string>
   <string name="msg_50fd75b87ace" formatted="false">"您选择的显示语言也保存在设备上，清除应用或网站数据时会重置。"</string>
-  <string name="msg_b7220fbd262d" formatted="false">"首次指引显示记录保存在浏览器或应用的本地存储中，清除网站或应用数据后该记录将被删除。存入收藏夹的颜色组合、预览图片、照片保存设置和选择倾向（收藏、保存过的颜色色系次数）也只保存在本设备上，可在收藏夹中删除。Android 应用通过系统照片选择器仅读取您指定的照片，并将保存结果写入 Pictures/Hwasaek。不请求通讯录、麦克风、位置或整个照片库访问权限。"</string>
+  <string name="msg_b7220fbd262d" formatted="false">"首次指引显示记录保存在浏览器或应用的本地存储中，清除网站或应用数据后该记录将被删除。存入收藏夹的颜色组合、预览图片、照片保存设置和选择倾向（加入对比、存入收藏夹或保存过的颜色色系次数）也只保存在本设备上，可在收藏夹中删除。Android 应用通过系统照片选择器仅读取您指定的照片，并将保存结果写入 Pictures/Hwasaek。不请求通讯录、麦克风、位置或整个照片库访问权限。"</string>
   <string name="msg_050999c4de0a" formatted="false">"3. 广告与外部服务"</string>
   <string name="msg_51ec80d80e4b" formatted="false">"Android 应用使用 Google AdMob 激励广告和同意管理工具 UMP 提供图片保存功能。广告请求在必要的同意流程和资格检查后进行。Google 广告 SDK 可能为广告投放、衡量和反作弊处理 IP 地址（可用于估算大致位置）、设备和广告标识符、广告互动及应用诊断信息。这些信息可能传给 Google 等广告服务提供商，但不会发送照片本身。保留期限和处理地区取决于提供商政策和设置。"</string>
   <string name="msg_9ccf3f1d45b3" formatted="false">"广告详情请参阅"</string>

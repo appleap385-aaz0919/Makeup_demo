@@ -71,7 +71,9 @@ public class AndroidFlowsTest {
             waitJs(scenario,"document.getElementById('onboarding-dialog').open",15);
             capture(scenario,"android-intro-first-tour");
             js(scenario,"document.getElementById('onboarding-next').click()");
-            assertEquals("\"메이크업과 저장\"",js(scenario,"document.getElementById('onboarding-title').textContent"));
+            assertEquals("\"색 고르고 담기\"",js(scenario,"document.getElementById('onboarding-title').textContent"));
+            js(scenario,"document.getElementById('onboarding-next').click()");
+            assertEquals("\"저장과 보관\"",js(scenario,"document.getElementById('onboarding-title').textContent"));
             js(scenario,"document.getElementById('onboarding-next').click()");
             assertEquals("false",js(scenario,"document.getElementById('onboarding-dialog').open"));
         }
@@ -101,13 +103,13 @@ public class AndroidFlowsTest {
             js(scenario,"document.getElementById('onboarding-next').click()");
             long tourResponse=System.currentTimeMillis()-tapStarted;System.out.println("First tour next response: "+tourResponse+"ms");
             assertTrue("First onboarding must respond independently of model analysis",tourResponse<2000);
-            assertEquals("\"메이크업과 저장\"",js(scenario,"document.getElementById('onboarding-title').textContent"));
+            assertEquals("\"색 고르고 담기\"",js(scenario,"document.getElementById('onboarding-title').textContent"));
             waitJs(scenario,"typeof livePhoto!=='undefined'&&Boolean(livePhoto)&&photoAssessment.status==='ready'",180);
             assertEquals("Analysis must complete while the guide is still open","true",js(scenario,"document.getElementById('onboarding-dialog').open"));
-            js(scenario,"document.getElementById('onboarding-next').click()");
+            js(scenario,"document.getElementById('onboarding-next').click();document.getElementById('onboarding-next').click()");
             assertEquals("true",js(scenario,"window.HwasaekApp.isAndroid"));
             assertEquals("\"화색 | 내 사진으로 메이크업 미리보기\"",js(scenario,"document.title"));
-            js(scenario,"window.HwasaekTour.open();document.getElementById('onboarding-next').click()");
+            js(scenario,"window.HwasaekTour.open();document.getElementById('onboarding-next').click();document.getElementById('onboarding-next').click()");
             assertEquals("\"시작하기\"",js(scenario,"document.getElementById('onboarding-next').textContent"));
             assertEquals("false",js(scenario,"document.getElementById('onboarding-content').textContent.includes('삼성 인터넷')"));
             capture(scenario,"android-onboarding");

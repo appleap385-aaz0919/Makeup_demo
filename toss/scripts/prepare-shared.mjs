@@ -35,7 +35,7 @@ app = replaceOnce(app, "} else showPhotoStatus(photoAssessment.status,livePhoto?
 await writeFile(path.join(shared, 'app.js'), app);
 let tour = await readFile(path.join(shared, 'onboarding.js'), 'utf8');
 tour = replaceOnce(tour, 'const inApp=Boolean(window.HwasaekApp?.isAndroid);', 'const inApp=Boolean(window.HwasaekApp?.isToss);');
-tour = replaceOnce(tour, "pages[1].items[1][2]='광고 시청 후 사진을 저장해요. 광고를 제공할 수 없으면 광고 없이 저장해요.';", "pages[1].items[1][2]='완성한 사진의 저장 화면을 열어요. 광고가 제공되는 경우 시청 후 저장할 수 있어요.';");
+tour = replaceOnce(tour, "pages[2].items[0][2]='광고 시청 후 사진을 저장해요. 광고를 제공할 수 없으면 광고 없이 저장해요.';", "pages[2].items[0][2]='완성한 사진의 저장 화면을 열어요. 광고가 제공되는 경우 시청 후 저장할 수 있어요.';");
 // Keep the information dialog, including policy and language links.
 tour = replaceOnce(tour, "help.addEventListener('click',inApp?open:showInfo);", "help.addEventListener('click',showInfo);");
 await writeFile(path.join(shared, 'onboarding.js'), tour);

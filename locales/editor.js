@@ -4,7 +4,7 @@ for(const row of String.raw`
 오래 남겨 둘 룩이에요. 지우기 전까지 이 기기에 있어요.¦Looks to keep. They stay on this device until you delete them.¦長く残しておくルックです。削除するまでこの端末に残ります。¦长期保留的妆容，删除前会一直保存在本设备上。¦Looks para conservar. Se quedan en este dispositivo hasta que los borres.
 내 선택 경향¦My choices¦わたしの選択傾向¦我的选择倾向¦Mis elecciones
 가장 많이 고른 계열이에요¦The families you chose most¦いちばん多く選んだ系統です¦你最常选的色系¦Las familias que más elegiste
-담기, 보관, 저장한 룩만 세어 이 기기에서 계산해요. 보관함을 모두 지우면 함께 지워져요.¦Counts only looks you added, kept or saved, on this device. Clearing the library clears this too.¦追加・保存したルックだけを数え、この端末で計算します。ライブラリをすべて削除するとこれも消えます。¦只统计你收藏、保存过的妆容，并在本设备上计算。清空收藏夹时也会一并删除。¦Solo cuenta los looks que añadiste, guardaste o descargaste, en este dispositivo. Al vaciar la biblioteca también se borra.
+담거나 보관하거나 저장한 룩만 세고, 계산은 이 기기에서만 해요. 보관함을 모두 지우면 함께 지워져요.¦Counts only looks you added, kept or saved, and works it out on this device only. Clearing the library clears this too.¦追加・保存・ダウンロードしたルックだけを数え、計算はこの端末内だけで行います。ライブラリをすべて削除するとこれも消えます。¦只统计你加入对比、存入收藏夹或保存过的妆容，并且只在本设备上计算。清空收藏夹时也会一并删除。¦Solo cuenta los looks que añadiste, guardaste o descargaste, y lo calcula solo en este dispositivo. Al vaciar la biblioteca también se borra.
 이 색으로 염색하려면¦Dyeing to this color¦この色に染めるには¦想染成这个颜色¦Para teñir de este color
 밝기(레벨)¦Lightness (level)¦明るさ（レベル）¦亮度（度数）¦Claridad (nivel)
 검은 머리에서 탈색¦Bleaching from dark hair¦黒髪からのブリーチ¦从黑发开始漂发¦Decoloración desde cabello oscuro
@@ -13,8 +13,8 @@ for(const row of String.raw`
 바탕¦base¦ベース¦底色¦base
 필요 없어요¦Not needed¦不要です¦不需要¦No hace falta
 대개 필요 없어요¦Usually not needed¦たいてい不要です¦通常不需要¦Normalmente no hace falta
-밝은 염색으로 될 수 있어요¦A lightening dye may be enough¦明るめのカラーでできることがあります¦用提亮染发剂也许就可以¦Puede bastar un tinte aclarante
-은은하게는 필요 없고, 선명하게는 1회 정도¦None for a subtle tone; about once for a vivid one¦淡くなら不要、鮮やかにするなら1回程度¦淡淡的不需要，鲜艳的约需1次¦Para un tono sutil no; para uno intenso, una vez
+밝은 염색약이면 필요 없을 수 있어요¦A lightening dye may be enough without bleach¦明るめのカラー剤ならブリーチ不要のことがあります¦用提亮染发剂可能不需要漂发¦Con un tinte aclarante puede no hacer falta
+은은한 색은 필요 없고, 선명한 색은 1회 정도예요¦None for a subtle tone; about once for a vivid one¦淡い色なら不要、鮮やかな色なら1回程度です¦淡色不需要，鲜艳色约需1次¦Para un tono sutil no; para uno intenso, una vez
 1~2회 필요할 수 있어요¦May need 1–2 times¦1〜2回必要なことがあります¦可能需要1~2次¦Puede necesitar 1–2 veces
 1회 정도 필요할 수 있어요¦May need about once¦1回程度必要なことがあります¦可能需要约1次¦Puede necesitar una vez
 2~3회 필요할 수 있어요¦May need 2–3 times¦2〜3回必要なことがあります¦可能需要2~3次¦Puede necesitar 2–3 veces
@@ -56,16 +56,16 @@ for(const row of String.raw`
 저장하거나 보내기¦Save or send¦保存・送信¦保存或发送¦Guardar o enviar
 지금 보이는 사진을 이미지 파일로 저장해요¦Saves the photo you see as an image file¦今の写真を画像ファイルとして保存します¦将当前照片保存为图片文件¦Guarda la foto que ves como archivo de imagen
 공유 창을 열지 못해 이미지 파일로 저장했어요.¦Couldn't open the share sheet, so it was saved as an image file.¦共有メニューを開けなかったため、画像ファイルとして保存しました。¦无法打开分享面板，已保存为图片文件。¦No se pudo abrir el menú de compartir; se guardó como archivo de imagen.
-담은 룩 2개를 카드 한 장으로 만들어요¦Makes one card from your 2 looks¦2つのルックを1枚のカードにします¦把收藏的 2 个妆容做成一张卡片¦Crea una tarjeta con tus 2 looks
-담은 룩 3개를 카드 한 장으로 만들어요¦Makes one card from your 3 looks¦3つのルックを1枚のカードにします¦把收藏的 3 个妆容做成一张卡片¦Crea una tarjeta con tus 3 looks
-담은 룩 4개를 카드 한 장으로 만들어요¦Makes one card from your 4 looks¦4つのルックを1枚のカードにします¦把收藏的 4 个妆容做成一张卡片¦Crea una tarjeta con tus 4 looks
+담은 룩 2개를 카드 한 장으로 만들어요¦Makes one card from your 2 looks¦2つのルックを1枚のカードにします¦把对比中的 2 个妆容做成一张卡片¦Crea una tarjeta con tus 2 looks
+담은 룩 3개를 카드 한 장으로 만들어요¦Makes one card from your 3 looks¦3つのルックを1枚のカードにします¦把对比中的 3 个妆容做成一张卡片¦Crea una tarjeta con tus 3 looks
+담은 룩 4개를 카드 한 장으로 만들어요¦Makes one card from your 4 looks¦4つのルックを1枚のカードにします¦把对比中的 4 个妆容做成一张卡片¦Crea una tarjeta con tus 4 looks
 친구에게 물어보기¦Ask a friend¦友だちに聞く¦问问朋友¦Pregunta a un amigo
 룩 링크 보내기¦Send look link¦ルックのリンクを送る¦发送妆容链接¦Enviar enlace del look
 사진 없이 색 조합만 링크로 보내요¦Sends only the colors as a link, no photo¦写真なしで色の組み合わせだけをリンクで送ります¦不含照片，只用链接发送颜色组合¦Envía solo los colores en un enlace, sin la foto
 미용실 카드 만들기¦Make a salon card¦美容室カードを作る¦制作美发店卡片¦Crear tarjeta para el salón
 머리색을 고르면 만들 수 있어요¦Choose a hair color to make one¦髪色を選ぶと作れます¦选择发色后即可制作¦Elige un color de cabello para crearla
 미용실에 보여 줄 머리색 카드를 만들어요¦Makes a hair color card to show at the salon¦美容室で見せる髪色カードを作ります¦制作给美发店看的发色卡片¦Crea una tarjeta de color para el salón
-룩을 2개 이상 담으면 만들 수 있어요¦Add 2 or more looks to make one¦ルックを2つ以上追加すると作れます¦收藏2个以上妆容即可制作¦Añade 2 o más looks para crearla
+룩을 2개 이상 담으면 만들 수 있어요¦Add 2 or more looks to make one¦ルックを2つ以上追加すると作れます¦加入2个以上妆容即可制作¦Añade 2 o más looks para crearla
 미용실 카드¦Salon card¦美容室カード¦美发店卡片¦Tarjeta para el salón
 만든 카드 미리보기¦Card preview¦作成したカードのプレビュー¦卡片预览¦Vista previa de la tarjeta
 공유하기¦Share¦共有¦分享¦Compartir
@@ -106,8 +106,8 @@ for(const row of String.raw`
 켜 두면 다음에도 이 사진으로 이어서 할 수 있어요. 끄면 사진은 지우고 색 조합만 남겨요.¦Keep it on to continue with this photo next time. Turning it off deletes the photo and keeps only the colors.¦オンにすると次回もこの写真で続けられます。オフにすると写真を削除し、色の組み合わせだけ残します。¦开启后下次可继续使用这张照片。关闭后将删除照片，只保留颜色组合。¦Actívalo para seguir con esta foto la próxima vez. Al desactivarlo, se borra la foto y solo se guardan los colores.
 미리보기 사진과 함께 보관해요.¦Kept with a preview photo.¦プレビュー写真と一緒に保存します。¦连同预览照片一起保存。¦Se guarda con una foto de vista previa.
 보관한 사진으로 이어서 할 수 있어요¦You can continue with your kept photo¦保存した写真で続けられます¦可以用保存的照片继续¦Puedes seguir con tu foto guardada
-담은 룩¦Looks¦お気に入りルック¦已收集的妆容¦Looks guardados
-담기¦Add look¦ルックを追加¦收藏妆容¦Añadir look
+담은 룩¦Looks¦お気に入りルック¦对比中的妆容¦Looks guardados
+담기¦Add look¦ルックを追加¦加入对比¦Añadir look
 어떻게 남길까요?¦How would you like to keep it?¦どのように残しますか？¦想怎么保留？¦¿Cómo quieres guardarlo?
 비교 화면 그대로 저장해요.¦Saves the comparison view as shown.¦比較画面のまま保存します。¦按对比画面原样保存。¦Se guarda la vista de comparación tal cual.
 원본 화면 그대로 저장해요.¦Saves the original view as shown.¦元の写真の画面のまま保存します。¦按原图画面原样保存。¦Se guarda la vista original tal cual.
@@ -120,7 +120,7 @@ for(const row of String.raw`
 룩 모아 보기¦Your looks¦ルック一覧¦妆容一览¦Tus looks
 룩 목록¦Look list¦ルックの一覧¦妆容列表¦Lista de looks
 보관함¦Library¦ライブラリ¦收藏夹¦Biblioteca
-마음에 드는 색을 입힌 뒤 '담기'를 누르면 여기에서 나란히 비교할 수 있어요.¦Try colors you like, then tap 'Add look' to compare them side by side here.¦好きな色を試して「ルックを追加」を押すと、ここで並べて比べられます。¦试好喜欢的颜色后点“收藏妆容”，即可在这里并排对比。¦Prueba los colores que te gusten y toca «Añadir look» para compararlos aquí.
+마음에 드는 색을 입힌 뒤 '담기'를 누르면 여기에서 나란히 비교할 수 있어요.¦Try colors you like, then tap 'Add look' to compare them side by side here.¦好きな色を試して「ルックを追加」を押すと、ここで並べて比べられます。¦试好喜欢的颜色后点“加入对比”，即可在这里并排对比。¦Prueba los colores que te gusten y toca «Añadir look» para compararlos aquí.
 이 룩으로 정하기¦Use this look¦このルックにする¦就用这个妆容¦Usar este look
 마음에 드는 룩을 보관하면 여기에서 다시 볼 수 있어요.¦Looks you keep will appear here.¦保存したルックはここで見られます。¦保存的妆容会显示在这里。¦Los looks que guardes aparecerán aquí.
 사진 보관¦Keep photo¦写真の保存¦保存照片¦Guardar foto
@@ -135,13 +135,13 @@ for(const row of String.raw`
 이 사진을 이 브라우저에만 보관해 둘게요. 서버로 보내지 않고, 언제든 지울 수 있어요.¦We'll keep this photo only in this browser. It's never sent to a server, and you can delete it anytime.¦この写真はこのブラウザにだけ保存します。サーバーには送らず、いつでも削除できます。¦这张照片只保存在本浏览器中，不会发送到服务器，随时可以删除。¦Guardaremos esta foto solo en este navegador. No se envía a ningún servidor y puedes borrarla cuando quieras.
 사진을 보관할게요. 보관함에서 언제든 끌 수 있어요.¦Your photo will be kept. You can turn this off anytime in the library.¦写真を保存します。ライブラリでいつでもオフにできます。¦将保存照片，可随时在收藏夹中关闭。¦Guardaremos tu foto. Puedes desactivarlo cuando quieras en la biblioteca.
 보관한 사진을 지웠어요. 앞으로 사진은 보관하지 않아요.¦Deleted the kept photo. Photos won't be kept from now on.¦保存した写真を削除しました。今後は写真を保存しません。¦已删除保存的照片，今后不再保存照片。¦Se borró la foto guardada. Ya no se guardarán fotos.
-색을 하나 이상 입힌 뒤에 담을 수 있어요.¦Try at least one color before adding a look.¦色を1つ以上試してから追加できます。¦至少试一种颜色后才能收藏。¦Prueba al menos un color antes de añadir un look.
-이미 담은 룩이에요.¦You've already added this look.¦すでに追加したルックです。¦这个妆容已经收藏过了。¦Ya añadiste este look.
-4개까지 담을 수 있어요. 하나를 빼면 새로 담을 수 있어요.¦You can add up to 4 looks. Remove one to add another.¦4つまで追加できます。1つ外すと新しく追加できます。¦最多可收藏4个，移除一个后才能再收藏。¦Puedes añadir hasta 4 looks. Quita uno para añadir otro.
-룩을 담았어요. 2개 이상 담으면 나란히 비교할 수 있어요.¦Look added. Add 2 or more to compare them side by side.¦ルックを追加しました。2つ以上で並べて比べられます。¦已收藏妆容，收藏2个以上即可并排对比。¦Look añadido. Añade 2 o más para compararlos.
-룩을 담았어요. 4개까지 담을 수 있어요.¦Look added. You can add up to 4.¦ルックを追加しました。4つまで追加できます。¦已收藏妆容，最多可收藏4个。¦Look añadido. Puedes añadir hasta 4.
+색을 하나 이상 입힌 뒤에 담을 수 있어요.¦Try at least one color before adding a look.¦色を1つ以上試してから追加できます。¦至少试一种颜色后才能加入对比。¦Prueba al menos un color antes de añadir un look.
+이미 담은 룩이에요.¦You've already added this look.¦すでに追加したルックです。¦这个妆容已经加入过了。¦Ya añadiste este look.
+4개까지 담을 수 있어요. 하나를 빼면 새로 담을 수 있어요.¦You can add up to 4 looks. Remove one to add another.¦4つまで追加できます。1つ外すと新しく追加できます。¦最多可加入4个，移除一个后才能再加入。¦Puedes añadir hasta 4 looks. Quita uno para añadir otro.
+룩을 담았어요. 하나 더 담으면 나란히 비교할 수 있어요.¦Look added. Add one more to compare them side by side.¦ルックを追加しました。もう1つ追加すると並べて比べられます。¦已加入妆容，再加入1个即可并排对比。¦Look añadido. Añade uno más para compararlos.
+룩을 담았어요. 4개까지 담을 수 있어요.¦Look added. You can add up to 4.¦ルックを追加しました。4つまで追加できます。¦已加入妆容，最多可加入4个。¦Look añadido. Puedes añadir hasta 4.
 빼기¦Remove¦外す¦移除¦Quitar
-룩을 하나 더 담으면 나란히 비교할 수 있어요.¦Add one more look to compare them side by side.¦もう1つ追加すると並べて比べられます。¦再收藏一个即可并排对比。¦Añade un look más para compararlos.
+룩을 하나 더 담으면 나란히 비교할 수 있어요.¦Add one more look to compare them side by side.¦もう1つ追加すると並べて比べられます。¦再加入一个即可并排对比。¦Añade un look más para compararlos.
 다른 부위:¦Differs in:¦違う部分：¦不同部位：¦Cambia en:
 립¦Lips¦リップ¦唇部¦Labios
 머리색¦Hair color¦髪色¦发色¦Color de cabello
@@ -164,7 +164,7 @@ for(const row of String.raw`
 직전 변경 되돌리기¦Undo last change¦直前の変更を元に戻す¦撤销上一次更改¦Deshacer el último cambio
 모두 지우기¦Clear all¦すべて消す¦全部清除¦Borrar todo
 모든 부위의 메이크업 지우기¦Clear makeup on every area¦すべての部位のメイクを消す¦清除所有部位的妆容¦Borrar el maquillaje de todas las zonas
-메이크업을 모두 지웠어요. 되돌리기로 다시 돌아와요.¦All makeup cleared. Undo brings it back.¦メイクをすべて消しました。元に戻すで戻せます。¦已清除全部妆容，点撤销即可恢复。¦Se borró todo el maquillaje. Deshacer lo recupera.
+메이크업을 모두 지웠어요. 되돌리기로 돌아갈 수 있어요.¦All makeup cleared. You can bring it back with Undo.¦メイクをすべて消しました。「元に戻す」で戻せます。¦已清除全部妆容，可用撤销恢复。¦Se borró todo el maquillaje. Puedes recuperarlo con Deshacer.
 비교¦Compare¦比較¦对比¦Comparar
 원본만 보기¦Original only¦元の写真だけ見る¦仅看原图¦Solo original
 얼굴 전체 보기¦Whole face¦顔全体を見る¦查看整张脸¦Ver toda la cara
@@ -200,7 +200,7 @@ for(const row of String.raw`
 구분선을 움직여 원본과 비교해보세요.¦Move the divider to compare with the original.¦区切り線を動かして元の写真と比較しましょう。¦移动分隔线与原图对比。¦Mueve la línea para comparar con el original.
 샘플 사진에 적용한 메이크업입니다.¦Makeup applied to the sample photo.¦サンプル写真にメイクを適用しています。¦这是示例照片的化妆效果。¦Maquillaje aplicado a la foto de muestra.
 색상을 선택하면 이 사진에 미리 적용됩니다.¦Choose a color to preview it on this photo.¦色を選ぶとこの写真に適用されます。¦选择颜色即可在照片上预览。¦Elige un color para verlo en esta foto.
-선택한 사진은 이 화면에서만 사용하며 서버에 업로드하지 않습니다.¦Your photo is used on this screen only and is not uploaded to our server.¦選んだ写真はこの画面内のみで使用し、サーバーにはアップロードしません。¦所选照片仅在此页面使用，不会上传至服务器。¦Tu foto solo se usa en esta pantalla y no se sube a nuestro servidor.
+선택한 사진은 서버에 올리지 않아요. 사진 보관을 켜면 이 기기에만 남아요.¦Your photo is never uploaded to our server. If you turn on Keep photo, it stays on this device only.¦選んだ写真はサーバーにアップロードしません。「写真の保存」をオンにすると、この端末内だけに残ります。¦所选照片不会上传到服务器。开启“保存照片”后，照片只留在本设备上。¦Tu foto nunca se sube a nuestro servidor. Si activas «Guardar foto», solo se queda en este dispositivo.
 모든 메이크업을 초기화했어요. 실행 취소로 되돌릴 수 있어요.¦All makeup reset. Use Undo to restore it.¦すべてのメイクをリセットしました。「元に戻す」で復元できます。¦已重置所有妆容，可通过撤销恢复。¦Maquillaje restablecido. Usa Deshacer para recuperarlo.
 직전 변경을 되돌렸어요.¦Last change undone.¦直前の変更を元に戻しました。¦已撤销上一次更改。¦Último cambio deshecho.
 사진을 확인하고 있어요.¦Checking your photo…¦写真を確認中…¦正在检查照片…¦Comprobando tu foto…
@@ -242,6 +242,8 @@ JPG, PNG, WebP 사진을 선택해주세요.¦Choose a JPG, PNG or WebP photo.¦
 구분선을 움직여 원본과 적용 후를 비교해요.¦Move the divider to compare before and after.¦区切り線を動かして適用前後を比較します。¦移动分隔线对比前后效果。¦Mueve la línea para comparar el antes y el después.
 피부·립스틱·블러셔·눈 화장·헤어를 골라 색상과 옵션을 조절해요.¦Choose skin, lips, blush, eyes or hair, then adjust colors and options.¦肌・リップ・チーク・目・髪を選び、色や設定を調整します。¦选择肌肤、口红、腮红、眼妆或头发，调整颜色和选项。¦Elige piel, labios, colorete, ojos o cabello y ajusta colores y opciones.
 완성한 결과를 사진으로 저장해요.¦Save your finished look as a photo.¦仕上がりを写真として保存します。¦将完成的效果保存为照片。¦Guarda el resultado como foto.
+마음에 드는 조합을 담아 두면 4개까지 나란히 비교할 수 있어요.¦Add looks you like to compare up to 4 side by side.¦気に入った組み合わせを追加すると、4つまで並べて比べられます。¦加入喜欢的搭配，最多可并排对比4个。¦Añade las combinaciones que te gusten para comparar hasta 4 a la vez.
+사진으로 저장하거나 카드로 만들고, 보관함에 넣어 둘 수 있어요.¦Save it as a photo, make a card, or keep it in your library.¦写真として保存したり、カードにしたり、ライブラリに入れたりできます。¦可以保存为照片、制作卡片，或放入收藏夹。¦Guárdalo como foto, crea una tarjeta o déjalo en tu biblioteca.
 광고 시청 후 사진을 저장해요. 광고를 제공할 수 없으면 광고 없이 저장해요.¦Complete an ad to save. If no ad is available, save without one.¦広告の視聴後に保存します。広告を提供できない場合は広告なしで保存します。¦看完广告后保存，无法提供广告时可直接保存。¦Completa un anuncio para guardar. Si no hay anuncios, se guarda sin uno.
 색상이 이상하게 보이나요?¦Do the colors look wrong?¦色の表示がおかしいですか？¦颜色显示异常？¦¿Los colores se ven mal?
 삼성 인터넷에서 색상표가 어둡거나 다르게 보이면 아래 설정을 확인해주세요.¦If colors look dark or different in Samsung Internet, check these settings.¦Samsung Internetで色が暗い場合は、次の設定を確認してください。¦若三星浏览器中的色板偏暗或异常，请检查以下设置。¦Si los colores se ven oscuros o distintos en Samsung Internet, revisa estos ajustes.

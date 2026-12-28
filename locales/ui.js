@@ -127,6 +127,8 @@ for(const row of String.raw`
 서비스 정책¦Service policies¦サービス規約¦服务政策¦Políticas del servicio
 사진과 비교¦Photos & comparison¦写真と比較¦照片与对比¦Fotos y comparación
 메이크업과 저장¦Makeup & saving¦メイクと保存¦化妆与保存¦Maquillaje y guardado
+색 고르고 담기¦Pick colors & add looks¦色を選んで追加¦挑选颜色并加入对比¦Elige colores y añade looks
+저장과 보관¦Saving & keeping¦保存とライブラリ¦保存与收藏夹¦Guardar y conservar
 편집 메뉴¦Editing tools¦編集メニュー¦编辑菜单¦Herramientas de edición
 색상 안내¦Color guidance¦色の表示について¦颜色说明¦Guía de color
 사용 안내¦Quick guide¦使い方¦使用指引¦Guía rápida

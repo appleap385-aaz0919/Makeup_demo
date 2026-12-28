@@ -127,6 +127,8 @@
   <string name="msg_9978d1b09627" formatted="false">"サービス規約"</string>
   <string name="msg_eeed0c41fa45" formatted="false">"写真と比較"</string>
   <string name="msg_3e5b0513f43e" formatted="false">"メイクと保存"</string>
+  <string name="msg_5558031600ad" formatted="false">"色を選んで追加"</string>
+  <string name="msg_5f916f66f213" formatted="false">"保存とライブラリ"</string>
   <string name="msg_2f0bd45b1d2c" formatted="false">"編集メニュー"</string>
   <string name="msg_fb6d3928413b" formatted="false">"色の表示について"</string>
   <string name="msg_7f7318129632" formatted="false">"使い方"</string>
@@ -184,7 +186,7 @@
   <string name="msg_5d80ba0a2e2f" formatted="false">"長く残しておくルックです。削除するまでこの端末に残ります。"</string>
   <string name="msg_bd3867052de3" formatted="false">"わたしの選択傾向"</string>
   <string name="msg_479134f8a064" formatted="false">"いちばん多く選んだ系統です"</string>
-  <string name="msg_823d0f48297c" formatted="false">"追加・保存したルックだけを数え、この端末で計算します。ライブラリをすべて削除するとこれも消えます。"</string>
+  <string name="msg_52118eb5b565" formatted="false">"追加・保存・ダウンロードしたルックだけを数え、計算はこの端末内だけで行います。ライブラリをすべて削除するとこれも消えます。"</string>
   <string name="msg_e826ea42069f" formatted="false">"この色に染めるには"</string>
   <string name="msg_e8ce14d84450" formatted="false">"明るさ（レベル）"</string>
   <string name="msg_b6e12923b3f6" formatted="false">"黒髪からのブリーチ"</string>
@@ -193,8 +195,8 @@
   <string name="msg_0764f371ef19" formatted="false">"ベース"</string>
   <string name="msg_f2905d686282" formatted="false">"不要です"</string>
   <string name="msg_7cda911f242f" formatted="false">"たいてい不要です"</string>
-  <string name="msg_31c14e97c9f1" formatted="false">"明るめのカラーでできることがあります"</string>
-  <string name="msg_e67ddabde9cc" formatted="false">"淡くなら不要、鮮やかにするなら1回程度"</string>
+  <string name="msg_e1d746b3692b" formatted="false">"明るめのカラー剤ならブリーチ不要のことがあります"</string>
+  <string name="msg_ca0a681c6c98" formatted="false">"淡い色なら不要、鮮やかな色なら1回程度です"</string>
   <string name="msg_890c16d5a2e2" formatted="false">"1〜2回必要なことがあります"</string>
   <string name="msg_f5e5c4e4bc53" formatted="false">"1回程度必要なことがあります"</string>
   <string name="msg_968865d297ae" formatted="false">"2〜3回必要なことがあります"</string>
@@ -318,7 +320,7 @@
   <string name="msg_503df96de7f7" formatted="false">"色を1つ以上試してから追加できます。"</string>
   <string name="msg_d90f598bcbf7" formatted="false">"すでに追加したルックです。"</string>
   <string name="msg_f957f4c7b7ac" formatted="false">"4つまで追加できます。1つ外すと新しく追加できます。"</string>
-  <string name="msg_c4722095ef0a" formatted="false">"ルックを追加しました。2つ以上で並べて比べられます。"</string>
+  <string name="msg_4538ffc0aa59" formatted="false">"ルックを追加しました。もう1つ追加すると並べて比べられます。"</string>
   <string name="msg_e46808fb7bed" formatted="false">"ルックを追加しました。4つまで追加できます。"</string>
   <string name="msg_dcf119656c35" formatted="false">"外す"</string>
   <string name="msg_5caf45978041" formatted="false">"もう1つ追加すると並べて比べられます。"</string>
@@ -344,7 +346,7 @@
   <string name="msg_e2a846d7c45b" formatted="false">"直前の変更を元に戻す"</string>
   <string name="msg_645b60b46aa4" formatted="false">"すべて消す"</string>
   <string name="msg_6b19603727e9" formatted="false">"すべての部位のメイクを消す"</string>
-  <string name="msg_5bf94771c22d" formatted="false">"メイクをすべて消しました。元に戻すで戻せます。"</string>
+  <string name="msg_18ad4d5852da" formatted="false">"メイクをすべて消しました。「元に戻す」で戻せます。"</string>
   <string name="msg_c0154c812ab6" formatted="false">"比較"</string>
   <string name="msg_cc42d27b9dd6" formatted="false">"元の写真だけ見る"</string>
   <string name="msg_af77d6b4e324" formatted="false">"顔全体を見る"</string>
@@ -380,7 +382,7 @@
   <string name="msg_035dc3c8ff7c" formatted="false">"区切り線を動かして元の写真と比較しましょう。"</string>
   <string name="msg_b6f2e72c60d1" formatted="false">"サンプル写真にメイクを適用しています。"</string>
   <string name="msg_2ee5aaa7afee" formatted="false">"色を選ぶとこの写真に適用されます。"</string>
-  <string name="msg_7af6086dde06" formatted="false">"選んだ写真はこの画面内のみで使用し、サーバーにはアップロードしません。"</string>
+  <string name="msg_4d0249bdf566" formatted="false">"選んだ写真はサーバーにアップロードしません。「写真の保存」をオンにすると、この端末内だけに残ります。"</string>
   <string name="msg_9cc7200692ad" formatted="false">"すべてのメイクをリセットしました。「元に戻す」で復元できます。"</string>
   <string name="msg_29b450f17d10" formatted="false">"直前の変更を元に戻しました。"</string>
   <string name="msg_5b45f92e198a" formatted="false">"写真を確認中…"</string>
@@ -422,6 +424,8 @@
   <string name="msg_90ea753f7aac" formatted="false">"区切り線を動かして適用前後を比較します。"</string>
   <string name="msg_3272ecaa391d" formatted="false">"肌・リップ・チーク・目・髪を選び、色や設定を調整します。"</string>
   <string name="msg_f1fc232c6efb" formatted="false">"仕上がりを写真として保存します。"</string>
+  <string name="msg_38ed63d9643c" formatted="false">"気に入った組み合わせを追加すると、4つまで並べて比べられます。"</string>
+  <string name="msg_57601800a0a4" formatted="false">"写真として保存したり、カードにしたり、ライブラリに入れたりできます。"</string>
   <string name="msg_5b2b877b4d20" formatted="false">"広告の視聴後に保存します。広告を提供できない場合は広告なしで保存します。"</string>
   <string name="msg_34a1d996ec44" formatted="false">"色の表示がおかしいですか？"</string>
   <string name="msg_ca8cb2496028" formatted="false">"Samsung Internetで色が暗い場合は、次の設定を確認してください。"</string>

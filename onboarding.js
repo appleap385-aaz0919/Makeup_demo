@@ -7,19 +7,21 @@
   const help=document.getElementById('show-onboarding'),next=document.getElementById('onboarding-next'),back=document.getElementById('onboarding-back');
   const pages=[
     {title:'사진과 비교',items:[['#upload-button','사진 바꾸기','내 사진을 선택해 메이크업을 적용해요.'],['#compare-view','비교','구분선을 움직여 원본과 적용 후를 비교해요.']]},
-    {title:'메이크업과 저장',items:[['.tabs','편집 메뉴','피부·립스틱·블러셔·눈 화장·헤어를 골라 색상과 옵션을 조절해요.'],['#save-open','저장','완성한 결과를 사진으로 저장해요.']]},
+    {title:'색 고르고 담기',items:[['.tabs','편집 메뉴','피부·립스틱·블러셔·눈 화장·헤어를 골라 색상과 옵션을 조절해요.'],['#add-look','담기','마음에 드는 조합을 담아 두면 4개까지 나란히 비교할 수 있어요.']]},
+    {title:'저장과 보관',items:[['#save-open','저장','사진으로 저장하거나 카드로 만들고, 보관함에 넣어 둘 수 있어요.']]},
     {title:'색상이 이상하게 보이나요?'}
   ];
   const inApp=Boolean(window.HwasaekApp?.isAndroid);
   if(inApp){
     pages.pop();
-    pages[1].items[1][2]='광고 시청 후 사진을 저장해요. 광고를 제공할 수 없으면 광고 없이 저장해요.';
+    pages[2].items[0][2]='광고 시청 후 사진을 저장해요. 광고를 제공할 수 없으면 광고 없이 저장해요.';
   }
   let page=0,previousFocus,previousScroll,frame=0;
+  const firstNumber=index=>1+pages.slice(0,index).reduce((sum,p)=>sum+(p.items?.length||0),0);
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   const rect=selector=>document.querySelector(selector).getBoundingClientRect();
   function visibleTargets(){
-    return (pages[page].items||[]).map(([selector],i)=>{const r=rect(selector);return{x:r.left-5,y:r.top-5,width:r.width+10,height:r.height+10,number:page*2+i+1};});
+    return (pages[page].items||[]).map(([selector],i)=>{const r=rect(selector);return{x:r.left-5,y:r.top-5,width:r.width+10,height:r.height+10,number:firstNumber(page)+i};});
   }
   function fitTargets(){
     if(innerWidth<=800||!pages[page].items)return;
@@ -49,7 +51,9 @@
     for(const [i,r] of targets.entries()){
       const cx=r.x+r.width/2,cy=r.y+r.height/2,cardX=x+w/2,cardY=y+h/2;
       const vertical=Math.abs(cy-cardY)>Math.abs(cx-cardX);
-      const shared=sides.filter(side=>side===sides[i]).length>1,lane=(i+1)/(targets.length+1);
+      // Arrows leaving the same side of the card get evenly spaced lanes, ordered like their targets so they never cross.
+      const group=targets.map((t,j)=>({t,j})).filter(({j})=>sides[j]===sides[i]).sort((a,b)=>vertical?(a.t.x+a.t.width/2)-(b.t.x+b.t.width/2):(a.t.y+a.t.height/2)-(b.t.y+b.t.height/2));
+      const shared=group.length>1,lane=(group.findIndex(({j})=>j===i)+1)/(group.length+1);
       const startX=vertical?(shared?x+w*lane:clamp(cx,x+20,x+w-20)):(cx>cardX?x+w:x);
       const startY=vertical?(cy>cardY?y+h:y):(shared?y+h*lane:clamp(cy,y+20,y+h-20));
       const endX=vertical?clamp(startX,r.x+12,r.x+r.width-12):(cx>cardX?r.x-3:r.x+r.width+3);
@@ -64,13 +68,13 @@
   function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(place);}
   function renderPage(){
     const data=pages[page];card.style.visibility='hidden';card.scrollTop=0;
-    document.getElementById('onboarding-step').textContent=page<2?`사용 안내 · ${page+1} / 2`:'색상 안내';
-    title.textContent=data.title;description.textContent=page===2?'삼성 인터넷에서 색상표가 어둡거나 다르게 보이면 아래 설정을 확인해주세요.':'';
+    document.getElementById('onboarding-step').textContent=data.items?`사용 안내 · ${page+1} / ${pages.filter(p=>p.items).length}`:'색상 안내';
+    title.textContent=data.title;description.textContent=!data.items?'삼성 인터넷에서 색상표가 어둡거나 다르게 보이면 아래 설정을 확인해주세요.':'';
     content.replaceChildren();
     if(data.items){
       data.items.forEach(([,name,text],i)=>{
         const row=document.createElement('div');row.className='onboarding-feature';
-        const number=document.createElement('span');number.className='onboarding-number';number.textContent=page*2+i+1;number.setAttribute('aria-hidden','true');
+        const number=document.createElement('span');number.className='onboarding-number';number.textContent=firstNumber(page)+i;number.setAttribute('aria-hidden','true');
         const body=document.createElement('div'),label=document.createElement('strong'),copy=document.createElement('p');label.textContent=name;copy.textContent=text;body.append(label,copy);row.append(number,body);content.append(row);
       });
     }else{
@@ -81,7 +85,7 @@
       for(const [href,label] of [['privacy.html','개인정보 처리방침'],['terms.html','이용약관'],['support.html','문의']]){const link=document.createElement('a');link.href=href;link.textContent=label;links.append(link);}
       content.append(links);
     }
-    back.hidden=page===0;next.textContent=page===pages.length-1?'시작하기':page===1&&!inApp?'색상 안내':'다음';
+    back.hidden=page===0;next.textContent=page===pages.length-1?'시작하기':!pages[page+1].items?'색상 안내':'다음';
     fitTargets();schedule();title.focus({preventScroll:true});
   }
   function open(){
