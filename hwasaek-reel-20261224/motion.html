@@ -1,0 +1,55 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>화색 · 염색하기 전에</title>
+<link rel="stylesheet" href="engine/runtime.css">
+<style>@font-face{font-family:Batang;src:url(assets/heading.ttf);font-weight:700}body{background:#fff9f5}canvas{display:block}</style>
+<canvas width="1080" height="1920"></canvas>
+<script src="engine/runtime.js"></script>
+<script>
+const c=document.querySelector('canvas').getContext('2d');
+const imgs=['original','ash','rose','honey','look','logo'].map((name,i)=>{
+ let im=new Image();im.src='assets/'+name+(i===5?'.svg':'.png');return im
+});
+const ink='#2d183a',purple='#5b21b6',white='#fffaf8';
+const beats=[0,2.15,4.15,6.15,8.15,10.35,12.35];
+const names=['염색하기 전에','애쉬 브라운','로즈 브라운','허니 블론드','립과 눈 화장까지','어떤 쪽이 좋아요?','내 사진으로 먼저'];
+const hints=['어떤 색이 어울릴까?','차분한 회색빛','은은한 장밋빛','따뜻한 꿀빛','로즈 브라운에','원본   /   화색','메이크업 · 염색 미리보기'];
+const colors=['#342335','#827a6e','#a77580','#d6b16a','#dd7796','#5b21b6','#5b21b6'];
+function p(t,a,b){let v=Math.max(0,Math.min(1,(t-a)/(b-a)));return v*v*(3-2*v)}
+function box(x,y,w,h,r,col){c.beginPath();c.roundRect(x,y,w,h,r);if(col){c.fillStyle=col;c.fill()}}
+function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+function text(s,x,y,size,fill=ink,face='Malgun Gothic',max=842){
+ c.font='700 '+size+'px "'+face+'"';c.textAlign='center';c.textBaseline='middle';c.fillStyle=fill;c.fillText(s,x,y,max)
+}
+function frame(t){
+ c.save();
+ let j=beats.findLastIndex(x=>x<=t),local=t-beats[j],a=j?p(local,0,.32):1;
+ let bg=c.createLinearGradient(0,0,900,1920);
+ bg.addColorStop(0,'#fffaf4');bg.addColorStop(.48,'#f6edfc');bg.addColorStop(1,'#e0caf9');c.fillStyle=bg;c.fillRect(0,0,1080,1920);
+ let end=p(t,12.35,12.85);
+ c.save();c.translate(506,921-52*end);c.scale(1-.4*end,1-.4*end);c.translate(-506,-921);
+ box(28,473,956,923,100,null);c.save();c.clip();
+ let zoom=1.03+.09*Math.sin(t*.88)**2+.23*(p(t,8.12,8.94)-p(t,10,10.66));
+ function photo(id){let w=956*zoom;c.drawImage(imgs[id],506-w/2,887-410*zoom,w,w)}
+ let x=null;
+ if(j===0){photo(0);x=475-305*Math.sin(t*3.1)+550*p(t,1.45,2.14);c.save();c.beginPath();c.rect(x,450,1080,1000);c.clip();photo(4);c.restore()}
+ else if(j<=4){photo(j===1?0:j-1);x=20+990*a;c.save();c.beginPath();c.rect(0,450,x,1000);c.clip();photo(j);c.restore();if(a===1)x=null}
+ else {photo(4);x=20+490*p(t,10.35,10.87)-490*end;c.save();c.beginPath();c.rect(0,450,x,1000);c.clip();photo(0);c.restore()}
+ if(x!==null&&x>30&&x<983){c.fillStyle='white';c.fillRect(x-3,460,6,960);dot(x,1005,34,white);text('↔',x,1001,40,purple)}
+ c.restore();c.restore();
+ c.save();c.translate(505,185);c.drawImage(imgs[5],-108,-36,70,70);text('화색',40,0,63,purple,'Batang');c.restore();
+ c.save();let u=j?p(local,0,.22):1;c.globalAlpha=u;c.translate(505,0);
+ text(j===0?names[j]:hints[j],0,290+18*(1-u),55,purple);
+ text(j===0?hints[j]:names[j],0,385+35*(1-u),j===0?99:112,ink,'Batang',838);c.restore();
+ if(t<12.54){
+ c.save();c.globalAlpha=1-p(t,12.26,12.54);
+ let prev=Math.min(4,Math.max(0,j-1)),curr=Math.min(4,j),pos=prev+(curr-prev)*a;
+ box(147,1282,716,142,71,'#fffcf9');let xx=241+132*pos;
+ dot(xx,1353,57,purple);dot(xx,1353,51,white);
+ for(let i=0;i<5;i++){let xx=241+132*i;dot(xx,1353,41,colors[i]);if(i===4)text('✦',xx,1352,42,'white')}
+ c.restore()}
+ if(t>12.6){c.save();c.globalAlpha=p(t,12.6,12.97);box(127,1260+40*(1-end),756,127,65,purple);text('Google Play에서 무료 설치',505,1322+40*(1-end),55,'white','Malgun Gothic',690);c.restore()}
+ c.save();c.globalAlpha=.15;for(let i=0;i<5;i++)dot(55+i*254,1848+115*Math.sin(t*.7+i),182,colors[(i+1)%5]);c.restore();
+ c.restore()
+}
+MG.always(t=>{frame(t);if(t>14.55){c.save();let y=1920*(1-p(t,14.55,14.96));c.beginPath();c.rect(0,y,1080,1920);c.clip();frame(0);c.restore();if(y>0){c.fillStyle=purple;c.fillRect(0,y-5,1080,10)}}});
+Promise.all([...imgs.map(im=>im.decode()),document.fonts.load('700 98px Batang')]).then(()=>MG.ready())
+</script></html>
