@@ -7,7 +7,7 @@ const initial = {
   foundation: { color: null, moles: [] },
   lip: { color: null, intensity: 50, finish: 'matte' },
   blush: { color: null, intensity: 40, size: 50 },
-  eyes: { color: null, intensity: 55, shadowFinish: 'matte', shadowHeight: 50, shadowWidth: 50, liner: false, linerColor: MakeupPalettes.liner[0], linerThickness: 50, linerLength: 40, linerIntensity: 75, linerAngle: 15, browColor: null, browIntensity: 55, lashes: false, lashesThickness: 35, lashesLength: 40, lashesIntensity: 65, aegyo: false, aegyoIntensity: 40, aegyoPosition: 0, lensColor: null, lensIntensity: 60, lensRing: 30 },
+  eyes: { color: null, intensity: 55, shadowFinish: 'matte', shadowHeight: 50, shadowWidth: 50, liner: false, linerColor: MakeupPalettes.liner[0], linerThickness: 50, linerLength: 40, linerIntensity: 75, linerAngle: 15, browColor: null, browIntensity: 55, lashes: false, lashesThickness: 35, lashesLength: 40, lashesIntensity: 65, aegyo: false, aegyoIntensity: 40, aegyoPosition: 0, lensColor: null, lensIntensity: 60, lensRing: 30, lensSize: 0 },
   hair: { color: null, intensity: 60 },
 };
 let state = clone(initial);
@@ -18,7 +18,7 @@ let selectedMole = -1, moleArmed = false;
 let moleOverlay = null;
 const colorFamilies = {lip:'전체',blush:'전체',eyes:'전체'};
 const eyeToolNames = { shadow: '아이섀도', liner: '아이라이너', brow: '눈썹', lashes: '속눈썹', aegyo: '애교살', lens: '컬러 렌즈' };
-const eyeToolKeys = { shadow: ['color','intensity','shadowFinish','shadowHeight','shadowWidth'], liner: ['liner','linerColor','linerThickness','linerLength','linerIntensity','linerAngle'], brow: ['browColor','browIntensity'], lashes: ['lashes','lashesThickness','lashesLength','lashesIntensity'], aegyo: ['aegyo','aegyoIntensity','aegyoPosition'], lens: ['lensColor','lensIntensity','lensRing'] };
+const eyeToolKeys = { shadow: ['color','intensity','shadowFinish','shadowHeight','shadowWidth'], liner: ['liner','linerColor','linerThickness','linerLength','linerIntensity','linerAngle'], brow: ['browColor','browIntensity'], lashes: ['lashes','lashesThickness','lashesLength','lashesIntensity'], aegyo: ['aegyo','aegyoIntensity','aegyoPosition'], lens: ['lensColor','lensIntensity','lensRing','lensSize'] };
 let activeTone = 'all';
 let hairCategory = '전체';
 let history = [];
@@ -311,10 +311,10 @@ function render() {
   $('aegyo-intensity').value = state.eyes.aegyoIntensity;
   $('aegyo-intensity').style.setProperty('--progress', `${state.eyes.aegyoIntensity}%`);
   $('aegyo-intensity-value').textContent = `${state.eyes.aegyoIntensity}%`;
-  for (const [id,value] of [['brow-intensity',state.eyes.browIntensity],['lashes-thickness',state.eyes.lashesThickness],['lashes-length',state.eyes.lashesLength],['lashes-intensity',state.eyes.lashesIntensity],['shadow-height',state.eyes.shadowHeight],['shadow-width',state.eyes.shadowWidth],['liner-thickness',state.eyes.linerThickness],['liner-length',state.eyes.linerLength],['liner-intensity',state.eyes.linerIntensity],['liner-angle',state.eyes.linerAngle],['lens-ring',state.eyes.lensRing],['blush-size',state.blush.size],['aegyo-position',state.eyes.aegyoPosition]]) {
+  for (const [id,value] of [['brow-intensity',state.eyes.browIntensity],['lashes-thickness',state.eyes.lashesThickness],['lashes-length',state.eyes.lashesLength],['lashes-intensity',state.eyes.lashesIntensity],['shadow-height',state.eyes.shadowHeight],['shadow-width',state.eyes.shadowWidth],['liner-thickness',state.eyes.linerThickness],['liner-length',state.eyes.linerLength],['liner-intensity',state.eyes.linerIntensity],['liner-angle',state.eyes.linerAngle],['lens-ring',state.eyes.lensRing],['lens-size',state.eyes.lensSize??0],['blush-size',state.blush.size],['aegyo-position',state.eyes.aegyoPosition]]) {
     $(id).value = value;
     $(id).style.setProperty('--progress', `${id === 'aegyo-position' ? (value+100)/2 : id==='liner-angle'?(value+35)/80*100:value}%`);
-    $(`${id}-value`).textContent = id==='liner-angle'?(value===0?'수평':`${value>0?'위로':'아래로'} ${Math.abs(value)}°`):id === 'aegyo-position' ? (value === 0 ? '자동' : `${value > 0 ? '아래' : '위'} ${Math.abs(value)}%`) : `${value}%`;
+    $(`${id}-value`).textContent = id==='lens-size'?(value===0?'기본':`+${Math.round(value/4)}%`):id==='liner-angle'?(value===0?'수평':`${value>0?'위로':'아래로'} ${Math.abs(value)}°`):id === 'aegyo-position' ? (value === 0 ? '자동' : `${value > 0 ? '아래' : '위'} ${Math.abs(value)}%`) : `${value}%`;
   }
   $('aegyo-fit-note').textContent = livePhoto?.aegyoFit?.every(fit=>fit.detected) ? '사진 속 눈 아래 명암으로 위치를 추정했어요. 맞지 않으면 조절해주세요.' : '눈 아래 윤곽을 기준으로 배치했어요. 원래 애교살과 맞지 않으면 위치를 조절해주세요.';
   const intensity=lensView?state.eyes.lensIntensity:state[activeTab].intensity??50;
@@ -356,6 +356,7 @@ function render() {
   $('brow-intensity').disabled=!livePhoto?.browAvailable||!state.eyes.browColor;
   for (const id of ['aegyo-intensity','aegyo-position','liner-thickness','liner-length','liner-intensity','liner-angle']) $(id).disabled = !photoAssessment?.available?.eyes || !(id.startsWith('liner') ? state.eyes.liner : state.eyes.aegyo);
   $('lens-ring').disabled=!livePhoto?.lensAvailable;
+  $('lens-size').disabled=!livePhoto?.lensAvailable;
   $('blush-size').disabled = !photoAssessment?.available?.blush;
   for (const id of ['shadow-height','shadow-width']) $(id).disabled = !photoAssessment?.available?.eyes;
   $('part-unavailable').hidden = !unavailable || photoAssessment?.status === 'loading';
@@ -477,6 +478,42 @@ $('photo-big-button').addEventListener('click',()=>setEditorView(editorView==='p
 $('quick-more').addEventListener('click',()=>setEditorView('colors'));
 $('quick-detail').addEventListener('click',()=>setEditorView('colors',{detail:true}));
 $('sheet-close').addEventListener('click',()=>{if(skinTool==='moles'){skinTool='foundation';moleArmed=false;}setEditorView('normal');});
+// Phones: drag the panel's top edge (or the color sheet's bar) up or down. The panel
+// follows the finger and settles on the nearest view: photo big, normal or all colors.
+(function initializePanelDrag(){
+  const editor=document.querySelector('.editor'),handle=$('panel-handle'),bar=$('sheet-bar');
+  const order=['photo','normal','colors'];
+  const step=direction=>{const next=order[Math.max(0,Math.min(2,order.indexOf(editorView)+direction))];if(next!==editorView){if(editorView==='colors'&&skinTool==='moles'){skinTool='foundation';moleArmed=false;}setEditorView(next);}};
+  let drag=null;
+  function down(event){
+    if(!phoneLayout.matches||event.button>0||event.target.closest('button:not(#panel-handle)'))return;
+    drag={id:event.pointerId,y:event.clientY,height:editor.getBoundingClientRect().height,moved:false};event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function move(event){
+    if(drag?.id!==event.pointerId)return;
+    const dy=event.clientY-drag.y;
+    if(!drag.moved&&Math.abs(dy)<6)return;
+    drag.moved=true;editor.classList.add('dragging');
+    // The panel grows or shrinks with the finger and the photo area gives way, as before v2.
+    const height=Math.max(72,Math.min(window.innerHeight*.75,drag.height-dy));
+    editor.style.flex=`0 0 ${height}px`;editor.style.height=`${height}px`;
+  }
+  function up(event){
+    if(drag?.id!==event.pointerId)return;
+    const dy=event.clientY-drag.y,moved=drag.moved;drag=null;
+    editor.classList.remove('dragging');editor.style.removeProperty('flex');editor.style.removeProperty('height');
+    if(!moved){if(event.type==='pointerup'&&event.currentTarget===handle)step(editorView==='colors'?-1:1);return;}
+    if(Math.abs(dy)>=40)step(dy<0?1:-1);
+  }
+  for(const target of [handle,bar]){
+    target.addEventListener('pointerdown',down);target.addEventListener('pointermove',move);
+    for(const name of ['pointerup','pointercancel'])target.addEventListener(name,up);
+  }
+  handle.addEventListener('keydown',event=>{
+    if(event.key==='ArrowUp'||event.key==='ArrowDown'){event.preventDefault();step(event.key==='ArrowUp'?1:-1);}
+    else if(event.key==='Enter'||event.key===' '){event.preventDefault();step(editorView==='colors'?-1:1);}
+  });
+})();
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&editorView==='colors'&&phoneLayout.matches&&!document.querySelector('dialog[open]')){$('sheet-close').click();}});
 
 // On phones the photo rests filling its frame around the face (no empty bands),
@@ -589,6 +626,7 @@ for (const [id, getter, setter] of [
   ['liner-intensity', () => state.eyes.linerIntensity, value => { state.eyes.linerIntensity = value; }],
   ['liner-angle', () => state.eyes.linerAngle, value => { state.eyes.linerAngle = value; }],
   ['lens-ring', () => state.eyes.lensRing, value => { state.eyes.lensRing = value; }],
+  ['lens-size', () => state.eyes.lensSize??0, value => { state.eyes.lensSize = value; }],
   ['mole-size', () => state.foundation.moles[selectedMole]?.size??40, value => { if(state.foundation.moles[selectedMole])state.foundation.moles[selectedMole].size=value; }],
   ['blush-size', () => state.blush.size, value => { state.blush.size = value; }],
   ['shadow-height', () => state.eyes.shadowHeight, value => { state.eyes.shadowHeight = value; }],

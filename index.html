@@ -34,7 +34,7 @@
 </head>
 <body>
   <header class="header">
-    <div class="brand-area"><button class="home-button" id="home-button" aria-label="화색 소개" title="화색 소개"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><a class="brand" href="./" aria-label="화색 홈"><span class="brand-symbol" aria-hidden="true"><img src="assets/logo.svg" alt="" width="45" height="45"></span><span class="brand-name">화색<small>HWASAEK</small></span></a><button id="show-onboarding" aria-label="서비스 안내" aria-haspopup="dialog" aria-controls="info-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v7M12 17v.5"/></svg></button></div>
+    <div class="brand-area"><a class="brand" href="./" aria-label="화색 홈"><span class="brand-symbol" aria-hidden="true"><img src="assets/logo.svg" alt="" width="45" height="45"></span><span class="brand-name">화색<small>HWASAEK</small></span></a><button id="show-onboarding" aria-label="서비스 안내" aria-haspopup="dialog" aria-controls="info-dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v7M12 17v.5"/></svg></button></div>
     <div class="header-actions" id="header-actions"><div class="edit-utilities"><button class="undo-button" id="undo-button" disabled aria-label="직전 변경 되돌리기" title="되돌리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5-5 5 5 5M4 10h10a6 6 0 0 1 0 12"/></svg><span>되돌리기</span></button><button class="text-button" id="reset-all" disabled title="모든 부위의 메이크업 지우기">모두 지우기</button></div></div>
   </header>
 
@@ -74,6 +74,7 @@
       </section>
 
       <section class="editor" aria-label="메이크업 조절">
+        <div class="panel-handle" id="panel-handle" role="button" tabindex="0" aria-label="색상표 펼치기 또는 접기" title="위아래로 끌어서 색상표 크기 바꾸기"><span class="sheet-grip" aria-hidden="true"></span></div>
         <div class="sheet-bar" id="sheet-bar"><strong class="sheet-title" id="sheet-title">색 전체 보기</strong><span class="sheet-grip" aria-hidden="true"></span><button class="text-button" id="sheet-close">접기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div>
         <div class="tabs" role="tablist" aria-label="메이크업 부위">
           <button role="tab" id="tab-foundation" aria-controls="editor-panel" aria-selected="true" tabindex="0" data-tab="foundation"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M7 15c2-2 8-2 10 0M8 8h8"/></svg>피부<span class="applied-dot" hidden></span></button>
@@ -118,7 +119,7 @@
           <div class="intensity-section" id="intensity-section"><div class="range-heading"><label for="intensity">적용 강도</label><output for="intensity" id="intensity-value">50<span>%</span></output></div><input id="intensity" type="range" min="0" max="100" value="50"><div class="range-labels"><span>자연스럽게</span><span>선명하게</span></div><p class="intensity-hint" id="intensity-hint">선택한 색상을 얼마나 진하게 표현할지 조절해요.</p></div>
           <div id="shadow-settings" class="makeup-settings" hidden><div class="range-heading"><label for="shadow-height">눈두덩이 상하 폭</label><output id="shadow-height-value" for="shadow-height">50%</output></div><input type="range" id="shadow-height" value="50" min="0" max="100"><div class="range-heading"><label for="shadow-width">눈두덩이 좌우 폭</label><output id="shadow-width-value" for="shadow-width">50%</output></div><input type="range" id="shadow-width" value="50" min="0" max="100"></div>
           <div id="blush-settings" class="makeup-settings" hidden><div class="range-heading"><label for="blush-size">블러셔 범위</label><output id="blush-size-value" for="blush-size">50%</output></div><input type="range" id="blush-size" value="50" min="0" max="100"><div class="range-labels"><span>좁게</span><span>넓게</span></div></div>
-          <div id="lens-settings" class="makeup-settings" hidden><div class="range-heading"><label for="lens-ring">렌즈 테두리 진하기</label><output id="lens-ring-value" for="lens-ring">30%</output></div><input type="range" id="lens-ring" value="30" min="0" max="100"><p class="control-note">동공과 눈의 반사광은 유지하고 홍채 색상을 바꿉니다.</p></div>
+          <div id="lens-settings" class="makeup-settings" hidden><div class="range-heading"><label for="lens-size">렌즈 크기</label><output id="lens-size-value" for="lens-size">기본</output></div><input type="range" id="lens-size" value="0" min="0" max="100" step="5"><p class="control-note">서클렌즈처럼 눈동자를 크게 보이게 해요.</p><div class="range-heading"><label for="lens-ring">렌즈 테두리 진하기</label><output id="lens-ring-value" for="lens-ring">30%</output></div><input type="range" id="lens-ring" value="30" min="0" max="100"><p class="control-note">동공과 눈의 반사광은 유지하고 홍채 색상을 바꿉니다.</p></div>
           <div id="lip-finish" class="finish-section" hidden><h4>립 표현</h4><div class="segmented"><button data-finish="matte" class="selected" aria-pressed="true">매트</button><button data-finish="gloss" aria-pressed="false">글로시</button></div></div>
         </div>
         <div class="quick-bar" id="quick-bar" aria-label="빠른 색 고르기">

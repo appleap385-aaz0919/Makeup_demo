@@ -14,6 +14,7 @@
     "verify:info": "node scripts/verify-info.mjs",
     "verify:ui": "node scripts/verify-ui.mjs",
     "verify:real": "node scripts/verify-real.mjs",
-    "verify:looks": "node scripts/verify-looks.mjs"
+    "verify:looks": "node scripts/verify-looks.mjs",
+    "verify:overlay": "node scripts/verify-overlay.mjs"
   }
 }

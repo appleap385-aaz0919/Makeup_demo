@@ -308,21 +308,38 @@
       for(let i=3;i<pixels.data.length;i+=4)if(exclusion[i]>250)pixels.data[i]=0;
       ctx.putImageData(pixels,0,0);
     }
-    makeLensMasks(){
-      for(const name of ['lens','lensRing']){
+    // Lens masks at a size: scale 1 is the natural iris; larger scales imitate circle
+    // lenses, which make the iris look bigger. The pupil keeps its size.
+    makeLensMasks(scale=1){
+      this.lensScale=scale;
+      const enlarged=scale>1.001,names=enlarged?['lens','lensRing','lensBase']:['lens','lensRing'],inner=1/scale;
+      if(!enlarged)delete this.masks.lensBase;
+      const stops={lens:[[0,0],[.37*inner,0],[.48*inner,.9],[.82,1],[1,0]],lensRing:[[0,0],[.76,0],[.9,.9],[1,0]],lensBase:[[0,0],[Math.max(0,inner-.1),0],[inner,.9],[.9,.9],[1,0]]};
+      // Only the eyes need the per-pixel pass.
+      const xs=[],ys=[];
+      for(const iris of this.irises){const r=Math.max(iris.rx,iris.ry)*scale+2;xs.push(iris.center.x-r,iris.center.x+r);ys.push(iris.center.y-r,iris.center.y+r);}
+      const x0=Math.max(0,Math.floor(Math.min(...xs))),y0=Math.max(0,Math.floor(Math.min(...ys)));
+      const w=Math.max(1,Math.min(this.base.width,Math.ceil(Math.max(...xs)))-x0),h=Math.max(1,Math.min(this.base.height,Math.ceil(Math.max(...ys)))-y0);
+      const source=this.base.getContext('2d').getImageData(x0,y0,w,h).data;
+      const insideIris=(x,y)=>this.irises.some(iris=>Math.hypot(x-iris.center.x,y-iris.center.y)<=Math.max(iris.rx,iris.ry)*1.04);
+      for(const name of names){
         this.makeMask(name,ctx=>{
           for(const iris of this.irises){
-            ctx.save();ctx.translate(iris.center.x,iris.center.y);ctx.rotate(this.eyeAngle);ctx.scale(iris.rx,iris.ry);
+            ctx.save();ctx.translate(iris.center.x,iris.center.y);ctx.rotate(this.eyeAngle);ctx.scale(iris.rx*scale,iris.ry*scale);
             const gradient=ctx.createRadialGradient(0,0,0,0,0,1);
-            for(const [stop,alpha] of name==='lens'?[[0,0],[.37,0],[.48,.9],[.82,1],[1,0]]:[[0,0],[.76,0],[.9,.9],[1,0]])gradient.addColorStop(stop,`rgba(255,255,255,${alpha})`);
+            for(const [stop,alpha] of stops[name])gradient.addColorStop(stop,`rgba(255,255,255,${alpha})`);
             ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();ctx.restore();
           }
         },0);
         const mask=this.masks[name],ctx=mask.getContext('2d');ctx.globalCompositeOperation='destination-in';ctx.drawImage(this.masks.eyeOpening,0,0);ctx.globalCompositeOperation='source-over';
         // Preserve bright reflections in the original iris instead of painting over them.
-        const pixels=ctx.getImageData(0,0,mask.width,mask.height),source=this.base.getContext('2d').getImageData(0,0,mask.width,mask.height).data;
-        for(let i=3;i<pixels.data.length;i+=4)if(pixels.data[i]){const light=source[i-3]*.2126+source[i-2]*.7152+source[i-1]*.0722;pixels.data[i]*=Math.max(0,1-Math.max(0,light-170)/65);}
-        ctx.putImageData(pixels,0,0);
+        // The white of the eye around an enlarged lens is bright too, but it is not a reflection.
+        const pixels=ctx.getImageData(x0,y0,w,h);
+        for(let i=3;i<pixels.data.length;i+=4)if(pixels.data[i]){
+          const p=(i-3)/4;if(enlarged&&!insideIris(x0+p%w,y0+Math.floor(p/w)))continue;
+          const light=source[i-3]*.2126+source[i-2]*.7152+source[i-1]*.0722;pixels.data[i]*=Math.max(0,1-Math.max(0,light-170)/65);
+        }
+        ctx.putImageData(pixels,x0,y0);
       }
     }
     fitAegyo() {
@@ -465,7 +482,7 @@
       if(this.available.eyes&&state.eyes.liner)this.tint(ctx,'liner',state.eyes.linerColor?.hex||'#09070b',state.eyes.linerIntensity/100*.98,'multiply');
       if(this.available.eyes&&state.eyes.lashes)this.tint(ctx,'lashes','#21191a',state.eyes.lashesIntensity/100*.95,'multiply');
       if(this.available.eyes&&state.eyes.aegyo){this.tint(ctx,'aegyoLight','#ffeed7',state.eyes.aegyoIntensity/100*.4,'screen');this.tint(ctx,'aegyoShadow','#8f685e',state.eyes.aegyoIntensity/100*.35,'multiply');}
-      if(this.lensAvailable&&state.eyes.lensColor){const strength=state.eyes.lensIntensity/100;this.tint(ctx,'lens',state.eyes.lensColor.hex,strength*.9,'color');this.tint(ctx,'lens',state.eyes.lensColor.hex,strength*.4,'source-over');this.tint(ctx,'lensRing','#25212c',strength*state.eyes.lensRing/100*.85,'multiply');}
+      if(this.lensAvailable&&state.eyes.lensColor){const strength=state.eyes.lensIntensity/100,scale=1+Math.max(0,Math.min(100,state.eyes.lensSize||0))/100*.25;if(Math.abs((this.lensScale||1)-scale)>.001)this.makeLensMasks(scale);if(scale>1.001)this.tint(ctx,'lensBase','#2e221f',Math.min(1,strength*1.6)*.95,'multiply');this.tint(ctx,'lens',state.eyes.lensColor.hex,strength*.9,'color');this.tint(ctx,'lens',state.eyes.lensColor.hex,strength*.4,'source-over');this.tint(ctx,'lensRing','#25212c',strength*state.eyes.lensRing/100*.85,'multiply');}
       for(const mole of state.foundation.moles||[]){const x=mole.x*target.width,y=mole.y*target.height,r=this.unit*(.003+mole.size/100*.021);const gradient=ctx.createRadialGradient(x-r*.15,y-r*.15,0,x,y,r);gradient.addColorStop(0,'#35231fe8');gradient.addColorStop(.65,'#35231fd9');gradient.addColorStop(1,'#35231f00');ctx.fillStyle=gradient;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
     }
   }

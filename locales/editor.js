@@ -1,5 +1,10 @@
 for(const row of String.raw`
 저장 중…¦Saving…¦保存中…¦正在保存…¦Guardando…
+렌즈 크기¦Lens size¦レンズの大きさ¦美瞳大小¦Tamaño de lente
+서클렌즈처럼 눈동자를 크게 보이게 해요.¦Makes the iris look bigger, like circle lenses.¦サークルレンズのように黒目を大きく見せます。¦像美瞳一样让瞳孔看起来更大。¦Agranda el iris, como las lentillas circle.
+기본¦Default¦標準¦默认¦Normal
+색상표 펼치기 또는 접기¦Expand or collapse colors¦カラー一覧を開く・閉じる¦展开或收起色板¦Mostrar u ocultar colores
+위아래로 끌어서 색상표 크기 바꾸기¦Drag up or down to resize the colors¦上下にドラッグしてカラー一覧の大きさを変更¦上下拖动以调整色板大小¦Arrastra arriba o abajo para cambiar el tamaño
 보관함 보기¦View library¦ライブラリを見る¦查看收藏夹¦Ver biblioteca
 보관한 룩과 사진 보관 설정¦Kept looks and photo keeping¦保存したルックと写真の保存設定¦已保存的妆容和照片保存设置¦Looks guardados y opción de guardar fotos
 화색에 오신 걸¦Welcome to¦HWASAEKへ¦欢迎使用¦Te damos la bienvenida
@@ -10,7 +15,6 @@ for(const row of String.raw`
 사진의 조명과 원래 색상에 따라 결과가 달라질 수 있어요.¦Results vary with lighting and the original colors in your photo.¦写真の照明や元の色によって結果は変わります。¦效果可能因照片光线和原始颜色而异。¦El resultado varía según la luz y los colores originales de la foto.
 사진과 얼굴 분석은 기기 안에서만 처리하며 서버로 보내지 않아요.¦Photos and face analysis stay on your device and are not sent to our server.¦写真と顔の解析は端末内で行い、サーバーへ送信しません。¦照片和人脸分析仅在设备上处理，不会发送至服务器。¦Las fotos y el análisis facial se procesan en tu dispositivo, sin enviarse a nuestro servidor.
 확인하고 시작¦Let's start¦確認してはじめる¦开始体验¦Empezar
-화색 소개¦About HWASAEK¦HWASAEKについて¦关于 HWASAEK¦Acerca de HWASAEK
 켜 두면 다음에도 이 사진으로 이어서 할 수 있어요. 끄면 사진은 지우고 색 조합만 남겨요.¦Keep it on to continue with this photo next time. Turning it off deletes the photo and keeps only the colors.¦オンにすると次回もこの写真で続けられます。オフにすると写真を削除し、色の組み合わせだけ残します。¦开启后下次可继续使用这张照片。关闭后将删除照片，只保留颜色组合。¦Actívalo para seguir con esta foto la próxima vez. Al desactivarlo, se borra la foto y solo se guardan los colores.
 미리보기 사진과 함께 보관해요.¦Kept with a preview photo.¦プレビュー写真と一緒に保存します。¦连同预览照片一起保存。¦Se guarda con una foto de vista previa.
 보관한 사진으로 이어서 할 수 있어요¦You can continue with your kept photo¦保存した写真で続けられます¦可以用保存的照片继续¦Puedes seguir con tu foto guardada

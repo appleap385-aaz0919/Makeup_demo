@@ -123,12 +123,6 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   assert.equal(await idb('library'),null);assert.equal(await evaluate('HwasaekLooks.library.length'),0);
   await evaluate("document.getElementById('looks-back').click()");
 
-  // The back button shows the intro again; starting returns to the same edit.
-  const before=await evaluate('JSON.stringify(state)');
-  await evaluate("document.getElementById('home-button').click()");
-  await waitFor("document.getElementById('web-intro').open",5);
-  await evaluate("document.getElementById('web-intro-start').click()");
-  assert.equal(await evaluate('JSON.stringify(state)'),before,'Viewing the intro keeps the edit');
   // Editing after a reload dismisses the offer to continue. 'Delete all' removed the
   // session, so the current edit is saved first.
   await evaluate('HwasaekLooks.persistNow()');

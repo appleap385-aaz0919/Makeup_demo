@@ -153,11 +153,12 @@
   $('keep-prompt-yes').addEventListener('click', () => { $('keep-prompt').hidden = true; setKeepPhoto(true); notify('사진을 보관할게요. 보관함에서 언제든 끌 수 있어요.'); });
   $('keep-prompt-no').addEventListener('click', () => { $('keep-prompt').hidden = true; setKeepPhoto(false); });
 
+  // Text that is measured right away is translated first, so its width is final.
+  const tr = text => window.HwasaekI18n?.t ? window.HwasaekI18n.t(text) : text;
   // ---- Collecting looks to compare. ----
   function renderLooksChip() {
     const button = $('looks-button'), thumbs = $('looks-thumbs');
     button.hidden = !looks.length && !library.length;
-    $('looks-label').textContent = looks.length ? `담은 룩 ${looks.length}` : '보관함';
     thumbs.replaceChildren();
     for (const look of looks.slice(-2)) {
       const url = renderLook(look.state, 72, true);
@@ -166,7 +167,7 @@
     }
     thumbs.hidden = !thumbs.childElementCount;
     $('looks-button').setAttribute('aria-label', looks.length ? `담은 룩 ${looks.length}` : '보관함');
-    layoutBottomRow();
+    layoutOverlay();
   }
   // The center chip (whole face / original only) shares the bottom row with the looks
   // and add buttons. If they would touch, the looks button drops its words, and if that
@@ -175,15 +176,34 @@
   function layoutBottomRow() {
     const left = $('looks-button'), right = $('add-look'), label = $('looks-label');
     centerGroup.classList.remove('lifted'); left.classList.remove('compact');
-    label.textContent = looks.length ? `담은 룩 ${looks.length}` : '보관함';
+    label.textContent = tr(looks.length ? `담은 룩 ${looks.length}` : '보관함');
     if (![...centerGroup.children].some(child => !child.hidden)) return;
     const clash = (a, b) => { if (a.hidden || b.hidden) return false; const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return x.right > y.left - 6 && x.left < y.right + 6 && x.bottom > y.top && x.top < y.bottom; };
     if (looks.length && clash(left, centerGroup)) { left.classList.add('compact'); label.textContent = String(looks.length); }
     if (clash(left, centerGroup) || clash(right, centerGroup)) centerGroup.classList.add('lifted');
   }
-  new MutationObserver(() => layoutBottomRow()).observe(centerGroup, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
-  addEventListener('resize', () => layoutBottomRow());
-  document.addEventListener('hwasaek:languagechange', () => requestAnimationFrame(layoutBottomRow));
+  // Long labels (some languages) can make the looks and add buttons meet on narrow phones.
+  function fitLooksAndAdd() {
+    const left = $('looks-button'), right = $('add-look');
+    if (!looks.length || left.hidden || left.classList.contains('compact')) return;
+    const x = left.getBoundingClientRect(), y = right.getBoundingClientRect();
+    if (x.right > y.left - 6) { left.classList.add('compact'); $('looks-label').textContent = String(looks.length); }
+  }
+  // The photo tools on the right edge drop their captions when the photo area is too
+  // short for the full column above the add button.
+  const rail = document.querySelector('.overlay-top-right');
+  function fitRail() {
+    rail.classList.remove('compact');
+    if (!phoneLayout.matches) return;
+    const add = $('add-look').getBoundingClientRect();
+    if (rail.getBoundingClientRect().bottom > add.top - 6) rail.classList.add('compact');
+  }
+  function layoutOverlay() { layoutBottomRow(); fitLooksAndAdd(); fitRail(); }
+  new ResizeObserver(() => layoutOverlay()).observe(document.querySelector('.portrait-viewport'));
+  new MutationObserver(() => fitRail()).observe(rail, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => layoutOverlay()).observe(centerGroup, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  addEventListener('resize', () => layoutOverlay());
+  document.addEventListener('hwasaek:languagechange', () => requestAnimationFrame(layoutOverlay));
   $('add-look').addEventListener('click', () => {
     if (!canEdit()) return;
     if (!hasEdits(state)) { notify('색을 하나 이상 입힌 뒤에 담을 수 있어요.'); return; }
@@ -374,13 +394,12 @@
   let introClosed;
   const introDone = new Promise(resolve => { introClosed = resolve; });
   function showIntro() { if (!intro.open) intro.showModal(); $('web-intro-start').focus(); }
-  if (hostIntro) { intro.remove(); $('home-button').hidden = true; introClosed(); }
+  if (hostIntro) { intro.remove(); introClosed(); }
   else {
     intro.addEventListener('cancel', event => event.preventDefault());
     // Like an app launch, the intro opens once per visit (browser tab), not on every reload.
     intro.addEventListener('close', () => { try { sessionStorage.setItem(INTRO_KEY, 'seen'); } catch {} introClosed(); });
     $('web-intro-start').addEventListener('click', () => intro.close());
-    $('home-button').addEventListener('click', showIntro);
     let seen = false; try { seen = sessionStorage.getItem(INTRO_KEY) === 'seen'; } catch {}
     if (seen) introClosed(); else showIntro();
   }
