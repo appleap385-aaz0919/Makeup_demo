@@ -131,6 +131,13 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   await waitFor("typeof livePhoto!=='undefined'&&Boolean(livePhoto)&&photoAssessment?.status==='ready'",180);
   await evaluate("selectTab('lip');document.querySelectorAll('#quick-swatches .quick-swatch')[2].click()");
   assert.equal(await evaluate("document.getElementById('resume-prompt').hidden"),true,'Editing dismisses the offer to continue');
+  // My choices: counted from looks acted on (here, three saved photos with coral lips).
+  for(const i of [0,1,2]){await evaluate(`selectTab('lip');mutate(()=>{state.lip.color=lips.filter(c=>c.family==='코랄')[${i}];});document.getElementById('save-button').click()`);await waitFor('!savingImage',30);}
+  await evaluate("HwasaekLooks.openLooks('library')");
+  assert.equal(await evaluate("!document.getElementById('taste').hidden"),true,'My choices appear after three looks');
+  assert.match(await evaluate("document.getElementById('taste-list').innerText"),/립스틱\s+코랄\s+3\/3/,'Lips: coral, 3 of 3');
+  await shot('taste');
+  await evaluate("document.getElementById('looks-back').click()");
   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
   assert.deepEqual(errors,[]);
   console.log('PASS: collect and compare looks, keep in library, ask once to keep the photo, resume after reload, turn keeping off, clear all, intro once per visit.');

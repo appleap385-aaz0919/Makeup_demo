@@ -368,3 +368,16 @@ dialog:focus,dialog[tabindex]:focus-visible{outline:none}
 .hair-guide[hidden]{display:none}
 .hair-guide dl div{grid-template-columns:max-content 1fr;gap:12px}
 .hair-guide dt{white-space:nowrap}
+/* My choices: the most chosen family per part, counted on this device. */
+.taste{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:#f6f1fc}
+.taste h3{margin:0;font-size:15px;color:#5b21b6}
+.taste-lead{margin:2px 0 8px;font-size:12.5px;color:#6b6064}
+.taste-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.taste-list li{display:flex;align-items:center;gap:10px;font-size:14px}
+.taste-list i{width:18px;height:18px;border-radius:50%;flex-shrink:0;box-shadow:inset 0 0 0 1px #0001}
+.taste-part{min-width:5.5em;color:#5c5657}
+.taste-list strong{flex:1}
+.taste-count{color:#8a8183;font-size:12.5px;font-variant-numeric:tabular-nums}
+.taste-note{margin:10px 0 0;font-size:12px;color:#6b6064}
+.taste[hidden]{display:none}
+.empty-note{word-break:keep-all}

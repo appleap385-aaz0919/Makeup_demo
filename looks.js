@@ -158,6 +158,41 @@
 
   // Text that is measured right away is translated first, so its width is final.
   const tr = text => window.HwasaekI18n?.t ? window.HwasaekI18n.t(text) : text;
+  // ---- My choices: which color families the person keeps choosing. Counted only from
+  // looks they act on (collect, keep, save), on this device, and never judged. ----
+  let taste = { count: 0, keys: [], parts: {} };
+  const tasteParts = ['hair', 'lip', 'blush', 'eyes', 'foundation'];
+  const toneNames = { N: '뉴트럴', C: '쿨', W: '웜' };
+  function familyOf(part, color) { return part === 'hair' ? color.category : part === 'foundation' ? toneNames[color.tone] : color.family; }
+  async function recordTaste(s) {
+    const key = JSON.stringify(tasteParts.map(part => s[part]?.color?.hex || ''));
+    if (!s || key === JSON.stringify(tasteParts.map(() => '')) || taste.keys.includes(key)) return;
+    taste.keys = [...taste.keys, key].slice(-200); taste.count += 1;
+    for (const part of tasteParts) {
+      const color = s[part]?.color, family = color && familyOf(part, color); if (!family) continue;
+      const entry = taste.parts[part] ||= { total: 0, families: {}, colors: {} };
+      entry.total += 1; entry.families[family] = (entry.families[family] || 0) + 1;
+      entry.colors[color.name] = { hex: color.hex, family, n: (entry.colors[color.name]?.n || 0) + 1 };
+    }
+    await setItem('taste', taste);
+  }
+  function renderTaste() {
+    const box = $('taste'), list = $('taste-list'); list.replaceChildren();
+    for (const part of tasteParts) {
+      const entry = taste.parts[part]; if (!entry || entry.total < 2) continue;
+      const [family, k] = Object.entries(entry.families).sort((a, b) => b[1] - a[1])[0];
+      if (k < 2) continue;
+      const top = Object.entries(entry.colors).filter(([, c]) => c.family === family).sort((a, b) => b[1].n - a[1].n)[0];
+      const row = document.createElement('li');
+      const dot = document.createElement('i'); dot.style.background = top[1].hex; dot.setAttribute('aria-hidden', 'true');
+      const name = document.createElement('span'); name.className = 'taste-part'; name.textContent = partNames[part] === '헤어' ? '머리색' : partNames[part];
+      const value = document.createElement('strong'); value.textContent = family;
+      const count = document.createElement('span'); count.className = 'taste-count'; count.textContent = `${k}/${entry.total}`;
+      row.append(dot, name, value, count); list.append(row);
+    }
+    box.hidden = taste.count < 3 || !list.childElementCount;
+  }
+
   // ---- Collecting looks to compare. ----
   function renderLooksChip() {
     const button = $('looks-button'), thumbs = $('looks-thumbs');
@@ -213,7 +248,7 @@
     const key = JSON.stringify(state);
     if (looks.some(look => JSON.stringify(look.state) === key)) { notify('이미 담은 룩이에요.'); return; }
     if (looks.length >= MAX_LOOKS) { notify('4개까지 담을 수 있어요. 하나를 빼면 새로 담을 수 있어요.'); openLooks('current'); return; }
-    lookAddedOnPhoto = true;
+    lookAddedOnPhoto = true; recordTaste(clone(state));
     looks.push({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, state: clone(state) });
     renderLooksChip();
     notify(looks.length === 1 ? '룩을 담았어요. 2개 이상 담으면 나란히 비교할 수 있어요.' : '룩을 담았어요. 4개까지 담을 수 있어요.');
@@ -292,6 +327,7 @@
       row.append(preview, text, apply, remove); list.append(row);
     }
     $('library-empty').hidden = library.length > 0;
+    renderTaste();
     renderKeepSetting();
   }
   function renderKeepSetting() {
@@ -302,7 +338,8 @@
   $('clear-kept').addEventListener('click', async () => {
     if (!clearArmed) { clearArmed = setTimeout(() => { clearArmed = 0; $('clear-kept').textContent = '보관한 사진과 룩 모두 지우기'; }, 4000); $('clear-kept').textContent = '한 번 더 누르면 모두 지워요'; return; }
     clearTimeout(clearArmed); clearArmed = 0; $('clear-kept').textContent = '보관한 사진과 룩 모두 지우기';
-    library = []; await Promise.all([removeItem('library'), removeItem('session'), removeItem('photo')]);
+    library = []; taste = { count: 0, keys: [], parts: {} };
+    await Promise.all([removeItem('library'), removeItem('session'), removeItem('photo'), removeItem('taste')]);
     lastPersistKey = ''; photoSavedFor = -1;
     renderLibrary(); renderLooksChip(); notify('보관한 사진과 룩을 모두 지웠어요.');
   });
@@ -322,6 +359,7 @@
   $('keep-cancel').addEventListener('click', () => $('keep-dialog').close());
   $('keep-confirm').addEventListener('click', async () => {
     if (!keepTarget) return;
+    recordTaste(keepTarget);
     const withThumb = sampleMode || keepPhoto() === true;
     library.unshift({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: $('keep-name').value.trim() || lookName(keepTarget), state: keepTarget, thumb: withThumb ? renderLook(keepTarget, 200) : null, createdAt: Date.now() });
     keepTarget = null;
@@ -342,6 +380,7 @@
   $('save-button').addEventListener('click', () => { if ($('save-sheet').open) $('save-sheet').close(); });
   $('save-sheet-close').addEventListener('click', () => $('save-sheet').close());
   $('sheet-keep').addEventListener('click', () => openKeep(state));
+  $('save-button').addEventListener('click', () => { if (livePhoto) recordTaste(clone(state)); });
   $('sheet-library').addEventListener('click', () => { $('save-sheet').close(); openLooks('library'); });
   for (const id of ['save-sheet', 'keep-dialog', 'photo-menu']) $(id).addEventListener('click', event => { if (event.target === $(id)) $(id).close(); });
 
@@ -418,6 +457,7 @@
     });
   scriptsReady.then(() => new Promise(resolve => setTimeout(resolve, 0))).then(async () => {
     library = (await getItem('library')) || [];
+    taste = (await getItem('taste')) || taste;
     let session = await getItem('session');
     if (session && Date.now() - session.updatedAt > EXPIRE_MS && session.hasPhoto) {
       await removeItem('photo'); session = { ...session, hasPhoto: false, thumb: null }; await setItem('session', session);

@@ -180,6 +180,39 @@
   <string name="msg_19bedf4989ab" formatted="false">"No ad consent settings are available in your region."</string>
   <string name="msg_7446b9ceea4d" formatted="false">"Ad privacy choices"</string>
   <string name="msg_88daaeedfe4c" formatted="false">"Saving…"</string>
+  <string name="msg_bd3867052de3" formatted="false">"My choices"</string>
+  <string name="msg_479134f8a064" formatted="false">"The families you chose most"</string>
+  <string name="msg_823d0f48297c" formatted="false">"Counts only looks you added, kept or saved, on this device. Clearing the library clears this too."</string>
+  <string name="msg_e826ea42069f" formatted="false">"Dyeing to this color"</string>
+  <string name="msg_e8ce14d84450" formatted="false">"Lightness (level)"</string>
+  <string name="msg_b6e12923b3f6" formatted="false">"Bleaching from dark hair"</string>
+  <string name="msg_fe2984b0d216" formatted="false">"Fading"</string>
+  <string name="msg_6bcff46017d8" formatted="false">"This is a general guide. Results depend on your hair and the treatment, so ask your salon."</string>
+  <string name="msg_0764f371ef19" formatted="false">"base"</string>
+  <string name="msg_f2905d686282" formatted="false">"Not needed"</string>
+  <string name="msg_7cda911f242f" formatted="false">"Usually not needed"</string>
+  <string name="msg_31c14e97c9f1" formatted="false">"A lightening dye may be enough"</string>
+  <string name="msg_e67ddabde9cc" formatted="false">"None for a subtle tone; about once for a vivid one"</string>
+  <string name="msg_890c16d5a2e2" formatted="false">"May need 1–2 times"</string>
+  <string name="msg_f5e5c4e4bc53" formatted="false">"May need about once"</string>
+  <string name="msg_968865d297ae" formatted="false">"May need 2–3 times"</string>
+  <string name="msg_434dc55d6fc0" formatted="false">"May need 2 or more times"</string>
+  <string name="msg_be8643eed5aa" formatted="false">"May need about twice"</string>
+  <string name="msg_dc0fcb7ee73a" formatted="false">"May need 3 or more times"</string>
+  <string name="msg_c5d56b352f08" formatted="false">"Slow"</string>
+  <string name="msg_cd0d289925e7" formatted="false">"Average"</string>
+  <string name="msg_2a8f45e9c9f3" formatted="false">"Fast"</string>
+  <string name="msg_16b9939947aa" formatted="false">"Very fast"</string>
+  <string name="msg_9cc475f92dc6" formatted="false">"Fast (red tones come back)"</string>
+  <string name="msg_78329c8e8895" formatted="false">"Fast (yellow tones come back)"</string>
+  <string name="msg_26fc73c15f2b" formatted="false">"Makeup guides by occasion"</string>
+  <string name="msg_56c6fff4d842" formatted="false">"Wedding makeup"</string>
+  <string name="msg_9d02d2f7dda1" formatted="false">"Interview makeup"</string>
+  <string name="msg_c128347b5ab5" formatted="false">"Warm vs cool lips"</string>
+  <string name="msg_6a41c39ad011" formatted="false">"All guides"</string>
+  <string name="msg_d0528c32a495" formatted="false">"Looks on the card"</string>
+  <string name="msg_4955eef64af2" formatted="false">"Hair color on the card"</string>
+  <string name="msg_83da9030ac2a" formatted="false">"Choose at least 2."</string>
   <string name="msg_5087db04e9f7" formatted="false">"Save"</string>
   <string name="msg_9aee63bd0f69" formatted="false">"Send"</string>
   <string name="msg_afd4e83022a3" formatted="false">"Send the card?"</string>
@@ -579,7 +612,7 @@
   <string name="msg_8dc7f7ead442" formatted="false">"Selected photos and face, skin and hair analysis are processed on your device. HWASAEK does not upload photos or facial coordinates to a server, use them for identity recognition or authentication, or send face data to the advertising SDK. Photos are used in the editor. Only if you choose to keep them are your photo and edits stored on this device; kept photos are never sent to a server and are deleted after 30 days without use or when you delete them. Otherwise, editing references are released when you change photos or close the app. Only when you choose to share are the images or color links you make passed to the app or person you pick; they are not sent to a HWASAEK server. Look links contain no photo. Images you save remain in your photo library and you can delete them."</string>
   <string name="msg_33a2fa2c7a45" formatted="false">"2. Settings and permissions"</string>
   <string name="msg_50fd75b87ace" formatted="false">"Your chosen display language is also saved on your device and resets when app or site data is cleared."</string>
-  <string name="msg_00f60c9f9f66" formatted="false">"The onboarding preference is stored locally in your browser or app. Clearing site or app data removes it. Looks you keep, their preview images and the photo-keeping setting are also stored only on this device, and you can delete them in the library. The Android app reads only the photos you select through the system photo picker and saves requested results to Pictures/Hwasaek. It does not request contacts, microphone, location or full photo library access."</string>
+  <string name="msg_b7220fbd262d" formatted="false">"The onboarding preference is stored locally in your browser or app. Clearing site or app data removes it. Looks you keep, their preview images, the photo-keeping setting and your choice counts (color families of looks you add, keep or save) are also stored only on this device, and you can delete them in the library. The Android app reads only the photos you select through the system photo picker and saves requested results to Pictures/Hwasaek. It does not request contacts, microphone, location or full photo library access."</string>
   <string name="msg_050999c4de0a" formatted="false">"3. Ads and external services"</string>
   <string name="msg_51ec80d80e4b" formatted="false">"The Android app uses Google AdMob rewarded ads and the User Messaging Platform (UMP) for image saving. Ads are requested after any required consent process and eligibility check. Google\'s ad SDK may process IP addresses (which can estimate approximate location), device and advertising identifiers, ad interactions and app diagnostics for ad delivery, measurement and fraud prevention. This information may be sent to Google and other ad providers; photos themselves are not sent. Retention periods and processing locations depend on provider policies and settings."</string>
   <string name="msg_9ccf3f1d45b3" formatted="false">"For advertising details, see"</string>

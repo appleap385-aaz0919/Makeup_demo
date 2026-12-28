@@ -1,5 +1,8 @@
 for(const row of String.raw`
 저장 중…¦Saving…¦保存中…¦正在保存…¦Guardando…
+내 선택 경향¦My choices¦わたしの選択傾向¦我的选择倾向¦Mis elecciones
+가장 많이 고른 계열이에요¦The families you chose most¦いちばん多く選んだ系統です¦你最常选的色系¦Las familias que más elegiste
+담기, 보관, 저장한 룩만 세어 이 기기에서 계산해요. 보관함을 모두 지우면 함께 지워져요.¦Counts only looks you added, kept or saved, on this device. Clearing the library clears this too.¦追加・保存したルックだけを数え、この端末で計算します。ライブラリをすべて削除するとこれも消えます。¦只统计你收藏、保存过的妆容，并在本设备上计算。清空收藏夹时也会一并删除。¦Solo cuenta los looks que añadiste, guardaste o descargaste, en este dispositivo. Al vaciar la biblioteca también se borra.
 이 색으로 염색하려면¦Dyeing to this color¦この色に染めるには¦想染成这个颜色¦Para teñir de este color
 밝기(레벨)¦Lightness (level)¦明るさ（レベル）¦亮度（度数）¦Claridad (nivel)
 검은 머리에서 탈색¦Bleaching from dark hair¦黒髪からのブリーチ¦从黑发开始漂发¦Decoloración desde cabello oscuro

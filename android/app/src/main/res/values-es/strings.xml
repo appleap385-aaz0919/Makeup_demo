@@ -180,6 +180,39 @@
   <string name="msg_19bedf4989ab" formatted="false">"No hay opciones de consentimiento de anuncios en tu región."</string>
   <string name="msg_7446b9ceea4d" formatted="false">"Privacidad de anuncios"</string>
   <string name="msg_88daaeedfe4c" formatted="false">"Guardando…"</string>
+  <string name="msg_bd3867052de3" formatted="false">"Mis elecciones"</string>
+  <string name="msg_479134f8a064" formatted="false">"Las familias que más elegiste"</string>
+  <string name="msg_823d0f48297c" formatted="false">"Solo cuenta los looks que añadiste, guardaste o descargaste, en este dispositivo. Al vaciar la biblioteca también se borra."</string>
+  <string name="msg_e826ea42069f" formatted="false">"Para teñir de este color"</string>
+  <string name="msg_e8ce14d84450" formatted="false">"Claridad (nivel)"</string>
+  <string name="msg_b6e12923b3f6" formatted="false">"Decoloración desde cabello oscuro"</string>
+  <string name="msg_fe2984b0d216" formatted="false">"Desvanecimiento"</string>
+  <string name="msg_6bcff46017d8" formatted="false">"Es una guía general. Depende de tu cabello y del tratamiento; consulta en tu salón."</string>
+  <string name="msg_0764f371ef19" formatted="false">"base"</string>
+  <string name="msg_f2905d686282" formatted="false">"No hace falta"</string>
+  <string name="msg_7cda911f242f" formatted="false">"Normalmente no hace falta"</string>
+  <string name="msg_31c14e97c9f1" formatted="false">"Puede bastar un tinte aclarante"</string>
+  <string name="msg_e67ddabde9cc" formatted="false">"Para un tono sutil no; para uno intenso, una vez"</string>
+  <string name="msg_890c16d5a2e2" formatted="false">"Puede necesitar 1–2 veces"</string>
+  <string name="msg_f5e5c4e4bc53" formatted="false">"Puede necesitar una vez"</string>
+  <string name="msg_968865d297ae" formatted="false">"Puede necesitar 2–3 veces"</string>
+  <string name="msg_434dc55d6fc0" formatted="false">"Puede necesitar 2 o más veces"</string>
+  <string name="msg_be8643eed5aa" formatted="false">"Puede necesitar unas 2 veces"</string>
+  <string name="msg_dc0fcb7ee73a" formatted="false">"Puede necesitar 3 o más veces"</string>
+  <string name="msg_c5d56b352f08" formatted="false">"Lento"</string>
+  <string name="msg_cd0d289925e7" formatted="false">"Normal"</string>
+  <string name="msg_2a8f45e9c9f3" formatted="false">"Rápido"</string>
+  <string name="msg_16b9939947aa" formatted="false">"Muy rápido"</string>
+  <string name="msg_9cc475f92dc6" formatted="false">"Rápido (vuelven tonos rojizos)"</string>
+  <string name="msg_78329c8e8895" formatted="false">"Rápido (vuelven tonos amarillos)"</string>
+  <string name="msg_26fc73c15f2b" formatted="false">"Guías de maquillaje por ocasión"</string>
+  <string name="msg_56c6fff4d842" formatted="false">"Maquillaje de boda"</string>
+  <string name="msg_9d02d2f7dda1" formatted="false">"Maquillaje para entrevistas"</string>
+  <string name="msg_c128347b5ab5" formatted="false">"Labios cálidos y fríos"</string>
+  <string name="msg_6a41c39ad011" formatted="false">"Ver todas las guías"</string>
+  <string name="msg_d0528c32a495" formatted="false">"Looks en la tarjeta"</string>
+  <string name="msg_4955eef64af2" formatted="false">"Color de cabello en la tarjeta"</string>
+  <string name="msg_83da9030ac2a" formatted="false">"Elige al menos 2."</string>
   <string name="msg_5087db04e9f7" formatted="false">"Guardar"</string>
   <string name="msg_9aee63bd0f69" formatted="false">"Enviar"</string>
   <string name="msg_afd4e83022a3" formatted="false">"¿Enviar la tarjeta?"</string>
@@ -579,7 +612,7 @@
   <string name="msg_8dc7f7ead442" formatted="false">"Las fotos seleccionadas y el análisis del rostro, piel y cabello se procesan en tu dispositivo. HWASAEK no sube fotos ni coordenadas faciales a un servidor, no las usa para identificar o autenticar personas ni envía datos faciales al SDK de anuncios. Las fotos se usan en el editor. Solo si eliges guardarlas, la foto y la edición se almacenan en este dispositivo; las fotos guardadas nunca se envían a un servidor y se eliminan tras 30 días sin uso o cuando las borras. Si no, las referencias de edición se liberan al cambiar de foto o cerrar la app. Solo si eliges compartir, las imágenes o enlaces de colores que crees se pasan a la app o persona que elijas; no se envían a un servidor de HWASAEK. Los enlaces de looks no contienen fotos. Las imágenes guardadas permanecen en tu galería y puedes eliminarlas."</string>
   <string name="msg_33a2fa2c7a45" formatted="false">"2. Ajustes y permisos"</string>
   <string name="msg_50fd75b87ace" formatted="false">"El idioma elegido también se guarda en tu dispositivo y se restablece al borrar los datos de la app o del sitio."</string>
-  <string name="msg_00f60c9f9f66" formatted="false">"La preferencia de la guía inicial se almacena localmente. Al borrar los datos del sitio o la app, se elimina. Los looks que guardes, sus vistas previas y la opción de guardar fotos también se almacenan solo en este dispositivo y puedes borrarlos en la biblioteca. Android solo lee las fotos elegidas con el selector del sistema y guarda los resultados en Pictures/Hwasaek. No solicita acceso a contactos, micrófono, ubicación ni a toda la galería."</string>
+  <string name="msg_b7220fbd262d" formatted="false">"La preferencia de la guía inicial se almacena localmente. Al borrar los datos del sitio o la app, se elimina. Los looks que guardes, sus vistas previas, la opción de guardar fotos y tus elecciones (familias de color de los looks que añades, guardas o descargas) también se almacenan solo en este dispositivo y puedes borrarlos en la biblioteca. Android solo lee las fotos elegidas con el selector del sistema y guarda los resultados en Pictures/Hwasaek. No solicita acceso a contactos, micrófono, ubicación ni a toda la galería."</string>
   <string name="msg_050999c4de0a" formatted="false">"3. Anuncios y servicios externos"</string>
   <string name="msg_51ec80d80e4b" formatted="false">"La app Android usa anuncios con recompensa de Google AdMob y UMP para guardar imágenes. Los anuncios se solicitan tras el consentimiento necesario y la comprobación correspondiente. El SDK puede procesar la dirección IP (para estimar la ubicación aproximada), identificadores del dispositivo y publicidad, interacciones y diagnósticos para mostrar y medir anuncios y evitar fraude. Estos datos pueden enviarse a Google y otros proveedores; las fotos no se envían. La conservación y el lugar de tratamiento dependen de sus políticas y ajustes."</string>
   <string name="msg_9ccf3f1d45b3" formatted="false">"Para más información sobre anuncios, consulta"</string>
