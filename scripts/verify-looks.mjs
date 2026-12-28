@@ -136,6 +136,7 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   await evaluate("HwasaekLooks.openLooks('library')");
   assert.equal(await evaluate("!document.getElementById('taste').hidden"),true,'My choices appear after three looks');
   assert.match(await evaluate("document.getElementById('taste-list').innerText"),/립스틱\s+코랄\s+3\/3/,'Lips: coral, 3 of 3');
+  assert.equal(await evaluate("[...document.querySelectorAll('#taste-list li,#library-list li')].every(li=>getComputedStyle(li).marginTop==='0px')"),true,'Lists in the looks screen do not take the dialog list spacing');
   await shot('taste');
   await evaluate("document.getElementById('looks-back').click()");
   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
