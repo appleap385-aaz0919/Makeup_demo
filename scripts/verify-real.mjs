@@ -149,8 +149,8 @@ try {
     // Phones show the full eye menu in the expanded color sheet.
     await evaluate("setEditorView('colors');new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
     assert.equal(await evaluate("Array.from(document.querySelectorAll('[data-eye-tool]')).every(button=>{const r=button.getBoundingClientRect();return r.width>=44&&r.height>=44&&button.scrollWidth<=button.clientWidth})"),true,'All six eye tools retain accessible labels and targets');
-    assert(await evaluate("document.getElementById('save-button').getBoundingClientRect().height")>=44,'Save target is at least 44px');
-    const targets=await evaluate("Array.from(document.querySelectorAll('.photo-overlay button:not([hidden]),.header-actions button,#save-button')).filter(b=>b.getBoundingClientRect().width>0).map(b=>({id:b.id,width:b.getBoundingClientRect().width,height:b.getBoundingClientRect().height}))");
+    assert(await evaluate("document.getElementById('save-open').getBoundingClientRect().height")>=44,'Save target is at least 44px');
+    const targets=await evaluate("Array.from(document.querySelectorAll('.photo-overlay button:not([hidden]),.header-actions button,#save-open')).filter(b=>b.getBoundingClientRect().width>0).map(b=>({id:b.id,width:b.getBoundingClientRect().width,height:b.getBoundingClientRect().height}))");
     assert(targets.every(t=>t.width>=44&&t.height>=44),'Compare, undo, reset, photo tools and save meet 44px touch targets');console.log('Touch targets '+width+':',JSON.stringify(targets));
     for(const tool of ['brow','lashes']){
       await evaluate(`document.querySelector('[data-eye-tool=${tool}]').click()`);
@@ -163,7 +163,7 @@ try {
         assert.equal(await evaluate("document.getElementById('portrait-frame').getBoundingClientRect().top"),before,'Scrolling eye controls keeps the photo fixed');
         const tap=await evaluate("(()=>{const r=document.getElementById('lashes-intensity').getBoundingClientRect();return{x:r.left+r.width*.35,y:r.top+r.height/2}})()");
         await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...tap});await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...tap});
-        assert(await evaluate('state.eyes.lashesIntensity')<50,'A pointer tap on the lash slider changes intensity');
+        assert(await evaluate('state.eyes.lashesIntensity')<50,'A pointer tap on the lash slider changes intensity; top element: '+await evaluate(`(()=>{const e=document.elementFromPoint(${tap.x},${tap.y});return e&&(e.id||e.className)+' in '+(e.closest('[id]')?.id)})()`));
       }
     }
   }

@@ -7,7 +7,7 @@
   const help=document.getElementById('show-onboarding'),next=document.getElementById('onboarding-next'),back=document.getElementById('onboarding-back');
   const pages=[
     {title:'사진과 비교',items:[['#upload-button','사진 바꾸기','내 사진을 선택해 메이크업을 적용해요.'],['#compare-view','비교','구분선을 움직여 원본과 적용 후를 비교해요.']]},
-    {title:'메이크업과 저장',items:[['.tabs','편집 메뉴','피부·립스틱·블러셔·눈 화장·헤어를 골라 색상과 옵션을 조절해요.'],['#save-button','저장','완성한 결과를 사진으로 저장해요.']]},
+    {title:'메이크업과 저장',items:[['.tabs','편집 메뉴','피부·립스틱·블러셔·눈 화장·헤어를 골라 색상과 옵션을 조절해요.'],['#save-open','저장','완성한 결과를 사진으로 저장해요.']]},
     {title:'색상이 이상하게 보이나요?'}
   ];
   const inApp=Boolean(window.HwasaekApp?.isAndroid);

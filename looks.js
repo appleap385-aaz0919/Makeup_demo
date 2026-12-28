@@ -1,0 +1,386 @@
+'use strict';
+/* Looks you collect (담기), keep (보관함) and resume (이어서 하기).
+   Everything stays on this device. The photo is kept only after the user agrees. */
+(function () {
+  const MAX_LOOKS = 4, MAX_LIBRARY = 50, LETTERS = 'ABCD';
+  const KEEP_KEY = 'hwasaek.keepPhoto.v1', EXPIRE_MS = 30 * 24 * 60 * 60 * 1000;
+  const partLabels = { foundation: '피부', lip: '립', blush: '블러셔', eyes: '눈 화장', hair: '머리색' };
+  let looks = [];          // {id, state} for the current editing session
+  let library = [];        // {id, name, state, thumb, createdAt}
+  let selected = -1, pendingRestore = null, promptShown = false;
+  let persistTimer = 0, lastPersistKey = '', photoSavedFor = -1, clearArmed = 0;
+  // A fresh launch must not overwrite the previous session before the user acts.
+  let touched = false;
+  // The keep question waits for real work on the current photo.
+  let promptBaseline = 0, lookAddedOnPhoto = false, promptPhoto = -1;
+  const thumbCache = new Map();
+
+  // ---- Storage: IndexedDB when available, otherwise nothing is kept. ----
+  let dbPromise = null;
+  function openDb() {
+    dbPromise ??= new Promise(resolve => {
+      try {
+        const request = indexedDB.open('hwasaek', 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('kv');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = request.onblocked = () => resolve(null);
+      } catch { resolve(null); }
+    });
+    return dbPromise;
+  }
+  async function kv(mode, action) {
+    const db = await openDb();
+    if (!db) return undefined;
+    return new Promise(resolve => {
+      try {
+        const tx = db.transaction('kv', mode), request = action(tx.objectStore('kv'));
+        tx.oncomplete = () => resolve(request?.result);
+        tx.onerror = tx.onabort = () => resolve(undefined);
+      } catch { resolve(undefined); }
+    });
+  }
+  const getItem = key => kv('readonly', store => store.get(key));
+  const setItem = (key, value) => kv('readwrite', store => store.put(value, key));
+  const removeItem = key => kv('readwrite', store => store.delete(key));
+
+  function keepPhoto() { try { const v = localStorage.getItem(KEEP_KEY); return v === 'yes' ? true : v === 'no' ? false : null; } catch { return null; } }
+  function deviceWord() { return window.HwasaekApp?.isAndroid || window.HwasaekApp?.isToss || phoneLayout.matches ? '이 휴대폰' : '이 브라우저'; }
+  function hasEdits(s) { return Object.keys(initial).some(part => JSON.stringify(s[part]) !== JSON.stringify(initial[part])); }
+  function lookColors(s) {
+    const colors = [];
+    for (const part of ['hair', 'lip', 'eyes', 'blush', 'foundation']) if (s[part]?.color) colors.push({ part, name: s[part].color.name, hex: s[part].color.hex });
+    if (s.eyes?.liner) colors.push({ part: 'eyes', name: s.eyes.linerColor?.name, hex: s.eyes.linerColor?.hex });
+    return colors;
+  }
+  function lookName(s) { const names = lookColors(s).map(color => color.name); return names.length ? names.slice(0, 2).join(' · ') : '내 룩'; }
+  function dateText(time) { try { return new Date(time).toLocaleDateString(window.HwasaekI18n?.language || document.documentElement.lang || 'ko', { month: 'long', day: 'numeric' }); } catch { return ''; } }
+  function swatchRow(container, s) {
+    container.replaceChildren();
+    for (const color of lookColors(s).slice(0, 5)) {
+      const dot = document.createElement('span'); dot.className = 'look-dot'; dot.style.background = color.hex; container.append(dot);
+    }
+  }
+
+  // ---- Thumbnails come from the same renderer as the editor. ----
+  function renderLook(s, size) {
+    if (!livePhoto) return null;
+    const key = JSON.stringify([photoSequence, size, s]);
+    if (thumbCache.has(key)) return thumbCache.get(key);
+    let full = $('rendered-photo');
+    if (JSON.stringify(s) !== renderedStateKey) { full = document.createElement('canvas'); livePhoto.render(full, s); }
+    const ratio = Math.min(1, size / Math.max(full.width, full.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(full.width * ratio)); canvas.height = Math.max(1, Math.round(full.height * ratio));
+    canvas.getContext('2d').drawImage(full, 0, 0, canvas.width, canvas.height);
+    const url = canvas.toDataURL('image/jpeg', .85);
+    if (thumbCache.size > 40) thumbCache.clear();
+    thumbCache.set(key, url);
+    return url;
+  }
+  const canvasBlob = canvas => canvas.convertToBlob ? canvas.convertToBlob({ type: 'image/jpeg', quality: .92 }).catch(() => null)
+    : new Promise(resolve => { try { canvas.toBlob(resolve, 'image/jpeg', .92); } catch { resolve(null); } });
+
+  // ---- Resume data: state and looks always, the photo only when kept. ----
+  function schedulePersist(delay = 700) { clearTimeout(persistTimer); persistTimer = setTimeout(persist, delay); }
+  // Writes run one at a time, so a later call never skips an unfinished one.
+  let persistChain = Promise.resolve();
+  function persist() { persistChain = persistChain.then(writeSession, writeSession); return persistChain; }
+  async function writeSession() {
+    if (!livePhoto) return;
+    const keep = keepPhoto() === true;
+    const meaningful = hasEdits(state) || looks.length;
+    const key = JSON.stringify([sampleMode, keep, photoSequence, state, looks.map(look => look.state)]);
+    if (key === lastPersistKey) return;
+    lastPersistKey = key;
+    if (!meaningful) { if (!touched) return; await removeItem('session'); if (sampleMode || !keep) await removeItem('photo'); return; }
+    touched = true;
+    const withPhoto = !sampleMode && keep;
+    if (withPhoto && photoSavedFor !== photoSequence) {
+      const blob = await canvasBlob(livePhoto.base);
+      if (blob) { await setItem('photo', blob); photoSavedFor = photoSequence; }
+    }
+    if (!withPhoto) { await removeItem('photo'); photoSavedFor = -1; }
+    await setItem('session', {
+      updatedAt: Date.now(), sampleMode, hasPhoto: withPhoto, tab: activeTab,
+      state: clone(state), looks: looks.map(look => look.state),
+      thumb: sampleMode || withPhoto ? renderLook(state, 200) : null,
+    });
+  }
+  renderHooks.push(() => { if (livePhoto && !pendingRestore) schedulePersist(); maybeAskKeep(); });
+
+  // ---- Asking once whether to keep the photo. ----
+  function maybeAskKeep() {
+    if (promptShown || sampleMode || !livePhoto || keepPhoto() !== null) return;
+    if (promptPhoto !== photoSequence) { promptPhoto = photoSequence; promptBaseline = history.length; lookAddedOnPhoto = false; return; }
+    if (history.length - promptBaseline < 3 && !lookAddedOnPhoto) return;
+    promptShown = true;
+    $('keep-prompt-text').textContent = `이 사진을 ${deviceWord()}에만 보관해 둘게요. 서버로 보내지 않고, 언제든 지울 수 있어요.`;
+    $('keep-prompt').hidden = false; placeKeepPrompt();
+  }
+  function setKeepPhoto(value) {
+    try { localStorage.setItem(KEEP_KEY, value ? 'yes' : 'no'); } catch {}
+    lastPersistKey = '';
+    renderKeepSetting();
+    schedulePersist(0);
+  }
+  // The question floats over the bottom of the photo so the editing controls stay usable.
+  function placeKeepPrompt() {
+    const card = $('keep-prompt'); if (card.hidden) return;
+    const view = document.querySelector('.portrait-viewport').getBoundingClientRect();
+    card.style.left = Math.round(view.left + 12) + 'px';
+    card.style.width = Math.round(Math.min(440, view.width - 24)) + 'px';
+    card.style.bottom = Math.round(innerHeight - view.bottom + 12) + 'px';
+  }
+  // The photo area also changes size with the editor view, not only with the window.
+  new ResizeObserver(placeKeepPrompt).observe(document.querySelector('.portrait-viewport'));
+  addEventListener('resize', placeKeepPrompt);
+  $('keep-prompt-yes').addEventListener('click', () => { $('keep-prompt').hidden = true; setKeepPhoto(true); notify('사진을 보관할게요. 보관함에서 언제든 끌 수 있어요.'); });
+  $('keep-prompt-no').addEventListener('click', () => { $('keep-prompt').hidden = true; setKeepPhoto(false); });
+
+  // ---- Collecting looks to compare. ----
+  function renderLooksChip() {
+    const button = $('looks-button'), thumbs = $('looks-thumbs');
+    button.hidden = !looks.length && !library.length;
+    $('looks-label').textContent = looks.length ? `담은 룩 ${looks.length}` : '보관함';
+    thumbs.replaceChildren();
+    for (const look of looks.slice(-2)) {
+      const url = renderLook(look.state, 72);
+      if (!url) continue;
+      const image = document.createElement('img'); image.src = url; image.alt = ''; thumbs.append(image);
+    }
+    thumbs.hidden = !thumbs.childElementCount;
+  }
+  $('add-look').addEventListener('click', () => {
+    if (!canEdit()) return;
+    if (!hasEdits(state)) { notify('색을 하나 이상 입힌 뒤에 담을 수 있어요.'); return; }
+    const key = JSON.stringify(state);
+    if (looks.some(look => JSON.stringify(look.state) === key)) { notify('이미 담은 룩이에요.'); return; }
+    if (looks.length >= MAX_LOOKS) { notify('4개까지 담을 수 있어요. 하나를 빼면 새로 담을 수 있어요.'); openLooks('current'); return; }
+    lookAddedOnPhoto = true;
+    looks.push({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, state: clone(state) });
+    renderLooksChip();
+    notify(looks.length === 1 ? '룩을 담았어요. 2개 이상 담으면 나란히 비교할 수 있어요.' : '룩을 담았어요. 4개까지 담을 수 있어요.');
+    schedulePersist(); maybeAskKeep();
+  });
+  $('looks-button').addEventListener('click', () => openLooks(looks.length ? 'current' : 'library'));
+
+  // ---- The looks screen: current looks and the library. ----
+  function openLooks(tab) {
+    selected = looks.length === 1 ? 0 : -1;
+    showLooksTab(tab);
+    if (!$('looks-screen').open) $('looks-screen').showModal();
+  }
+  function showLooksTab(tab) {
+    const current = tab === 'current';
+    $('looks-tab-current').setAttribute('aria-selected', String(current));
+    $('looks-tab-library').setAttribute('aria-selected', String(!current));
+    $('looks-current').hidden = !current; $('looks-library').hidden = current;
+    if (current) renderLooksGrid(); else renderLibrary();
+  }
+  function differingParts() {
+    if (looks.length < 2) return [];
+    return Object.keys(partLabels).filter(part => new Set(looks.map(look => JSON.stringify(look.state[part]))).size > 1);
+  }
+  function renderLooksGrid() {
+    $('looks-count').textContent = looks.length; $('library-count').textContent = library.length;
+    const grid = $('looks-grid'); grid.replaceChildren();
+    grid.classList.toggle('single', looks.length === 1);
+    looks.forEach((look, i) => {
+      const tile = document.createElement('div'); tile.className = 'look-tile'; tile.setAttribute('aria-selected', String(i === selected));
+      const choose = document.createElement('button'); choose.className = 'look-choose'; choose.setAttribute('aria-pressed', String(i === selected));
+      choose.setAttribute('aria-label', `${LETTERS[i]} ${lookName(look.state)}`);
+      const image = document.createElement('img'); image.alt = ''; image.src = renderLook(look.state, 480) || '';
+      const caption = document.createElement('span'); caption.className = 'look-caption';
+      const letter = document.createElement('b'); letter.textContent = LETTERS[i];
+      caption.append(letter, document.createTextNode(` ${lookName(look.state)}`));
+      choose.append(image, caption);
+      choose.addEventListener('click', () => { selected = i; renderLooksGrid(); });
+      const remove = document.createElement('button'); remove.className = 'look-remove'; remove.setAttribute('aria-label', `${LETTERS[i]} 빼기`);
+      remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+      remove.addEventListener('click', () => { looks.splice(i, 1); if (selected >= looks.length) selected = looks.length - 1; renderLooksGrid(); renderLooksChip(); schedulePersist(); });
+      tile.append(choose, remove); grid.append(tile);
+    });
+    const parts = differingParts();
+    $('looks-diff').textContent = looks.length < 2 ? (looks.length ? '룩을 하나 더 담으면 나란히 비교할 수 있어요.' : '') : parts.length ? `다른 부위: ${parts.map(part => partLabels[part]).join(' · ')}` : '';
+    $('looks-empty').hidden = looks.length > 0;
+    $('looks-apply').disabled = $('looks-keep').disabled = selected < 0 || !looks[selected];
+  }
+  $('looks-tab-current').addEventListener('click', () => showLooksTab('current'));
+  $('looks-tab-library').addEventListener('click', () => showLooksTab('library'));
+  $('looks-back').addEventListener('click', () => $('looks-screen').close());
+  $('looks-apply').addEventListener('click', () => {
+    const look = looks[selected]; if (!look || !livePhoto) return;
+    remember(); state = clone(look.state); render();
+    $('looks-screen').close(); notify('이 룩으로 바꿨어요. 되돌리기로 돌아갈 수 있어요.');
+  });
+  $('looks-keep').addEventListener('click', () => { const look = looks[selected]; if (look) openKeep(look.state); });
+
+  function renderLibrary() {
+    $('looks-count').textContent = looks.length; $('library-count').textContent = library.length;
+    const list = $('library-list'); list.replaceChildren();
+    for (const item of library) {
+      const row = document.createElement('li'); row.className = 'library-item';
+      const preview = document.createElement('span'); preview.className = 'library-preview';
+      if (item.thumb) { const image = document.createElement('img'); image.src = item.thumb; image.alt = ''; preview.append(image); }
+      else { const dots = document.createElement('span'); dots.className = 'library-dots'; swatchRow(dots, item.state); preview.append(dots); }
+      const text = document.createElement('span'); text.className = 'library-text';
+      const name = document.createElement('strong'); name.textContent = item.name;
+      const meta = document.createElement('span'); meta.textContent = `${dateText(item.createdAt)} · ${item.thumb ? '사진 포함' : '색 조합만'}`;
+      text.append(name, meta);
+      const apply = document.createElement('button'); apply.className = 'text-button library-apply'; apply.textContent = '지금 사진에 입히기';
+      apply.addEventListener('click', () => { if (!livePhoto) { notify('사진을 확인하고 있어요. 잠시 기다려주세요.'); return; } remember(); state = clone(item.state); render(); $('looks-screen').close(); notify('보관한 룩을 입혔어요. 되돌리기로 돌아갈 수 있어요.'); });
+      const remove = document.createElement('button'); remove.className = 'look-remove library-remove'; remove.setAttribute('aria-label', `${item.name} 지우기`);
+      remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+      remove.addEventListener('click', async () => { library = library.filter(entry => entry.id !== item.id); await setItem('library', library); renderLibrary(); renderLooksChip(); });
+      row.append(preview, text, apply, remove); list.append(row);
+    }
+    $('library-empty').hidden = library.length > 0;
+    renderKeepSetting();
+  }
+  function renderKeepSetting() {
+    const keep = keepPhoto() === true;
+    $('keep-photo-switch').setAttribute('aria-checked', String(keep));
+    $('keep-setting-note').textContent = `다음에 이어서 볼 수 있게 사진을 ${deviceWord()}에만 보관해요.`;
+  }
+  $('keep-photo-switch').addEventListener('click', () => { const next = keepPhoto() !== true; setKeepPhoto(next); notify(next ? '사진을 보관할게요. 보관함에서 언제든 끌 수 있어요.' : '보관한 사진을 지웠어요. 앞으로 사진은 보관하지 않아요.'); });
+  $('clear-kept').addEventListener('click', async () => {
+    if (!clearArmed) { clearArmed = setTimeout(() => { clearArmed = 0; $('clear-kept').textContent = '보관한 사진과 룩 모두 지우기'; }, 4000); $('clear-kept').textContent = '한 번 더 누르면 모두 지워요'; return; }
+    clearTimeout(clearArmed); clearArmed = 0; $('clear-kept').textContent = '보관한 사진과 룩 모두 지우기';
+    library = []; await Promise.all([removeItem('library'), removeItem('session'), removeItem('photo')]);
+    lastPersistKey = ''; photoSavedFor = -1;
+    renderLibrary(); renderLooksChip(); notify('보관한 사진과 룩을 모두 지웠어요.');
+  });
+
+  // ---- Keeping a look in the library. ----
+  let keepTarget = null;
+  function openKeep(s) {
+    if (!livePhoto) return;
+    if (library.length >= MAX_LIBRARY) { notify('보관함에는 50개까지 넣을 수 있어요. 안 쓰는 룩을 지운 뒤 다시 넣어 주세요.'); return; }
+    keepTarget = clone(s);
+    $('keep-name').value = lookName(keepTarget);
+    $('keep-dialog-note').textContent = sampleMode || keepPhoto() === true ? `미리보기 사진과 함께 ${deviceWord()}에만 보관돼요.` : '사진 없이 색 조합만 보관해요.';
+    if ($('save-sheet').open) $('save-sheet').close();
+    $('keep-dialog').showModal();
+    $('keep-name').select();
+  }
+  $('keep-cancel').addEventListener('click', () => $('keep-dialog').close());
+  $('keep-confirm').addEventListener('click', async () => {
+    if (!keepTarget) return;
+    const withThumb = sampleMode || keepPhoto() === true;
+    library.unshift({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: $('keep-name').value.trim() || lookName(keepTarget), state: keepTarget, thumb: withThumb ? renderLook(keepTarget, 200) : null, createdAt: Date.now() });
+    keepTarget = null;
+    await setItem('library', library);
+    $('keep-dialog').close(); renderLooksChip();
+    if ($('looks-screen').open) renderLooksGrid();
+    notify('보관함에 넣었어요.');
+    maybeAskKeep();
+  });
+
+  // ---- Save sheet: saving the photo, keeping the look. ----
+  $('save-open').addEventListener('click', () => {
+    if ($('save-open').disabled) return;
+    $('save-sheet-note').hidden = !comparisonMode && !originalMode;
+    $('save-sheet-note').textContent = originalMode ? '원본 화면 그대로 저장해요.' : '비교 화면 그대로 저장해요.';
+    $('save-sheet').showModal();
+  });
+  $('save-button').addEventListener('click', () => { if ($('save-sheet').open) $('save-sheet').close(); });
+  $('save-sheet-close').addEventListener('click', () => $('save-sheet').close());
+  $('sheet-keep').addEventListener('click', () => openKeep(state));
+  for (const id of ['save-sheet', 'keep-dialog', 'photo-menu']) $(id).addEventListener('click', event => { if (event.target === $(id)) $(id).close(); });
+
+  // ---- Start screen and resuming. ----
+  async function showHome() {
+    await persist();
+    const session = await getItem('session');
+    renderResume(session);
+    if (!$('home-screen').open) $('home-screen').showModal();
+  }
+  function renderResume(session) {
+    const card = $('resume-card');
+    card.hidden = !session;
+    $('home-title').textContent = session ? '지난번에 고르던 룩이 있어요' : '어떤 색을 입혀 볼까요?';
+    if (!session) return;
+    $('resume-thumb').hidden = !session.thumb;
+    if (session.thumb) $('resume-thumb').src = session.thumb;
+    $('resume-meta').textContent = `${dateText(session.updatedAt)}${session.looks.length ? ` · 담은 룩 ${session.looks.length}` : ''}`;
+    $('resume-title').textContent = lookName(session.state);
+    swatchRow($('resume-swatches'), session.state);
+    $('resume-button').textContent = session.looks.length > 1 ? '담은 룩 이어서 비교하기' : '이어서 편집하기';
+    $('resume-photo-note').textContent = session.hasPhoto ? `사진은 ${deviceWord()}에만 있어요` : session.sampleMode ? '샘플 사진으로 편집했어요' : '사진은 보관하지 않았어요. 사진을 다시 고르면 같은 색을 입혀 볼 수 있어요.';
+    card.dataset.session = '1';
+  }
+  function startFresh() {
+    touched = true; looks = []; selected = -1; pendingRestore = null;
+    state = clone(initial); history = []; render(); renderLooksChip();
+  }
+  async function resume() {
+    const session = await getItem('session');
+    $('home-screen').close();
+    if (!session) return;
+    touched = true;
+    looks = session.looks.map((lookState, i) => ({ id: `r${i}`, state: lookState }));
+    pendingRestore = { state: session.state, tab: session.tab, openLooks: session.looks.length > 1 };
+    if (session.hasPhoto) {
+      const blob = await getItem('photo');
+      if (blob && await usePhotoFile(new File([blob], 'hwasaek-resume.jpg', { type: 'image/jpeg' }))) return;
+      notify('보관한 사진을 찾지 못했어요. 색 조합만 이어서 보여 드려요.');
+    } else if (!session.sampleMode) notify('사진은 보관하지 않았어요. 새 사진을 고르면 같은 색을 입혀 볼 수 있어요.');
+    // Without a kept photo, the same colors go on the photo already on screen.
+    if (livePhoto) applyPending();
+  }
+  function applyPending() {
+    const pending = pendingRestore; if (!pending || !livePhoto) return;
+    pendingRestore = null;
+    state = clone(pending.state); history = [];
+    if (pending.tab && pending.tab !== activeTab) selectTab(pending.tab); else render();
+    renderLooksChip();
+    if (pending.openLooks) openLooks('current');
+  }
+  document.addEventListener('hwasaek:photo', event => {
+    thumbCache.clear(); lastPersistKey = '';
+    if (!event.detail.ready) return;
+    if (pendingRestore) applyPending(); else renderLooksChip();
+  });
+  $('home-button').addEventListener('click', showHome);
+  $('home-library').addEventListener('click', () => { $('home-screen').close(); openLooks('library'); });
+  $('resume-button').addEventListener('click', resume);
+  $('resume-clear').addEventListener('click', async () => {
+    await Promise.all([removeItem('session'), removeItem('photo')]);
+    lastPersistKey = ''; photoSavedFor = -1; startFresh(); renderResume(null);
+    notify('지난 작업을 지웠어요.');
+  });
+  $('home-new-photo').addEventListener('click', () => { $('home-screen').close(); startFresh(); $('photo-input').click(); });
+  $('home-sample').addEventListener('click', () => { $('home-screen').close(); startFresh(); if (!sampleMode) $('return-sample').click(); });
+
+  // Returning visitors with something to continue see the start screen first.
+  // Wait for every script (language, onboarding) before deciding. Toss loads the
+  // scripts after DOMContentLoaded and signals when its intro has finished.
+  const scriptsReady = (window.HwasaekApp?.isToss && window.HwasaekApp.whenStarted)
+    || new Promise(resolve => {
+      // Deferred scripts run while readyState is already 'interactive', before DOMContentLoaded.
+      if (document.readyState === 'complete') { resolve(); return; }
+      document.addEventListener('DOMContentLoaded', resolve, { once: true }); addEventListener('load', resolve, { once: true });
+    });
+  scriptsReady.then(() => new Promise(resolve => setTimeout(resolve, 0))).then(async () => {
+    library = (await getItem('library')) || [];
+    let session = await getItem('session');
+    if (session && Date.now() - session.updatedAt > EXPIRE_MS && session.hasPhoto) {
+      await removeItem('photo'); session = { ...session, hasPhoto: false, thumb: null }; await setItem('session', session);
+    }
+    renderLooksChip();
+    if (!session && !library.length) return;
+    const show = () => { if (!document.querySelector('dialog[open]')) showHome(); };
+    const intro = $('toss-intro'), tour = $('onboarding-dialog');
+    if (intro?.open) intro.addEventListener('close', show, { once: true });
+    else if (tour?.open) tour.addEventListener('close', show, { once: true });
+    else show();
+  });
+
+  // Dates are formatted per language, so redraw them when the language changes.
+  document.addEventListener('hwasaek:languagechange', async () => {
+    renderLibrary();
+    if ($('home-screen').open) renderResume(await getItem('session'));
+  });
+
+  window.HwasaekLooks = { openLooks, showHome, get looks() { return looks; }, get library() { return library; }, persistNow: () => persist() };
+})();

@@ -27,6 +27,8 @@ let comparisonMode = false;
 let originalMode = false;
 let holdingOriginal = false;
 let photoZoom = null;
+// Other modules (looks.js) observe edits without changing this file's flow.
+const renderHooks = [];
 let photoUrl = 'assets/sample-portrait.png';
 let toastTimer;
 let livePhoto = null;
@@ -328,6 +330,7 @@ function render() {
   $('reset-all').disabled = !Object.keys(state).some(changedPart) || !editingReady;
   $('undo-button').disabled = history.length === 0 || !editingReady;
   $('save-button').disabled = savingImage || !editingReady;
+  $('save-open').disabled = savingImage || !editingReady;
   for (const button of document.querySelectorAll('[data-finish]')) {
     const selected = button.dataset.finish === state.lip.finish;
     button.classList.toggle('selected', selected);
@@ -360,6 +363,7 @@ function render() {
   if(unavailable&&livePhoto&&activeTab==='eyes'&&eyeTool==='brow')$('part-unavailable').textContent='눈썹의 명암을 충분히 확인하지 못했어요. 눈썹이 잘 보이는 사진을 선택해주세요.';
   renderMoleControls();
   renderQuick();
+  for(const hook of renderHooks)hook();
 }
 
 // Compact editor for phones: one row of choices, one row of colors and the main
@@ -631,13 +635,13 @@ $('photo-menu-close').addEventListener('click', () => $('photo-menu').close());
 const previewSection = document.querySelector('.preview-section');
 // Phones keep saving in the header; larger screens keep it under the palette.
 function syncLayout(){
-  const save=$('save-button'),target=phoneLayout.matches?$('header-actions'):document.querySelector('.editor-footer');
+  const save=$('save-open'),target=phoneLayout.matches?$('header-actions'):document.querySelector('.editor-footer');
   if(save.parentElement!==target)target.append(save);
   if(!savingImage)$('save-button-label').textContent=saveLabel();
   if(!phoneLayout.matches&&editorView!=='normal')setEditorView('normal');
   else if(photoZoom)autoZoom();
 }
-function saveLabel(){return phoneLayout.matches?'저장':'사진 저장';}
+function saveLabel(){return '사진 저장';}
 phoneLayout.addEventListener('change',syncLayout);
 syncLayout();
 document.body.dataset.editorView=editorView;
@@ -745,21 +749,22 @@ async function analyzeCurrentPhoto() {
     $('sample-badge').lastChild.textContent = `${label} · 분석 대기`;
   }
   render();
+  document.dispatchEvent(new CustomEvent('hwasaek:photo',{detail:{ready:Boolean(livePhoto),sequence}}));
 }
 $('retry-analysis').addEventListener('click',analyzeCurrentPhoto);
 $('choose-another-photo').addEventListener('click',()=>$('photo-input').click());
 $('use-sample-photo').addEventListener('click',()=>$('return-sample').click());
-$('photo-input').addEventListener('change', async event => {
+// Shared by the photo picker and by resuming a photo kept on this device.
+async function usePhotoFile(file) {
   const loadSequence = ++photoLoadSequence;
-  const file = event.target.files[0];
-  if (!file) return;
-  if (!['image/jpeg','image/png','image/webp'].includes(file.type)) { notify('JPG, PNG, WebP 사진을 선택해주세요.'); event.target.value = ''; return; }
-  if (file.size > 20 * 1024 * 1024) { notify('20MB 이하의 사진을 선택해주세요.'); event.target.value = ''; return; }
+  if (!file) return false;
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type)) { notify('JPG, PNG, WebP 사진을 선택해주세요.'); return false; }
+  if (file.size > 20 * 1024 * 1024) { notify('20MB 이하의 사진을 선택해주세요.'); return false; }
   const nextUrl = URL.createObjectURL(file);
   const image = new Image();
   image.src = nextUrl;
-  try { await image.decode(); } catch { URL.revokeObjectURL(nextUrl); notify('사진을 읽을 수 없어요. 다른 사진을 선택해주세요.'); event.target.value = ''; return; }
-  if(loadSequence !== photoLoadSequence) { URL.revokeObjectURL(nextUrl); return; }
+  try { await image.decode(); } catch { URL.revokeObjectURL(nextUrl); notify('사진을 읽을 수 없어요. 다른 사진을 선택해주세요.'); return false; }
+  if(loadSequence !== photoLoadSequence) { URL.revokeObjectURL(nextUrl); return false; }
   if (photoUrl?.startsWith('blob:')) URL.revokeObjectURL(photoUrl);
   clearMolesForNewPhoto();
   photoUrl = nextUrl;
@@ -771,6 +776,10 @@ $('photo-input').addEventListener('change', async event => {
   $('portrait-frame').classList.add('photo-mode');
   $('save-button').removeAttribute('title');
   analyzeCurrentPhoto();
+  return true;
+}
+$('photo-input').addEventListener('change', async event => {
+  await usePhotoFile(event.target.files[0]);
   event.target.value = '';
 });
 $('return-sample').addEventListener('click', () => {

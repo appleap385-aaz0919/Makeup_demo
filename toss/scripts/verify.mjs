@@ -37,9 +37,9 @@ try {
   assert.equal(await page.evaluate(() => { const line=$('split-line').getBoundingClientRect(), view=document.querySelector('.portrait-viewport').getBoundingClientRect(); return line.top <= view.top+1 && line.bottom >= view.bottom-1; }), true);
   await page.evaluate(() => { photoZoom.reset(); setEditorView('normal'); });
   const look = await page.evaluate(() => JSON.stringify(state));
-  await page.locator('#save-button').click(); await page.locator('.toss-export-dialog [value=cancel]').click();
+  await page.locator('#save-open').click();await page.locator('#save-button').click(); await page.locator('.toss-export-dialog [value=cancel]').click();
   await page.waitForFunction(() => !savingImage); assert.equal(await page.evaluate(() => __tossPreview.saves.length), 0);
-  await page.locator('#save-button').click();
+  await page.locator('#save-open').click();await page.locator('#save-button').click();
   await page.screenshot({ path: path.join(artifacts, 'save-confirm.png') });
   await page.locator('.toss-export-dialog [value=confirm]').click();
   await page.waitForFunction(() => __tossPreview.saves.length === 1 && !savingImage, null, { timeout: 30000 });
@@ -55,7 +55,7 @@ try {
   assert(pixels.width > 300 && pixels.height > 300); assert.equal(pixels.leftDifference, 0); assert(pixels.rightDifference > 100);
   assert.equal(await page.evaluate(() => JSON.stringify(state)), look);
   await page.evaluate(() => { __tossPreview.adCase='cancelled'; });
-  await page.locator('#save-button').click();await page.locator('.toss-export-dialog [value=confirm]').click();
+  await page.locator('#save-open').click();await page.locator('#save-button').click();await page.locator('.toss-export-dialog [value=confirm]').click();
   await page.waitForFunction(() => !savingImage);assert.equal(await page.evaluate(() => __tossPreview.saves.length), 1);
   assert.equal(await page.evaluate(() => JSON.stringify(state)), look, 'Ad cancellation retains edits');
   console.log('PASS: worker-generated PNG pixels, comparison export, confirmation cancel and early ad close (SDK fixtures)');
@@ -91,7 +91,7 @@ try {
   await page.goto('http://127.0.0.1:4174/?preview=1&adCase=no-fill');
   await page.locator('#toss-intro-start').click();
   await page.waitForFunction(() => typeof livePhoto!=='undefined' && Boolean(livePhoto),null,{timeout:180000});
-  await page.locator('#save-button').click();await page.locator('.toss-export-dialog [value=confirm]').click();
+  await page.locator('#save-open').click();await page.locator('#save-button').click();await page.locator('.toss-export-dialog [value=confirm]').click();
   await page.waitForFunction(() => __tossPreview.saves.length===1&&!savingImage,null,{timeout:30000});
   assert.equal(await page.evaluate(() => __tossPreview.events.length),0,'No show when there is no inventory');
   assert.equal(requests.length,0,'No photo upload/API POSTs');

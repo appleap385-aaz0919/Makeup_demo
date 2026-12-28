@@ -29,7 +29,8 @@ await browserTask(async({send,evaluate,navigate,pause,errors})=>{
     if(language!=='ko')assert.equal(untranslated.length,0,'Untranslated visible copy: '+JSON.stringify([...new Set(untranslated)]));
     await evaluate("activeTab='lip';render()");await pause(50);
     assert(await evaluate('document.documentElement.scrollWidth<=innerWidth'),'No page overflow');
-    assert(await evaluate("[...document.querySelectorAll('.header-actions button, .photo-overlay button:not([hidden])')].every(b=>b.getBoundingClientRect().right<=innerWidth)"),'Header actions fully visible');
+    const clipped=await evaluate("[...document.querySelectorAll('.header-actions button, .photo-overlay button:not([hidden])')].filter(b=>b.getBoundingClientRect().right>innerWidth).map(b=>b.id+':'+Math.round(b.getBoundingClientRect().right))");
+    assert.deepEqual(clipped,[],'Header actions fully visible');
     const before=await evaluate("livePhoto.base.toDataURL()");await evaluate(`HwasaekI18n.setLanguage(${JSON.stringify(language)})`);assert.equal(await evaluate('livePhoto.base.toDataURL()'),before,'Original pixels unchanged');
     await evaluate("document.getElementById('toast').classList.remove('visible')");
     await writeFile(`${out}/editor-${language}.png`,Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));

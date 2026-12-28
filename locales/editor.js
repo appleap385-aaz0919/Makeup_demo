@@ -1,5 +1,74 @@
 for(const row of String.raw`
 저장 중…¦Saving…¦保存中…¦正在保存…¦Guardando…
+처음 화면¦Start screen¦スタート画面¦开始页面¦Pantalla de inicio
+담은 룩¦Looks¦お気に入りルック¦已收集的妆容¦Looks guardados
+담기¦Add look¦ルックを追加¦收藏妆容¦Añadir look
+어떻게 남길까요?¦How would you like to keep it?¦どのように残しますか？¦想怎么保留？¦¿Cómo quieres guardarlo?
+비교 화면 그대로 저장해요.¦Saves the comparison view as shown.¦比較画面のまま保存します。¦按对比画面原样保存。¦Se guarda la vista de comparación tal cual.
+원본 화면 그대로 저장해요.¦Saves the original view as shown.¦元の写真の画面のまま保存します。¦按原图画面原样保存。¦Se guarda la vista original tal cual.
+지금 보이는 사진을 갤러리에 저장해요¦Saves the photo you see to your gallery¦今の写真をギャラリーに保存します¦把当前照片保存到相册¦Guarda la foto que ves en tu galería
+보관함에 넣기¦Keep in library¦ライブラリに保存¦存入收藏夹¦Guardar en la biblioteca
+다음에 이 룩을 다시 볼 수 있어요¦See this look again next time¦次回もこのルックを見られます¦下次还能再看这个妆容¦Podrás volver a ver este look
+이름¦Name¦名前¦名称¦Nombre
+보관하기¦Keep¦保存する¦保存¦Guardar
+편집으로 돌아가기¦Back to editing¦編集に戻る¦返回编辑¦Volver a editar
+룩 모아 보기¦Your looks¦ルック一覧¦妆容一览¦Tus looks
+룩 목록¦Look list¦ルックの一覧¦妆容列表¦Lista de looks
+보관함¦Library¦ライブラリ¦收藏夹¦Biblioteca
+마음에 드는 색을 입힌 뒤 '담기'를 누르면 여기에서 나란히 비교할 수 있어요.¦Try colors you like, then tap 'Add look' to compare them side by side here.¦好きな色を試して「ルックを追加」を押すと、ここで並べて比べられます。¦试好喜欢的颜色后点“收藏妆容”，即可在这里并排对比。¦Prueba los colores que te gusten y toca «Añadir look» para compararlos aquí.
+이 룩으로 정하기¦Use this look¦このルックにする¦就用这个妆容¦Usar este look
+마음에 드는 룩을 보관하면 여기에서 다시 볼 수 있어요.¦Looks you keep will appear here.¦保存したルックはここで見られます。¦保存的妆容会显示在这里。¦Los looks que guardes aparecerán aquí.
+사진 보관¦Keep photo¦写真の保存¦保存照片¦Guardar foto
+다음에 이어서 볼 수 있게 사진을 이 기기에만 보관해요.¦Keeps your photo only on this device so you can continue later.¦続きができるよう、写真をこの端末にだけ保存します。¦把照片只保存在本设备上，方便下次继续。¦Guarda tu foto solo en este dispositivo para continuar después.
+다음에 이어서 볼 수 있게 사진을 이 휴대폰에만 보관해요.¦Keeps your photo only on this phone so you can continue later.¦続きができるよう、写真をこのスマホにだけ保存します。¦把照片只保存在这部手机上，方便下次继续。¦Guarda tu foto solo en este teléfono para continuar después.
+다음에 이어서 볼 수 있게 사진을 이 브라우저에만 보관해요.¦Keeps your photo only in this browser so you can continue later.¦続きができるよう、写真をこのブラウザにだけ保存します。¦把照片只保存在本浏览器中，方便下次继续。¦Guarda tu foto solo en este navegador para continuar después.
+보관한 사진과 룩 모두 지우기¦Delete kept photo and looks¦保存した写真とルックをすべて削除¦删除保存的照片和妆容¦Borrar la foto y los looks guardados
+한 번 더 누르면 모두 지워요¦Tap again to delete everything¦もう一度押すとすべて削除します¦再点一次即全部删除¦Toca de nuevo para borrarlo todo
+보관한 사진과 룩을 모두 지웠어요.¦Deleted your kept photo and looks.¦保存した写真とルックをすべて削除しました。¦已删除保存的照片和妆容。¦Se borraron la foto y los looks guardados.
+어떤 색을 입혀 볼까요?¦Which colors would you like to try?¦どの色を試してみますか？¦想试试什么颜色？¦¿Qué colores quieres probar?
+지난번에 편집하던 사진¦The photo you were editing¦前回編集していた写真¦上次编辑的照片¦La foto que estabas editando
+지난번 작업¦Last session¦前回の作業¦上次的编辑¦Última sesión
+이어서 편집하기¦Continue editing¦続きから編集¦继续编辑¦Seguir editando
+사진은 이 기기에만 있어요¦Your photo stays on this device¦写真はこの端末にだけあります¦照片只保存在本设备上¦Tu foto solo está en este dispositivo
+사진은 이 휴대폰에만 있어요¦Your photo stays on this phone¦写真はこのスマホにだけあります¦照片只保存在这部手机上¦Tu foto solo está en este teléfono
+사진은 이 브라우저에만 있어요¦Your photo stays in this browser¦写真はこのブラウザにだけあります¦照片只保存在本浏览器中¦Tu foto solo está en este navegador
+지우기¦Delete¦削除¦删除¦Borrar
+새 사진으로 시작하기¦Start with a new photo¦新しい写真ではじめる¦用新照片开始¦Empezar con una foto nueva
+샘플 사진으로 해 보기¦Try the sample photo¦サンプル写真で試す¦用示例照片试试¦Probar con la foto de ejemplo
+다음에 이어서 볼까요?¦Continue next time?¦次回も続きを見ますか？¦下次接着看吗？¦¿Continuar la próxima vez?
+이 사진을 이 기기에만 보관해 둘게요. 서버로 보내지 않고, 언제든 지울 수 있어요.¦We'll keep this photo only on this device. It's never sent to a server, and you can delete it anytime.¦この写真はこの端末にだけ保存します。サーバーには送らず、いつでも削除できます。¦这张照片只保存在本设备上，不会发送到服务器，随时可以删除。¦Guardaremos esta foto solo en este dispositivo. No se envía a ningún servidor y puedes borrarla cuando quieras.
+이 사진을 이 휴대폰에만 보관해 둘게요. 서버로 보내지 않고, 언제든 지울 수 있어요.¦We'll keep this photo only on this phone. It's never sent to a server, and you can delete it anytime.¦この写真はこのスマホにだけ保存します。サーバーには送らず、いつでも削除できます。¦这张照片只保存在这部手机上，不会发送到服务器，随时可以删除。¦Guardaremos esta foto solo en este teléfono. No se envía a ningún servidor y puedes borrarla cuando quieras.
+이 사진을 이 브라우저에만 보관해 둘게요. 서버로 보내지 않고, 언제든 지울 수 있어요.¦We'll keep this photo only in this browser. It's never sent to a server, and you can delete it anytime.¦この写真はこのブラウザにだけ保存します。サーバーには送らず、いつでも削除できます。¦这张照片只保存在本浏览器中，不会发送到服务器，随时可以删除。¦Guardaremos esta foto solo en este navegador. No se envía a ningún servidor y puedes borrarla cuando quieras.
+사진을 보관할게요. 보관함에서 언제든 끌 수 있어요.¦Your photo will be kept. You can turn this off anytime in the library.¦写真を保存します。ライブラリでいつでもオフにできます。¦将保存照片，可随时在收藏夹中关闭。¦Guardaremos tu foto. Puedes desactivarlo cuando quieras en la biblioteca.
+보관한 사진을 지웠어요. 앞으로 사진은 보관하지 않아요.¦Deleted the kept photo. Photos won't be kept from now on.¦保存した写真を削除しました。今後は写真を保存しません。¦已删除保存的照片，今后不再保存照片。¦Se borró la foto guardada. Ya no se guardarán fotos.
+색을 하나 이상 입힌 뒤에 담을 수 있어요.¦Try at least one color before adding a look.¦色を1つ以上試してから追加できます。¦至少试一种颜色后才能收藏。¦Prueba al menos un color antes de añadir un look.
+이미 담은 룩이에요.¦You've already added this look.¦すでに追加したルックです。¦这个妆容已经收藏过了。¦Ya añadiste este look.
+4개까지 담을 수 있어요. 하나를 빼면 새로 담을 수 있어요.¦You can add up to 4 looks. Remove one to add another.¦4つまで追加できます。1つ外すと新しく追加できます。¦最多可收藏4个，移除一个后才能再收藏。¦Puedes añadir hasta 4 looks. Quita uno para añadir otro.
+룩을 담았어요. 2개 이상 담으면 나란히 비교할 수 있어요.¦Look added. Add 2 or more to compare them side by side.¦ルックを追加しました。2つ以上で並べて比べられます。¦已收藏妆容，收藏2个以上即可并排对比。¦Look añadido. Añade 2 o más para compararlos.
+룩을 담았어요. 4개까지 담을 수 있어요.¦Look added. You can add up to 4.¦ルックを追加しました。4つまで追加できます。¦已收藏妆容，最多可收藏4个。¦Look añadido. Puedes añadir hasta 4.
+빼기¦Remove¦外す¦移除¦Quitar
+룩을 하나 더 담으면 나란히 비교할 수 있어요.¦Add one more look to compare them side by side.¦もう1つ追加すると並べて比べられます。¦再收藏一个即可并排对比。¦Añade un look más para compararlos.
+다른 부위:¦Differs in:¦違う部分：¦不同部位：¦Cambia en:
+립¦Lips¦リップ¦唇部¦Labios
+머리색¦Hair color¦髪色¦发色¦Color de cabello
+이 룩으로 바꿨어요. 되돌리기로 돌아갈 수 있어요.¦Switched to this look. Undo takes you back.¦このルックに切り替えました。元に戻すで戻れます。¦已换成这个妆容，点撤销可返回。¦Cambiaste a este look. Deshacer te devuelve.
+사진 포함¦With photo¦写真あり¦含照片¦Con foto
+색 조합만¦Colors only¦色の組み合わせのみ¦仅颜色组合¦Solo colores
+지금 사진에 입히기¦Try on this photo¦今の写真で試す¦应用到当前照片¦Probar en esta foto
+보관한 룩을 입혔어요. 되돌리기로 돌아갈 수 있어요.¦Applied your kept look. Undo takes you back.¦保存したルックを適用しました。元に戻すで戻れます。¦已应用保存的妆容，点撤销可返回。¦Se aplicó tu look guardado. Deshacer te devuelve.
+보관함에는 50개까지 넣을 수 있어요. 안 쓰는 룩을 지운 뒤 다시 넣어 주세요.¦The library holds up to 50 looks. Delete one you don't use, then try again.¦ライブラリは50個まで保存できます。使わないルックを削除してから保存してください。¦收藏夹最多保存50个，请删除不用的妆容后再保存。¦La biblioteca admite hasta 50 looks. Borra uno que no uses e inténtalo de nuevo.
+미리보기 사진과 함께 이 휴대폰에만 보관돼요.¦Kept only on this phone, with a preview photo.¦プレビュー写真と一緒にこのスマホにだけ保存されます。¦会连同预览照片只保存在这部手机上。¦Se guarda solo en este teléfono, con una foto de vista previa.
+미리보기 사진과 함께 이 브라우저에만 보관돼요.¦Kept only in this browser, with a preview photo.¦プレビュー写真と一緒にこのブラウザにだけ保存されます。¦会连同预览照片只保存在本浏览器中。¦Se guarda solo en este navegador, con una foto de vista previa.
+사진 없이 색 조합만 보관해요.¦Only the colors are kept, without a photo.¦写真なしで色の組み合わせだけ保存します。¦只保存颜色组合，不含照片。¦Solo se guardan los colores, sin foto.
+보관함에 넣었어요.¦Kept in your library.¦ライブラリに保存しました。¦已存入收藏夹。¦Guardado en tu biblioteca.
+지난번에 고르던 룩이 있어요¦You have a look in progress¦前回選んでいたルックがあります¦有上次正在挑选的妆容¦Tienes un look pendiente
+내 룩¦My look¦マイルック¦我的妆容¦Mi look
+담은 룩 이어서 비교하기¦Keep comparing your looks¦ルックの比較を続ける¦继续对比妆容¦Seguir comparando looks
+샘플 사진으로 편집했어요¦Edited on the sample photo¦サンプル写真で編集しました¦在示例照片上编辑过¦Editado en la foto de ejemplo
+사진은 보관하지 않았어요. 사진을 다시 고르면 같은 색을 입혀 볼 수 있어요.¦The photo wasn't kept. Choose a photo again to try the same colors.¦写真は保存していません。写真を選び直すと同じ色を試せます。¦没有保存照片，重新选择照片即可试同样的颜色。¦La foto no se guardó. Elige una foto de nuevo para probar los mismos colores.
+보관한 사진을 찾지 못했어요. 색 조합만 이어서 보여 드려요.¦Couldn't find the kept photo. Showing the colors only.¦保存した写真が見つかりませんでした。色の組み合わせだけ表示します。¦找不到保存的照片，仅显示颜色组合。¦No se encontró la foto guardada. Mostramos solo los colores.
+사진은 보관하지 않았어요. 새 사진을 고르면 같은 색을 입혀 볼 수 있어요.¦The photo wasn't kept. Choose a new photo to try the same colors.¦写真は保存していません。新しい写真を選ぶと同じ色を試せます。¦没有保存照片，选择新照片即可试同样的颜色。¦La foto no se guardó. Elige una foto nueva para probar los mismos colores.
+지난 작업을 지웠어요.¦Deleted your last session.¦前回の作業を削除しました。¦已删除上次的编辑。¦Se borró tu última sesión.
 되돌리기¦Undo¦元に戻す¦撤销¦Deshacer
 직전 변경 되돌리기¦Undo last change¦直前の変更を元に戻す¦撤销上一次更改¦Deshacer el último cambio
 모두 지우기¦Clear all¦すべて消す¦全部清除¦Borrar todo

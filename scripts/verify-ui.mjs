@@ -231,7 +231,7 @@ try {
   for(const width of [1440,1024,900,820,768,601,600,390,320]){
     await send('Emulation.setDeviceMetricsOverride',{width,height:width>800?1100:844,deviceScaleFactor:1,mobile:width<1100});
     await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
-    const placement=await evaluate("(()=>{const frame=document.getElementById('portrait-frame').getBoundingClientRect(),inside=id=>{const r=document.getElementById(id).getBoundingClientRect();return r.left>=frame.left-1&&r.right<=frame.right+1&&r.top>=frame.top-1&&r.bottom<=frame.bottom+1};const left=document.querySelector('.overlay-top-left').getBoundingClientRect(),right=document.querySelector('.overlay-top-right').getBoundingClientRect();return{photoTools:inside('upload-button')&&inside('compare-view'),separate:left.right<=right.left,unique:document.querySelectorAll('#upload-button').length===1&&document.querySelectorAll('#save-button').length===1,save:document.getElementById('save-button').parentElement.id||document.getElementById('save-button').parentElement.className,undoInHeader:Boolean(document.getElementById('undo-button').closest('.header'))}})()");
+    const placement=await evaluate("(()=>{const frame=document.getElementById('portrait-frame').getBoundingClientRect(),inside=id=>{const r=document.getElementById(id).getBoundingClientRect();return r.left>=frame.left-1&&r.right<=frame.right+1&&r.top>=frame.top-1&&r.bottom<=frame.bottom+1};const left=document.querySelector('.overlay-top-left').getBoundingClientRect(),right=document.querySelector('.overlay-top-right').getBoundingClientRect();return{photoTools:inside('upload-button')&&inside('compare-view'),separate:left.right<=right.left,unique:document.querySelectorAll('#upload-button').length===1&&document.querySelectorAll('#save-button').length===1&&document.querySelectorAll('#save-open').length===1,save:document.getElementById('save-open').parentElement.id||document.getElementById('save-open').parentElement.className,undoInHeader:Boolean(document.getElementById('undo-button').closest('.header'))}})()");
     assert(placement.photoTools,'Photo tools sit on the photo at every width');
     assert(placement.separate,'Left and right photo tools never overlap');
     assert(placement.unique,'Moving controls never creates duplicate buttons');
@@ -256,7 +256,7 @@ try {
   await checkZoom('desktop-zoom');
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await evaluate("setEditorView('normal');new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))");
-  assert.equal(await evaluate("Boolean(document.querySelector('.header #save-button'))&&!document.getElementById('photo-dialog')&&!document.getElementById('photo-size-button')"),true,'Phones save from the header; the separate photo window is gone');
+  assert.equal(await evaluate("Boolean(document.querySelector('.header #save-open'))&&!document.getElementById('photo-dialog')&&!document.getElementById('photo-size-button')"),true,'Phones save from the header; the separate photo window is gone');
   const photoHeight=await evaluate("document.getElementById('portrait-frame').getBoundingClientRect().height");
   assert(photoHeight>=innerHeightOf(844)*.55,'The photo uses most of a phone screen: '+photoHeight);
   assert.equal(await evaluate("!document.getElementById('quick-bar').hidden&&getComputedStyle(document.getElementById('editor-panel')).display==='none'"),true,'Phones start with the one-row quick bar');
