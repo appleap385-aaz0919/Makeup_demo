@@ -386,3 +386,17 @@ dialog:focus,dialog[tabindex]:focus-visible{outline:none}
 .taste-list li,.library-list li,.card-pick-options li{margin:0;padding-left:0;color:inherit;font-size:inherit}
 .taste-list li{font-size:14px}
 .tab-lead{margin:0;font-size:13px;line-height:1.5;color:#6b6064;word-break:keep-all}
+
+/* Desktop: the whole photo, with 담기 and 담은 룩 on it, fits the first screen.
+   Short windows get a shorter heading; the photo takes the height left under it
+   and stays in view while the palette column scrolls. */
+@media(min-width:801px){
+  .preview-section{position:sticky;top:16px}
+  /* The photo now reaches the bottom of the window, so messages appear at the top instead of over 담기. */
+  .toast{top:24px;bottom:auto;transform:translate(-50%,-20px)}
+  .portrait-viewport{width:min(100%,max(420px,calc(100dvh - 240px)));margin:0 auto}
+}
+@media(min-width:801px) and (max-height:1000px){
+  .intro{padding:22px 0 20px}
+  .intro .eyebrow{display:none}
+}
