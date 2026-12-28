@@ -180,6 +180,8 @@
   <string name="msg_19bedf4989ab" formatted="false">"当前地区没有可更改的广告同意选项。"</string>
   <string name="msg_7446b9ceea4d" formatted="false">"广告隐私选项"</string>
   <string name="msg_88daaeedfe4c" formatted="false">"正在保存…"</string>
+  <string name="msg_e028e304cede" formatted="false">"正在对比的妆容，最多4个。"</string>
+  <string name="msg_5d80ba0a2e2f" formatted="false">"长期保留的妆容，删除前会一直保存在本设备上。"</string>
   <string name="msg_bd3867052de3" formatted="false">"我的选择倾向"</string>
   <string name="msg_479134f8a064" formatted="false">"你最常选的色系"</string>
   <string name="msg_823d0f48297c" formatted="false">"只统计你收藏、保存过的妆容，并在本设备上计算。清空收藏夹时也会一并删除。"</string>

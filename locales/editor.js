@@ -1,5 +1,7 @@
 for(const row of String.raw`
 저장 중…¦Saving…¦保存中…¦正在保存…¦Guardando…
+지금 비교 중인 룩이에요. 최대 4개까지 담을 수 있어요.¦Looks you're comparing now. Up to 4.¦いま比べているルックです。最大4つまで追加できます。¦正在对比的妆容，最多4个。¦Looks que comparas ahora. Hasta 4.
+오래 남겨 둘 룩이에요. 지우기 전까지 이 기기에 있어요.¦Looks to keep. They stay on this device until you delete them.¦長く残しておくルックです。削除するまでこの端末に残ります。¦长期保留的妆容，删除前会一直保存在本设备上。¦Looks para conservar. Se quedan en este dispositivo hasta que los borres.
 내 선택 경향¦My choices¦わたしの選択傾向¦我的选择倾向¦Mis elecciones
 가장 많이 고른 계열이에요¦The families you chose most¦いちばん多く選んだ系統です¦你最常选的色系¦Las familias que más elegiste
 담기, 보관, 저장한 룩만 세어 이 기기에서 계산해요. 보관함을 모두 지우면 함께 지워져요.¦Counts only looks you added, kept or saved, on this device. Clearing the library clears this too.¦追加・保存したルックだけを数え、この端末で計算します。ライブラリをすべて削除するとこれも消えます。¦只统计你收藏、保存过的妆容，并在本设备上计算。清空收藏夹时也会一并删除。¦Solo cuenta los looks que añadiste, guardaste o descargaste, en este dispositivo. Al vaciar la biblioteca también se borra.

@@ -180,6 +180,8 @@
   <string name="msg_19bedf4989ab" formatted="false">"現在の地域で変更できる広告同意項目はありません。"</string>
   <string name="msg_7446b9ceea4d" formatted="false">"広告のプライバシー設定"</string>
   <string name="msg_88daaeedfe4c" formatted="false">"保存中…"</string>
+  <string name="msg_e028e304cede" formatted="false">"いま比べているルックです。最大4つまで追加できます。"</string>
+  <string name="msg_5d80ba0a2e2f" formatted="false">"長く残しておくルックです。削除するまでこの端末に残ります。"</string>
   <string name="msg_bd3867052de3" formatted="false">"わたしの選択傾向"</string>
   <string name="msg_479134f8a064" formatted="false">"いちばん多く選んだ系統です"</string>
   <string name="msg_823d0f48297c" formatted="false">"追加・保存したルックだけを数え、この端末で計算します。ライブラリをすべて削除するとこれも消えます。"</string>

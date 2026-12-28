@@ -385,3 +385,4 @@ dialog:focus,dialog[tabindex]:focus-visible{outline:none}
    looks screen set their own spacing. */
 .taste-list li,.library-list li,.card-pick-options li{margin:0;padding-left:0;color:inherit;font-size:inherit}
 .taste-list li{font-size:14px}
+.tab-lead{margin:0;font-size:13px;line-height:1.5;color:#6b6064;word-break:keep-all}

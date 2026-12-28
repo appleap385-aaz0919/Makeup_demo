@@ -180,6 +180,8 @@
   <string name="msg_19bedf4989ab" formatted="false">"No ad consent settings are available in your region."</string>
   <string name="msg_7446b9ceea4d" formatted="false">"Ad privacy choices"</string>
   <string name="msg_88daaeedfe4c" formatted="false">"Saving…"</string>
+  <string name="msg_e028e304cede" formatted="false">"Looks you\'re comparing now. Up to 4."</string>
+  <string name="msg_5d80ba0a2e2f" formatted="false">"Looks to keep. They stay on this device until you delete them."</string>
   <string name="msg_bd3867052de3" formatted="false">"My choices"</string>
   <string name="msg_479134f8a064" formatted="false">"The families you chose most"</string>
   <string name="msg_823d0f48297c" formatted="false">"Counts only looks you added, kept or saved, on this device. Clearing the library clears this too."</string>

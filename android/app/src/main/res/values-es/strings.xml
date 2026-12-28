@@ -180,6 +180,8 @@
   <string name="msg_19bedf4989ab" formatted="false">"No hay opciones de consentimiento de anuncios en tu región."</string>
   <string name="msg_7446b9ceea4d" formatted="false">"Privacidad de anuncios"</string>
   <string name="msg_88daaeedfe4c" formatted="false">"Guardando…"</string>
+  <string name="msg_e028e304cede" formatted="false">"Looks que comparas ahora. Hasta 4."</string>
+  <string name="msg_5d80ba0a2e2f" formatted="false">"Looks para conservar. Se quedan en este dispositivo hasta que los borres."</string>
   <string name="msg_bd3867052de3" formatted="false">"Mis elecciones"</string>
   <string name="msg_479134f8a064" formatted="false">"Las familias que más elegiste"</string>
   <string name="msg_823d0f48297c" formatted="false">"Solo cuenta los looks que añadiste, guardaste o descargaste, en este dispositivo. Al vaciar la biblioteca también se borra."</string>
