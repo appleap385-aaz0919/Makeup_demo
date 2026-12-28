@@ -1,5 +1,7 @@
 for(const row of String.raw`
 저장 중…¦Saving…¦保存中…¦正在保存…¦Guardando…
+이미지를 저장해 메신저로 보내면 친구가 답장으로 골라 줄 수 있어요.¦Save the image and send it in a chat; friends can reply with their pick.¦画像を保存してメッセンジャーで送ると、友だちが返信で選んでくれます。¦保存图片并通过聊天发送，朋友就能回复选择。¦Guarda la imagen y envíala por chat; tus amigos podrán responder con su elección.
+이미지를 저장해 두고 미용실에서 보여 주세요.¦Save the image and show it at the salon.¦画像を保存して美容室で見せてください。¦保存图片后在美发店出示。¦Guarda la imagen y muéstrala en el salón.
 공유 창에서 '이미지 저장'을 누르면 사진 앱에 저장돼요.¦Tap “Save image” in the share sheet to put it in your photos.¦共有メニューで「画像を保存」を押すと写真アプリに保存されます。¦在分享面板中点“存储图像”即可保存到相册。¦Toca «Guardar imagen» en el menú de compartir para guardarla en tus fotos.
 공유 창에서 '이미지 저장'을 누르면 사진 앱에 저장돼요¦Tap “Save image” in the share sheet to put it in your photos¦共有メニューで「画像を保存」を押すと写真アプリに保存されます¦在分享面板中点“存储图像”即可保存到相册¦Toca «Guardar imagen» en el menú de compartir para guardarla en tus fotos
 아래 버튼을 누르면 공유 창이 열려요.¦The button below opens the share sheet.¦下のボタンを押すと共有メニューが開きます。¦点击下方按钮打开分享面板。¦El botón de abajo abre el menú de compartir.

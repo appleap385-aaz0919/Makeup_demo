@@ -231,9 +231,13 @@
     const sheet = viaShareSheet(current.file);
     $('card-title').textContent = title;
     $('card-preview').src = current.url;
-    $('card-note').textContent = next.kind === 'vote' ? '카드를 보내면 친구가 답장으로 골라 줄 수 있어요. 사진은 내가 보내는 곳에만 전달돼요.'
-      : next.kind === 'salon' ? '미용실에서 이 카드를 보여 주세요. 사진은 내가 보내는 곳에만 전달돼요.'
-      : '아래 버튼을 누르면 공유 창이 열려요.';
+    // Apps save to the gallery only (sending comes with the native share bridge), so their
+    // notes say to save first.
+    $('card-note').textContent = next.kind === 'vote'
+      ? (inApp ? '이미지를 저장해 메신저로 보내면 친구가 답장으로 골라 줄 수 있어요.' : '카드를 보내면 친구가 답장으로 골라 줄 수 있어요. 사진은 내가 보내는 곳에만 전달돼요.')
+      : next.kind === 'salon'
+        ? (inApp ? '이미지를 저장해 두고 미용실에서 보여 주세요.' : '미용실에서 이 카드를 보여 주세요. 사진은 내가 보내는 곳에만 전달돼요.')
+        : '아래 버튼을 누르면 공유 창이 열려요.';
     if (sheet) $('card-note').textContent += ' ' + tr("공유 창에서 '이미지 저장'을 누르면 사진 앱에 저장돼요.");
     // Phones: one button opens the share sheet (save to photos or send). Elsewhere: save, and share if supported.
     $('card-save').hidden = sheet;
