@@ -122,6 +122,11 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   assert.equal(await evaluate("document.getElementById('card-save').hidden&&!document.getElementById('card-share').hidden"),true,'Phones get one button for save or send');
   await evaluate("document.getElementById('card-share').click()");await waitFor('window.__shared.length===3',5);
   assert.match(await evaluate('window.__shared[2]'),/^hwasaek-salon-\d+\.png$/);
+  // Toss saves images but cannot send them: asking a friend (and look links) are left out there.
+  await send('Page.addScriptToEvaluateOnNewDocument',{source:"Object.defineProperty(window,'HwasaekApp',{configurable:true,get(){return {isToss:true,isAndroid:false,confirmSave(){},saveCanvas(){},whenStarted:Promise.resolve()};},set(){}});"});
+  await navigate(site.href+'?toss');await waitFor(ready);
+  await evaluate("document.getElementById('save-open').click()");
+  assert.equal(await evaluate("[...document.querySelectorAll('#save-sheet .sheet-option,#save-sheet .save-button')].filter(b=>!b.hidden).map(b=>b.querySelector('strong').textContent).join(' / ')"),'사진 저장 / 미용실 카드 만들기 / 보관함에 넣기 / 보관함 보기','Toss sheet');
   assert.deepEqual(await evaluate('window.__rejections'),[],'No unhandled rejections');
   assert.deepEqual(errors,[]);
   console.log('PASS: look links round-trip and reject bad input, received looks apply on the sample, question and salon cards render and save; phones save through the share sheet with a one-tap fallback; sheets open without a focus box.');

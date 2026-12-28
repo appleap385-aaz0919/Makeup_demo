@@ -374,6 +374,8 @@
     salon.disabled = !hairs || !livePhoto;
     $('sheet-salon-note').textContent = hairs ? '미용실에 보여 줄 머리색 카드를 만들어요' : '머리색을 고르면 만들 수 있어요';
     $('sheet-link').hidden = inApp; // Apps share links after the native share bridge (release step).
+    // Toss can only save images, and asking a friend is about sending: it is left out there.
+    $('sheet-ask').hidden = Boolean(host.isToss);
     const probe = new File([new Blob([''], { type: 'image/png' })], 'probe.png', { type: 'image/png' });
     $('save-button-note').textContent = inApp ? '지금 보이는 사진을 갤러리에 저장해요' : viaShareSheet(probe) ? "공유 창에서 '이미지 저장'을 누르면 사진 앱에 저장돼요" : '지금 보이는 사진을 이미지 파일로 저장해요';
   }
