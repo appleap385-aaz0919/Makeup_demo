@@ -97,6 +97,18 @@ final class AppPopup extends FrameLayout {
         }
         add(row,14);
     }
+    /** A short titled block of outbound links, two per row. */
+    void guides(String title,String[] labels,Runnable[] clicks){
+        TextView heading=text(title,13,0xff493951);heading.setTypeface(null,Typeface.BOLD);add(heading,18);
+        for(int i=0;i<labels.length;i+=2){
+            LinearLayout row=new LinearLayout(getContext());row.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
+            for(int j=i;j<Math.min(i+2,labels.length);j++){
+                TextView link=link(labels[j],clicks[j]);link.setTextSize(14);link.setTextColor(0xff5b21b6);link.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);link.setPadding(0,0,dp(8),0);
+                row.addView(link,new LinearLayout.LayoutParams(0,-2,1));
+            }
+            add(row,0);
+        }
+    }
     void metadata(String value){add(text(value,12,0xff75647c),4);}
     private TextView link(String label,Runnable click){TextView t=text(label,13,0xff75647c);t.setGravity(Gravity.CENTER);t.setMinHeight(dp(44));t.setMinWidth(dp(44));t.setPadding(dp(4),0,dp(4),0);t.setBackground(new RippleDrawable(ColorStateList.valueOf(0x145b21b6),null,shape(0xffffffff,8)));t.setOnClickListener(v->click.run());t.setFocusable(true);t.setClickable(true);t.setAccessibilityDelegate(new View.AccessibilityDelegate(){@Override public void onInitializeAccessibilityNodeInfo(View host,android.view.accessibility.AccessibilityNodeInfo info){super.onInitializeAccessibilityNodeInfo(host,info);info.setClassName(Button.class.getName());}});return t;}
     void legal(Runnable privacy,Runnable terms,Runnable exit){

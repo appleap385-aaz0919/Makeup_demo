@@ -25,7 +25,7 @@ try {
   await page.locator('.toss-policy-close').click();
   assert.equal(await page.locator('#toss-intro').evaluate(el=>el.open),true);
   await page.locator('#toss-intro-start').click();
-  await page.locator('#onboarding-next').click(); await page.locator('#onboarding-next').click();
+  for(let i=0;i<3;i++)await page.locator('#onboarding-next').click();
   await page.waitForFunction(()=>typeof livePhoto!=='undefined'&&livePhoto&&photoAssessment?.status==='ready',null,{timeout:180000});
   await page.locator('#photo-input').setInputFiles(path.resolve(root,'../../hwasaek-site/assets/before.png'));
   await page.waitForFunction(()=>!sampleMode&&livePhoto&&photoAssessment?.status==='ready',null,{timeout:180000});
@@ -51,8 +51,10 @@ try {
     activeTab='eyes';eyeTool='liner';render();setComparison(true);
   });
   await page.evaluate(()=>setEditorView('photo'));
-  await page.evaluate(()=>{document.getElementById('photo-zoom-reset').click();for(let i=0;i<6;i++)document.getElementById('photo-zoom-in').click();});
-  assert.equal(await page.locator('#photo-zoom-value').textContent(),'250%');
+  await page.evaluate(()=>{document.getElementById('photo-zoom-reset').click();});
+  // v2 rests the enlarged photo on the face at 100%; zooming further would crop the hair out.
+  await page.waitForTimeout(600);
+  assert.equal(await page.locator('#photo-zoom-value').textContent(),'100%');
   assert.equal(await page.evaluate(()=>state.foundation.moles.length),0);
   assert.equal(await page.evaluate(()=>document.body.dataset.editorView),'photo');
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
@@ -60,10 +62,10 @@ try {
   await page.screenshot({path:path.join(out,'03-hair-compare.png')});
   const file=await readFile(path.join(out,'03-hair-compare.png'));
   assert.equal(file.readUInt32BE(16),636);assert.equal(file.readUInt32BE(20),1048);
-  await writeFile(path.join(out,'03-expanded-verification.json'),JSON.stringify({status:'passed',size:'636x1048',zoom:'250%',portrait:'Homepage user-provided virtual portrait',comparison:true,settings:await page.evaluate(()=>state),errors,scope:'Real editor and models; browser capture, Toss SDK mocked'},null,2));
+  await writeFile(path.join(out,'03-expanded-verification.json'),JSON.stringify({status:'passed',size:'636x1048',zoom:'100% (enlarged photo view)',portrait:'Homepage user-provided virtual portrait',comparison:true,settings:await page.evaluate(()=>state),errors,scope:'Real editor and models; browser capture, Toss SDK mocked'},null,2));
   if(thirdOnly){
     for(const [name,hash] of previousHashes)assert.equal(await digest(name),hash,`${name} must remain unchanged`);
-    assert.deepEqual(errors,[]);console.log('PASS: 250% expanded comparison, stronger makeup, no moles, 636x1048; first/second/logo hashes unchanged');
+    assert.deepEqual(errors,[]);console.log('PASS: enlarged-photo comparison, stronger makeup, no moles, 636x1048; first/second/logo hashes unchanged');
   }else{
   // A relaunch always shows intro, but returning users do not repeat onboarding.
   await page.reload();await page.locator('#toss-intro[open]').waitFor();

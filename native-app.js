@@ -16,7 +16,9 @@
   let start;
   let binaryExport=false;
   const whenStarted=new Promise(resolve=>{start=resolve;});
-  window.HwasaekApp={isAndroid,canShareImages:isAndroid,request,whenStarted,start,async confirmSave(){
+  window.HwasaekApp={isAndroid,canShareImages:isAndroid,canShareLinks:isAndroid,request,whenStarted,start,
+  // Look links carry no photo; Android opens its share sheet without an ad.
+  shareLink(text,url){return request('shareText',{text,url});},async confirmSave(){
     const result=await request('confirmSave');binaryExport=result.arrayBuffer===true;return result;
   },async confirmShare(){
     // Same rewarded flow as saving; the app then opens Android's share sheet instead of the gallery.

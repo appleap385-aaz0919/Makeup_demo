@@ -127,8 +127,23 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   await navigate(site.href+'?toss');await waitFor(ready);
   await evaluate("document.getElementById('save-open').click()");
   assert.equal(await evaluate("[...document.querySelectorAll('#save-sheet .sheet-option,#save-sheet .save-button')].filter(b=>!b.hidden).map(b=>b.querySelector('strong').textContent).join(' / ')"),'사진 저장 / 미용실 카드 만들기 / 보관함에 넣기 / 보관함 보기','Toss sheet');
+  // Android sends look links through the native share sheet (no ad) and receives them from App Links.
+  await send('Page.addScriptToEvaluateOnNewDocument',{source:"window.__links=[];Object.defineProperty(window,'HwasaekApp',{configurable:true,get(){return {isAndroid:true,canShareImages:true,canShareLinks:true,shareLink(text,url){window.__links.push([text,url]);return Promise.resolve({ok:true});},confirmSave(){},confirmShare(){},saveCanvas(){},shareCanvas(){},request(){return Promise.resolve({});},start(){},whenStarted:Promise.resolve()};},set(){}});"});
+  await navigate(site.href+'?android');await waitFor(ready);
+  await evaluate("selectTab('lip');document.querySelectorAll('#quick-swatches .quick-swatch')[5].click();document.getElementById('save-open').click()");
+  assert.equal(await evaluate("document.getElementById('sheet-link').hidden"),false,'Android offers look links');
+  await evaluate("document.getElementById('sheet-link').click()");await waitFor('window.__links.length===1',5);
+  const [linkText,appLink]=await evaluate('window.__links[0]');
+  assert(appLink.startsWith('https://hwasaek.vercel.app/?look=1.'),'App links point at the public web app: '+appLink);
+  assert.equal(linkText,'화색에서 만든 룩이에요. 내 사진에도 입혀 볼 수 있어요.');
+  const sent=await evaluate('JSON.stringify(state)');
+  await evaluate("document.getElementById('reset-all').click()");
+  await evaluate(`HwasaekShare.receive(${JSON.stringify(new URL(appLink).searchParams.get('look'))})`);
+  assert.equal(await evaluate('JSON.stringify(state)'),sent,'A look the app was opened with applies');
+  await evaluate("HwasaekShare.receive('1.broken')");
+  assert.equal(await evaluate("document.getElementById('toast').textContent"),'링크를 열지 못했어요. 링크가 잘렸는지 확인해 주세요.');
   assert.deepEqual(await evaluate('window.__rejections'),[],'No unhandled rejections');
   assert.deepEqual(errors,[]);
-  console.log('PASS: look links round-trip and reject bad input, received looks apply on the sample, question and salon cards render and save; phones save through the share sheet with a one-tap fallback; sheets open without a focus box.');
+  console.log('PASS: look links round-trip and reject bad input, received looks apply on the sample, question and salon cards render and save; phones save through the share sheet with a one-tap fallback; sheets open without a focus box; Android sends and receives look links.');
 });
 }finally{await local?.close();}

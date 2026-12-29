@@ -1,7 +1,7 @@
 {
   "status": "passed",
   "size": "636x1048",
-  "zoom": "250%",
+  "zoom": "100% (enlarged photo view)",
   "portrait": "Homepage user-provided virtual portrait",
   "comparison": true,
   "settings": {
@@ -72,7 +72,8 @@
       "aegyoPosition": 0,
       "lensColor": null,
       "lensIntensity": 60,
-      "lensRing": 30
+      "lensRing": 30,
+      "lensSize": 0
     },
     "hair": {
       "color": {

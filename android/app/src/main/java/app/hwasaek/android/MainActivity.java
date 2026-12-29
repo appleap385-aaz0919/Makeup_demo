@@ -31,6 +31,10 @@ public class MainActivity extends ComponentActivity {
     static final String ORIGIN="https://appassets.androidplatform.net";
     static final String HOME=ORIGIN+"/assets/web/index.html";
     static final String SITE="https://hwasaek.vercel.app";
+    static final String GUIDES="https://hwasaek-site.vercel.app";
+    // A look link carries only palette colors and settings, encoded as base64url after a version prefix.
+    private static final java.util.regex.Pattern LOOK=java.util.regex.Pattern.compile("[A-Za-z0-9._-]{1,1500}");
+    private String pendingLook;
     private final ExecutorService worker=Executors.newSingleThreadExecutor();
     private final ExecutorService photoWorker=Executors.newSingleThreadExecutor();
     private final ExecutorService exportWorker=Executors.newSingleThreadExecutor();
@@ -107,6 +111,7 @@ public class MainActivity extends ComponentActivity {
         intro=new AppIntro(this,()->{introAccepted=true;if(versionAllowed&&pageLoaded)openEditor();},()->openUrl(policyUrl("privacy.html")),()->openUrl(policyUrl("terms.html")),this::finish);
         root.addView(intro,new FrameLayout.LayoutParams(-1,-1));
         if(introAccepted||!webSupported)intro.setVisibility(View.GONE);
+        pendingLook=lookFrom(getIntent());
         web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         consent=UserMessagingPlatform.getConsentInformation(this);
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){@Override public void handleOnBackPressed(){
@@ -169,6 +174,7 @@ public class MainActivity extends ComponentActivity {
                 else if("prepareAds".equals(type)){preloadRequested=true;prepareAd();reply(reply,id,true,"");}
                 else if("confirmSave".equals(type))confirmSave(id,reply,false);
                 else if("confirmShare".equals(type))confirmSave(id,reply,true);
+                else if("shareText".equals(type))shareText(id,data,reply);
                 else if("cancelSave".equals(type)){exportConfirmed=false;exportShare=false;adBusy=saveRequest!=null;reply(reply,id,true,"");}
                 else if("savePixels".equals(type)){
                     String packet=data.getString("packet");
@@ -196,6 +202,32 @@ public class MainActivity extends ComponentActivity {
     private void showGate(String title,String text,String action,Runnable click){ready=false;versionAllowed=false;if(popup!=null)popup.close();if(intro!=null)intro.setVisibility(View.GONE);gateTitle.setText(NativeStrings.t(title));gateText.setText(NativeStrings.t(text));gateAction.setText(NativeStrings.t(action));gateAction.setOnClickListener(v->click.run());
         String[] links={"개인정보 처리방침","이용약관","종료"};for(int i=0;i<links.length;i++)((Button)gate.getChildAt(i+3)).setText(NativeStrings.t(links[i]));
         gateScroll.setVisibility(View.VISIBLE);web.setVisibility(View.INVISIBLE);}
+    @Override protected void onNewIntent(@NonNull Intent intent){
+        super.onNewIntent(intent);
+        String look=lookFrom(intent);if(look==null)return;
+        setIntent(intent);pendingLook=look;deliverLook();
+    }
+    /** Only https://hwasaek.vercel.app/?look=… opens a look; anything else just opens the app. */
+    static String lookFrom(Intent intent){
+        if(intent==null||!Intent.ACTION_VIEW.equals(intent.getAction())||intent.getData()==null)return null;
+        Uri uri=intent.getData();
+        if(!"https".equals(uri.getScheme())||!"hwasaek.vercel.app".equals(uri.getHost()))return null;
+        try{String look=uri.getQueryParameter("look");return look!=null&&LOOK.matcher(look).matches()?look:null;}catch(Exception e){return null;}
+    }
+    private void deliverLook(){
+        if(!ready||pendingLook==null)return;
+        String look=pendingLook;pendingLook=null;
+        web.evaluateJavascript("window.HwasaekShare?.receive("+JSONObject.quote(look)+")",null);
+    }
+    // Look links hold no photo, so sending one needs no ad: Android's share sheet opens directly.
+    private void shareText(String id,JSONObject data,JavaScriptReplyProxy proxy){
+        String url=data.optString("url"),text=data.optString("text");
+        String prefix=SITE+"/?look=";
+        if(!url.startsWith(prefix)||!LOOK.matcher(url.substring(prefix.length())).matches()||text.length()>300){reply(proxy,id,false,"");return;}
+        Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,text.isEmpty()?url:text+'\n'+url);
+        try{startActivity(Intent.createChooser(send,null));reply(proxy,id,true,"");}
+        catch(ActivityNotFoundException e){reply(proxy,id,false,"연결할 앱이 없습니다.");}
+    }
     @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);state.putBoolean("introAccepted",introAccepted);}
     @Override public void onResume(){super.onResume();foreground=true;web.onResume();if(webSupported&&!adBusy)checkVersion();}
     @Override public void onPause(){super.onPause();foreground=false;web.onPause();main.removeCallbacks(refresh);}
@@ -228,6 +260,7 @@ public class MainActivity extends ComponentActivity {
         intro.setVisibility(View.GONE);
         ready=true;web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         web.evaluateJavascript("window.HwasaekApp?.start()",null);
+        deliverLook();
         if(preloadRequested)prepareAd();
     }
     private AppPopup modal(String title,String message){
@@ -262,6 +295,9 @@ public class MainActivity extends ComponentActivity {
     private void showInfo(){
         AppPopup info=modal("화색에 오신 걸 환영해요","내 사진에 메이크업과 헤어 색상을 적용하고, 전후 모습을 비교할 수 있어요.");
         info.actions("사용 방법",()->web.evaluateJavascript("window.HwasaekTour.open()",null),"닫기",()->{});
+        // The situational guides on the official site are written in Korean only.
+        if("ko".equals(NativeStrings.language()))info.guides("상황별 메이크업 가이드",new String[]{"웨딩 메이크업","면접 메이크업","웜톤·쿨톤 립 비교","모든 가이드 보기"},
+            new Runnable[]{()->openUrl(GUIDES+"/wedding.html"),()->openUrl(GUIDES+"/interview.html"),()->openUrl(GUIDES+"/personal-color.html"),()->openUrl(GUIDES+"/")});
         if(consent.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED)info.secondary("광고 개인정보 설정",this::showPrivacyOptions);
         info.infoLinks(()->openUrl(policyUrl("privacy.html")),()->openUrl(policyUrl("terms.html")),NativeStrings.name(),this::showLanguages);
         info.metadata("appleap385@gmail.com · "+NativeStrings.t("버전")+" "+BuildConfig.VERSION_NAME);

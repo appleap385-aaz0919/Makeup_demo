@@ -269,6 +269,7 @@
   <string name="msg_a18e670f2d43" formatted="false">"Link copied. It has only the colors, no photo."</string>
   <string name="msg_2cf5ab4c04ba" formatted="false">"Copy this link and send it."</string>
   <string name="msg_12f7348db3d0" formatted="false">"Applied the look you received. Use Change photo to try it on yours."</string>
+  <string name="msg_f9067bcad384" formatted="false">"Applied the look you received. You can go back with Undo."</string>
   <string name="msg_88f9ab6cbd36" formatted="false">"Couldn\'t open the link. Check that it wasn\'t cut off."</string>
   <string name="msg_9ebef1925142" formatted="false">"Lens size"</string>
   <string name="msg_50e99fa64125" formatted="false">"Makes the iris look bigger, like circle lenses."</string>

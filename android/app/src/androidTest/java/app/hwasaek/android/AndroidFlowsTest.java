@@ -230,8 +230,8 @@ public class AndroidFlowsTest {
             js(scenario,"HwasaekApp.whenStarted.then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{document.getElementById('onboarding-dialog').close();resolve()}))))");
             for(String size:new String[]{"720x1280","880x1912"}){
                 device.executeShellCommand("wm size "+size);Thread.sleep(1200);
-                assertEquals("Save button padding must be symmetric","true",js(scenario,"(()=>{const s=getComputedStyle(document.querySelector('.editor-footer'));return s.paddingTop===s.paddingBottom})()"));
-                System.out.println("Save footer "+size+": "+js(scenario,"(()=>{const f=document.querySelector('.editor-footer'),b=document.getElementById('save-button'),s=getComputedStyle(f);return JSON.stringify({top:s.paddingTop,bottom:s.paddingBottom,belowButton:f.getBoundingClientRect().bottom-b.getBoundingClientRect().bottom,belowFooter:innerHeight-f.getBoundingClientRect().bottom})})()"));
+                // v2: saving opens from the header; the old footer under the palette is gone.
+                assertEquals("Header save button is on screen and tappable","true",js(scenario,"(()=>{const b=document.getElementById('save-open').getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&b.height>=44&&!document.querySelector('.editor-footer button')})()"));
                 js(scenario,"document.getElementById('show-onboarding').click()");
                 assertNotNull(device.wait(Until.findObject(By.text("화색에 오신 걸 환영해요")),5000));
                 assertNotNull(device.findObject(By.text("사용 방법")));
@@ -239,6 +239,8 @@ public class AndroidFlowsTest {
                 UiObject2 metadata=device.findObject(By.textContains("appleap385@gmail.com · 버전 "+BuildConfig.VERSION_NAME));assertNotNull(metadata);assertFalse(metadata.isClickable());
                 UiObject2 guide=device.findObject(By.text("사용 방법")),close=device.findObject(By.text("닫기"));
                 assertEquals("Guide and close buttons share one row",guide.getVisibleBounds().centerY(),close.getVisibleBounds().centerY());
+                assertNotNull("Situational guides on the official site",device.findObject(By.text("상황별 메이크업 가이드")));
+                assertNotNull(device.findObject(By.text("웨딩 메이크업")));assertNotNull(device.findObject(By.text("모든 가이드 보기")));
                 assertNull(device.findObject(By.text("광고 개인정보 설정")));
                 assertNull(device.findObject(By.text("종료")));
                 scenario.onActivity(a->{try{assertTrue(field(a,"popup") instanceof AppPopup);}catch(Exception e){throw new RuntimeException(e);}});
@@ -286,15 +288,37 @@ public class AndroidFlowsTest {
                 waitJs(scenario,"!sampleMode&&Boolean(livePhoto)&&photoAssessment?.status==='ready'",180);
                 capture(scenario,"android-gallery-imported");
                 assertEquals("Orientation and 1600px decoder bound","[1200,1600]",js(scenario,"[$('portrait').naturalWidth,$('portrait').naturalHeight]"));
-                js(scenario,"state.hair.color=hairs[3];state.lip.color=lips[3];render();$('photo-size-button').click();for(let i=0;i<6;i++)$('photo-zoom-in').click();setComparison(true)");
+                js(scenario,"state.hair.color=hairs[3];state.lip.color=lips[3];render();setEditorView('photo');for(let i=0;i<6;i++)$('photo-zoom-in').click();setComparison(true)");
                 assertEquals("Divider spans the visible viewport at 250%","true",js(scenario,"(()=>{const v=document.querySelector('.portrait-viewport').getBoundingClientRect(),l=$('split-line').getBoundingClientRect();return l.top<=v.top+1&&l.bottom>=v.bottom-1})()"));
                 capture(scenario,"android-gallery-250");
-                js(scenario,"$('photo-dialog').close()");
+                js(scenario,"setEditorView('normal')");
                 int before=imageCount();js(scenario,"$('save-button').click()");device.wait(Until.findObject(By.text("광고 보고 저장")),3000).click();
                 waitJs(scenario,"!savingImage",30);assertEquals(before+1,imageCount());
                 System.out.println("Real system Photo Picker opened; original EXIF-6 JPEG URI result injected; real decoding 1200x1600, FileProvider, WebView, inference, 250% comparison and export passed");
             }
         }finally{if(selected!=null)context.getContentResolver().delete(selected,null,null);}
+    }
+    @Test public void lookLinkOpensInApp()throws Exception{
+        String code;
+        Intent plain=new Intent(context,MainActivity.class).putExtra("qa_no_ad",true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(plain)){
+            beginIntro();waitJs(scenario,"Boolean(window.HwasaekTour)",45);
+            js(scenario,"HwasaekApp.whenStarted.then(()=>document.getElementById('onboarding-dialog').close())");
+            waitJs(scenario,"Boolean(livePhoto)&&photoAssessment?.status==='ready'",180);
+            js(scenario,"state.lip.color=lips[4];state.hair.color=hairs[5];render();document.getElementById('save-open').click()");
+            assertEquals("Android offers look links","false",js(scenario,"document.getElementById('sheet-link').hidden"));
+            assertEquals("App links point at the public web app","true",js(scenario,"HwasaekShare.lookLink(state).startsWith('https://hwasaek.vercel.app/?look=1.')"));
+            code=js(scenario,"HwasaekShare.encodeLook(state)").replace("\"","");
+        }
+        assertTrue(code.matches("[A-Za-z0-9._-]+"));
+        assertNull("Other hosts never open a look",MainActivity.lookFrom(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://example.com/?look="+code))));
+        Intent link=new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://hwasaek.vercel.app/?look="+code)).setClass(context,MainActivity.class).putExtra("qa_no_ad",true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(link)){
+            beginIntro();
+            waitJs(scenario,"Boolean(livePhoto)&&photoAssessment?.status==='ready'",180);
+            waitJs(scenario,"HwasaekShare.encodeLook(state)==='"+code+"'",20);
+            capture(scenario,"android-look-link-received");
+        }
     }
     @Test public void pendingAdStopsWaitingBeforeImageEncoding()throws Exception{
         Intent intent=new Intent(context,MainActivity.class).putExtra("qa_ad_case","waiting").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -330,7 +354,7 @@ public class AndroidFlowsTest {
             js(scenario,"$('save-button').click()");device.wait(Until.findObject(By.text("광고 보고 저장")),3000).click();
             waitJs(scenario,"$('save-button-label').textContent==='저장 중…'&&$('save-button').disabled&&$('save-button').getAttribute('aria-busy')==='true'",10);
             assertEquals(before,imageCount());capture(scenario,"android-saving");waitJs(scenario,"!savingImage",20);assertEquals(++before,imageCount());
-            assertEquals("\"이미지 저장\"",js(scenario,"$('save-button-label').textContent"));
+            assertEquals("\"사진 저장\"",js(scenario,"$('save-button-label').textContent"));
             scenario.onActivity(a->{a.getIntent().putExtra("qa_no_ad",false).putExtra("qa_ad_case","early-close").putExtra("qa_prepare_delay_ms",3000L);});
             js(scenario,"$('save-button').click()");device.wait(Until.findObject(By.text("광고 보고 저장")),3000).click();
             assertNotNull(device.wait(Until.findObject(By.text("저장이 취소됐어요")),10000));Thread.sleep(3500);assertEquals("Late preparation cannot publish after cancellation",before,imageCount());

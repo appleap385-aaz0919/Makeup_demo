@@ -269,6 +269,7 @@
   <string name="msg_a18e670f2d43" formatted="false">"Enlace copiado. Solo incluye los colores, sin la foto."</string>
   <string name="msg_2cf5ab4c04ba" formatted="false">"Copia este enlace y envíalo."</string>
   <string name="msg_12f7348db3d0" formatted="false">"Aplicamos el look que recibiste. Usa Cambiar foto para probarlo en la tuya."</string>
+  <string name="msg_f9067bcad384" formatted="false">"Se aplicó el look recibido. Puedes volver con Deshacer."</string>
   <string name="msg_88f9ab6cbd36" formatted="false">"No se pudo abrir el enlace. Comprueba que esté completo."</string>
   <string name="msg_9ebef1925142" formatted="false">"Tamaño de lente"</string>
   <string name="msg_50e99fa64125" formatted="false">"Agranda el iris, como las lentillas circle."</string>

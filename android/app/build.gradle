@@ -15,8 +15,8 @@ android {
         applicationId 'app.hwasaek.android'
         minSdk 29
         targetSdk 36
-        versionCode 5
-        versionName '1.0.4'
+        versionCode 6
+        versionName '1.0.5'
         testInstrumentationRunner providers.gradleProperty('testRunner').getOrElse('androidx.test.runner.AndroidJUnitRunner')
     }
     buildFeatures { buildConfig true }
@@ -67,7 +67,7 @@ tasks.register('prepareWeb', Exec) {
 }
 tasks.register('bundleWeb', Sync) {
     dependsOn 'prepareWeb'
-    from(rootProject.file('../dist'))
+    from(rootProject.file('../dist')) { exclude '.well-known/**' }
     into(layout.buildDirectory.dir('generated/webAssets/web'))
 }
 tasks.named('preBuild').configure { dependsOn 'bundleWeb' }

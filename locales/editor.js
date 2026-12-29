@@ -87,6 +87,7 @@ for(const row of String.raw`
 링크를 복사했어요. 사진 없이 색 조합만 담겨 있어요.¦Link copied. It has only the colors, no photo.¦リンクをコピーしました。写真は含まれず色の組み合わせだけです。¦已复制链接，只包含颜色组合，不含照片。¦Enlace copiado. Solo incluye los colores, sin la foto.
 이 링크를 복사해 보내 주세요.¦Copy this link and send it.¦このリンクをコピーして送ってください。¦请复制此链接发送。¦Copia este enlace y envíalo.
 받은 룩을 입혔어요. 사진 바꾸기로 내 사진에도 입혀 보세요.¦Applied the look you received. Use Change photo to try it on yours.¦受け取ったルックを適用しました。写真を変更して自分の写真でも試してみてください。¦已应用收到的妆容。用“更换照片”在自己的照片上试试吧。¦Aplicamos el look que recibiste. Usa Cambiar foto para probarlo en la tuya.
+받은 룩을 입혔어요. 되돌리기로 돌아갈 수 있어요.¦Applied the look you received. You can go back with Undo.¦受け取ったルックを適用しました。「元に戻す」で戻せます。¦已应用收到的妆容，可用撤销恢复。¦Se aplicó el look recibido. Puedes volver con Deshacer.
 링크를 열지 못했어요. 링크가 잘렸는지 확인해 주세요.¦Couldn't open the link. Check that it wasn't cut off.¦リンクを開けませんでした。リンクが途中で切れていないか確認してください。¦无法打开链接，请检查链接是否完整。¦No se pudo abrir el enlace. Comprueba que esté completo.
 렌즈 크기¦Lens size¦レンズの大きさ¦美瞳大小¦Tamaño de lente
 서클렌즈처럼 눈동자를 크게 보이게 해요.¦Makes the iris look bigger, like circle lenses.¦サークルレンズのように黒目を大きく見せます。¦像美瞳一样让瞳孔看起来更大。¦Agranda el iris, como las lentillas circle.

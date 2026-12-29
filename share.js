@@ -80,7 +80,8 @@
       return result;
     } catch { return null; }
   }
-  const linkBase = () => (location.protocol.startsWith('http') ? location.origin + location.pathname : 'https://hwasaek.vercel.app/');
+  // The app runs from a local origin, so its links point at the public web app (which the app also opens).
+  const linkBase = () => (host.isAndroid || !location.protocol.startsWith('http') ? 'https://hwasaek.vercel.app/' : location.origin + location.pathname);
   const lookLink = s => `${linkBase()}?${LINK_PARAM}=${encodeLook(s)}`;
 
   // A link opened here applies its colors once the photo is ready.
@@ -99,7 +100,14 @@
     mutate(() => { for (const part of Object.keys(initial)) state[part] = { ...look[part], ...(part === 'foundation' ? { moles: state.foundation.moles } : {}) }; });
     const parts = ['hair', 'lip', 'eyes', 'blush', 'foundation'].filter(part => JSON.stringify(look[part]) !== JSON.stringify(initial[part]));
     if (parts[0] && parts[0] !== activeTab) selectTab(parts[0]);
-    (window.HwasaekLooks?.introDone || Promise.resolve()).then(() => notify('받은 룩을 입혔어요. 사진 바꾸기로 내 사진에도 입혀 보세요.'));
+    const message = sampleMode ? '받은 룩을 입혔어요. 사진 바꾸기로 내 사진에도 입혀 보세요.' : '받은 룩을 입혔어요. 되돌리기로 돌아갈 수 있어요.';
+    (window.HwasaekLooks?.introDone || Promise.resolve()).then(() => notify(message));
+  }
+  // The Android app passes a look link it was opened with (or receives while running).
+  function receive(code) {
+    const look = decodeLook(String(code || ''));
+    if (!look) { if (livePhoto) notify('링크를 열지 못했어요. 링크가 잘렸는지 확인해 주세요.'); else brokenLink = true; return; }
+    incoming = look; applyIncoming();
   }
   document.addEventListener('hwasaek:photo', event => {
     if (!event.detail.ready) return;
@@ -355,6 +363,10 @@
     if (!hasAnyColor()) { notify('색을 하나 이상 입힌 뒤에 보낼 수 있어요.'); return; }
     const url = lookLink(state), text = tr('화색에서 만든 룩이에요. 내 사진에도 입혀 볼 수 있어요.');
     $('save-sheet').close();
+    if (host.canShareLinks) {
+      try { await host.shareLink(text, url); } catch (error) { if (error?.message && !error.handled) notify(error.message); }
+      return;
+    }
     if (typeof navigator.share === 'function') {
       try { await navigator.share({ title: tr('화색'), text, url }); return; }
       catch (error) { if (error?.name === 'AbortError') return; }
@@ -373,7 +385,7 @@
     const hairs = hairChoices().length;
     salon.disabled = !hairs || !livePhoto;
     $('sheet-salon-note').textContent = hairs ? '미용실에 보여 줄 머리색 카드를 만들어요' : '머리색을 고르면 만들 수 있어요';
-    $('sheet-link').hidden = inApp; // Apps share links after the native share bridge (release step).
+    $('sheet-link').hidden = inApp && !host.canShareLinks; // Toss can share neither files nor links here.
     // Toss can only save images, and asking a friend is about sending: it is left out there.
     $('sheet-ask').hidden = Boolean(host.isToss);
     const probe = new File([new Blob([''], { type: 'image/png' })], 'probe.png', { type: 'image/png' });
@@ -390,7 +402,7 @@
   $('card-dialog').addEventListener('close', () => { releaseCurrent(); pick = null; $('card-pick').hidden = true; });
 
   // Situational guides live on the official site (Korean only). Toss leaves outbound links
-  // out; the Android info sheet is native and gets them with the app release.
+  // out; the Android info sheet is native and lists them itself.
   function syncGuides() {
     const guides = $('info-guides'); if (!guides) return;
     guides.hidden = Boolean(host.isToss) || (window.HwasaekI18n?.language || 'ko') !== 'ko';
@@ -398,5 +410,5 @@
   syncGuides();
   document.addEventListener('hwasaek:languagechange', syncGuides);
 
-  window.HwasaekShare = { encodeLook, decodeLook, lookLink, voteCard, salonCard, saveFile, get incoming() { return Boolean(incoming); } };
+  window.HwasaekShare = { encodeLook, decodeLook, lookLink, receive, voteCard, salonCard, saveFile, get incoming() { return Boolean(incoming); } };
 })();

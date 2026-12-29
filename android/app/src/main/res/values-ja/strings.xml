@@ -269,6 +269,7 @@
   <string name="msg_a18e670f2d43" formatted="false">"リンクをコピーしました。写真は含まれず色の組み合わせだけです。"</string>
   <string name="msg_2cf5ab4c04ba" formatted="false">"このリンクをコピーして送ってください。"</string>
   <string name="msg_12f7348db3d0" formatted="false">"受け取ったルックを適用しました。写真を変更して自分の写真でも試してみてください。"</string>
+  <string name="msg_f9067bcad384" formatted="false">"受け取ったルックを適用しました。「元に戻す」で戻せます。"</string>
   <string name="msg_88f9ab6cbd36" formatted="false">"リンクを開けませんでした。リンクが途中で切れていないか確認してください。"</string>
   <string name="msg_9ebef1925142" formatted="false">"レンズの大きさ"</string>
   <string name="msg_50e99fa64125" formatted="false">"サークルレンズのように黒目を大きく見せます。"</string>

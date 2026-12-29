@@ -269,6 +269,7 @@
   <string name="msg_a18e670f2d43" formatted="false">"링크를 복사했어요. 사진 없이 색 조합만 담겨 있어요."</string>
   <string name="msg_2cf5ab4c04ba" formatted="false">"이 링크를 복사해 보내 주세요."</string>
   <string name="msg_12f7348db3d0" formatted="false">"받은 룩을 입혔어요. 사진 바꾸기로 내 사진에도 입혀 보세요."</string>
+  <string name="msg_f9067bcad384" formatted="false">"받은 룩을 입혔어요. 되돌리기로 돌아갈 수 있어요."</string>
   <string name="msg_88f9ab6cbd36" formatted="false">"링크를 열지 못했어요. 링크가 잘렸는지 확인해 주세요."</string>
   <string name="msg_9ebef1925142" formatted="false">"렌즈 크기"</string>
   <string name="msg_50e99fa64125" formatted="false">"서클렌즈처럼 눈동자를 크게 보이게 해요."</string>
