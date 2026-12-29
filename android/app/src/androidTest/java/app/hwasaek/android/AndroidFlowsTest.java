@@ -51,6 +51,21 @@ public class AndroidFlowsTest {
         scenario.onActivity(a->a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE));
     }
     private int imageCount(){try(Cursor c=context.getContentResolver().query(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,new String[]{"_id"},"relative_path=?",new String[]{"Pictures/Hwasaek/"},null)){return c==null?0:c.getCount();}}
+    // The WebView behind a native popup also has buttons named "닫기", so look only inside the popup.
+    private android.view.View popupView(MainActivity activity,String label)throws Exception{
+        java.util.ArrayList<android.view.View> matches=new java.util.ArrayList<>();
+        ((android.view.View)field(activity,"popup")).findViewsWithText(matches,label,android.view.View.FIND_VIEWS_WITH_TEXT);
+        for(android.view.View v:matches)if(v instanceof android.widget.TextView&&label.equals(((android.widget.TextView)v).getText().toString()))return v;
+        throw new AssertionError("Native popup has no "+label);
+    }
+    private int popupCenterY(ActivityScenario<MainActivity> scenario,String label){
+        AtomicReference<Integer> y=new AtomicReference<>();
+        scenario.onActivity(a->{try{android.view.View v=popupView(a,label);int[] p=new int[2];v.getLocationOnScreen(p);y.set(p[1]+v.getHeight()/2);}catch(Exception e){throw new RuntimeException(e);}});
+        return y.get();
+    }
+    private void clickPopup(ActivityScenario<MainActivity> scenario,String label){
+        scenario.onActivity(a->{try{popupView(a,label).performClick();}catch(Exception e){throw new RuntimeException(e);}});
+    }
     private void beginIntro()throws Exception{UiObject2 begin=device.wait(Until.findObject(By.text("확인하고 시작  →")),20000);assertNotNull(begin);begin.click();}
 
     @Test public void introEveryLaunchAndTourOnlyOnce()throws Exception{
@@ -237,8 +252,7 @@ public class AndroidFlowsTest {
                 assertNotNull(device.findObject(By.text("사용 방법")));
                 assertNotNull(device.findObject(By.text("닫기")));
                 UiObject2 metadata=device.findObject(By.textContains("appleap385@gmail.com · 버전 "+BuildConfig.VERSION_NAME));assertNotNull(metadata);assertFalse(metadata.isClickable());
-                UiObject2 guide=device.findObject(By.text("사용 방법")),close=device.findObject(By.text("닫기"));
-                assertEquals("Guide and close buttons share one row",guide.getVisibleBounds().centerY(),close.getVisibleBounds().centerY());
+                assertEquals("Guide and close buttons share one row",popupCenterY(scenario,"사용 방법"),popupCenterY(scenario,"닫기"));
                 assertNotNull("Situational guides on the official site",device.findObject(By.text("상황별 메이크업 가이드")));
                 assertNotNull(device.findObject(By.text("웨딩 메이크업")));assertNotNull(device.findObject(By.text("모든 가이드 보기")));
                 assertNull(device.findObject(By.text("광고 개인정보 설정")));
@@ -246,10 +260,10 @@ public class AndroidFlowsTest {
                 scenario.onActivity(a->{try{assertTrue(field(a,"popup") instanceof AppPopup);}catch(Exception e){throw new RuntimeException(e);}});
                 capture(scenario,"android-info-"+(size.startsWith("720")?"360":"440"));
                 if(size.startsWith("720")){
-                    device.findObject(By.text("사용 방법")).click();
+                    clickPopup(scenario,"사용 방법");
                     waitJs(scenario,"document.getElementById('onboarding-dialog').open",10);
                     js(scenario,"document.getElementById('onboarding-close').click()");
-                }else device.findObject(By.text("닫기")).click();
+                }else clickPopup(scenario,"닫기");
             }
             device.executeShellCommand("wm size 720x1280");
             capture(scenario,"android-editor-footer");
