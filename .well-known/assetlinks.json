@@ -1,0 +1,14 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.hwasaek.android",
+      "sha256_cert_fingerprints": [
+        "D1:62:4F:7B:4C:B5:60:06:2D:0B:D5:F2:C1:EA:28:8F:47:F5:BE:0B:25:72:B7:8A:94:8E:3B:1A:73:AC:23:56",
+        "17:13:E8:1B:74:6A:10:5C:27:0F:F1:1B:6C:20:19:B6:7F:B0:06:F5:65:D1:9E:F1:7C:E8:F8:EC:1D:F5:84:88",
+        "E2:0A:83:55:F9:7A:37:92:E6:F8:DE:C0:FE:23:F2:A5:81:E0:0C:A9:91:D9:37:3F:F2:2E:C3:6F:52:60:AC:0B"
+      ]
+    }
+  }
+]
