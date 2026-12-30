@@ -23,7 +23,7 @@ for (const file of files) await cp(path.join(root, file), path.join(output, file
 const assetLinks = path.join(root, '.well-known', 'assetlinks.json');
 if (await access(assetLinks).then(() => true, () => false)) {
   const links = JSON.parse(await (await import('node:fs/promises')).readFile(assetLinks, 'utf8'));
-  const ok = Array.isArray(links) && links.some(item => item?.target?.package_name === 'app.hwasaek.android' && item.target.sha256_cert_fingerprints?.every(f => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(f)));
+  const ok = Array.isArray(links) && links.some(item => item?.target?.package_name === 'app.hwasaek.android' && item.target.sha256_cert_fingerprints?.length > 0 && item.target.sha256_cert_fingerprints.every(f => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(f)));
   if (!ok) throw new Error('.well-known/assetlinks.json must name app.hwasaek.android with SHA-256 fingerprints');
   await mkdir(path.join(output, '.well-known'));
   await cp(assetLinks, path.join(output, '.well-known', 'assetlinks.json'));

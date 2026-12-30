@@ -336,6 +336,7 @@
   <string name="msg_dc320cac2796" formatted="false">"The library holds up to 50 looks. Delete one you don\'t use, then try again."</string>
   <string name="msg_1e8fbc173979" formatted="false">"Only the colors are kept, without a photo."</string>
   <string name="msg_00c8cc55f09e" formatted="false">"Kept in your library."</string>
+  <string name="msg_ce43147e8904" formatted="false">"Couldn\'t keep it in your library. Check your device storage."</string>
   <string name="msg_0d6c86229ec8" formatted="false">"You have a look in progress"</string>
   <string name="msg_d648e85a52d4" formatted="false">"My look"</string>
   <string name="msg_2fa95fb078e4" formatted="false">"Keep comparing your looks"</string>

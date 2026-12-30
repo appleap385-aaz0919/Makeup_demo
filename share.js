@@ -64,7 +64,8 @@
           if (!(key in initial[part]) || key === 'moles') continue;
           const field = `${part}.${key}`, base = initial[part][key];
           if (colorFields[field]) {
-            if (value === null) { result[part][key] = null; continue; }
+            // The liner keeps a color even when it is off, and drawing reads it.
+            if (value === null) { if (field !== 'eyes.linerColor') result[part][key] = null; continue; }
             if (typeof value !== 'string') continue;
             const [hex, finish] = value.split(':');
             const color = nearest(colorFields[field](), hex, choices.finish.includes(finish) ? finish : undefined);
@@ -97,7 +98,10 @@
   function applyIncoming() {
     if (!incoming || !livePhoto) return;
     const look = incoming; incoming = null;
-    mutate(() => { for (const part of Object.keys(initial)) state[part] = { ...look[part], ...(part === 'foundation' ? { moles: state.foundation.moles } : {}) }; });
+    // A whole look is applied even when the open tab's part is unavailable on this photo (mutate would refuse it).
+    remember();
+    for (const part of Object.keys(initial)) state[part] = { ...look[part], ...(part === 'foundation' ? { moles: state.foundation.moles } : {}) };
+    render();
     const parts = ['hair', 'lip', 'eyes', 'blush', 'foundation'].filter(part => JSON.stringify(look[part]) !== JSON.stringify(initial[part]));
     if (parts[0] && parts[0] !== activeTab) selectTab(parts[0]);
     const message = sampleMode ? '받은 룩을 입혔어요. 사진 바꾸기로 내 사진에도 입혀 보세요.' : '받은 룩을 입혔어요. 되돌리기로 돌아갈 수 있어요.';
@@ -330,8 +334,11 @@
     if (kind === 'salon' && !pick.hairs.length) return;
     return renderCard().catch(() => notify('이미지를 만들지 못했어요. 다시 시도해 주세요.'));
   }
+  let cardSaving = false;
   async function saveCard() {
-    if (!current || savingImage) return;
+    // A second tap while the first save waits for confirmation would cancel the first one.
+    if (!current || savingImage || cardSaving) return;
+    cardSaving = true;
     try {
       if (inApp) { await host.confirmSave(); await host.saveCanvas(current.canvas); notify(host.exportNotice || '사진 앱의 Pictures/Hwasaek에 저장했어요.'); }
       else { download(current.url, current.file.name); notify('이미지를 저장했어요.'); }
@@ -339,7 +346,7 @@
     } catch (error) {
       if (inApp) await host.request?.('cancelSave').catch(() => {});
       if (!error.handled) notify(inApp && error.message ? error.message : '이미지를 저장하지 못했어요. 다시 시도해 주세요.');
-    }
+    } finally { cardSaving = false; }
   }
   async function shareCard() {
     if (!current) return;
@@ -398,7 +405,7 @@
   $('card-save').addEventListener('click', saveCard);
   $('card-share').addEventListener('click', shareCard);
   $('card-close').addEventListener('click', () => $('card-dialog').close());
-  $('card-dialog').addEventListener('click', event => { if (event.target === $('card-dialog')) $('card-dialog').close(); });
+  $('card-dialog').addEventListener('click', event => { if (window.HwasaekOnBackdrop?.($('card-dialog'), event)) $('card-dialog').close(); });
   $('card-dialog').addEventListener('close', () => { releaseCurrent(); pick = null; $('card-pick').hidden = true; });
 
   // Situational guides live on the official site (Korean only). Toss leaves outbound links

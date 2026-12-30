@@ -336,6 +336,7 @@
   <string name="msg_dc320cac2796" formatted="false">"La biblioteca admite hasta 50 looks. Borra uno que no uses e inténtalo de nuevo."</string>
   <string name="msg_1e8fbc173979" formatted="false">"Solo se guardan los colores, sin foto."</string>
   <string name="msg_00c8cc55f09e" formatted="false">"Guardado en tu biblioteca."</string>
+  <string name="msg_ce43147e8904" formatted="false">"No se pudo guardar en tu biblioteca. Revisa el almacenamiento del dispositivo."</string>
   <string name="msg_0d6c86229ec8" formatted="false">"Tienes un look pendiente"</string>
   <string name="msg_d648e85a52d4" formatted="false">"Mi look"</string>
   <string name="msg_2fa95fb078e4" formatted="false">"Seguir comparando looks"</string>

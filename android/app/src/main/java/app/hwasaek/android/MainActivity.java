@@ -111,7 +111,9 @@ public class MainActivity extends ComponentActivity {
         intro=new AppIntro(this,()->{introAccepted=true;if(versionAllowed&&pageLoaded)openEditor();},()->openUrl(policyUrl("privacy.html")),()->openUrl(policyUrl("terms.html")),this::finish);
         root.addView(intro,new FrameLayout.LayoutParams(-1,-1));
         if(introAccepted||!webSupported)intro.setVisibility(View.GONE);
-        pendingLook=lookFrom(getIntent());
+        // A recreated activity or a relaunch from Recents carries the old link intent again; keep only an undelivered look.
+        boolean fromHistory=(getIntent().getFlags()&Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)!=0;
+        pendingLook=state!=null?state.getString("pendingLook"):fromHistory?null:lookFrom(getIntent());
         web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         consent=UserMessagingPlatform.getConsentInformation(this);
         getOnBackPressedDispatcher().addCallback(this,new OnBackPressedCallback(true){@Override public void handleOnBackPressed(){
@@ -228,7 +230,7 @@ public class MainActivity extends ComponentActivity {
         try{startActivity(Intent.createChooser(send,null));reply(proxy,id,true,"");}
         catch(ActivityNotFoundException e){reply(proxy,id,false,"연결할 앱이 없습니다.");}
     }
-    @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);state.putBoolean("introAccepted",introAccepted);}
+    @Override protected void onSaveInstanceState(Bundle state){super.onSaveInstanceState(state);state.putBoolean("introAccepted",introAccepted);state.putString("pendingLook",pendingLook);}
     @Override public void onResume(){super.onResume();foreground=true;web.onResume();if(webSupported&&!adBusy)checkVersion();}
     @Override public void onPause(){super.onPause();foreground=false;web.onPause();main.removeCallbacks(refresh);}
     private void checkVersion(){

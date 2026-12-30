@@ -336,6 +336,7 @@
   <string name="msg_dc320cac2796" formatted="false">"ライブラリは50個まで保存できます。使わないルックを削除してから保存してください。"</string>
   <string name="msg_1e8fbc173979" formatted="false">"写真なしで色の組み合わせだけ保存します。"</string>
   <string name="msg_00c8cc55f09e" formatted="false">"ライブラリに保存しました。"</string>
+  <string name="msg_ce43147e8904" formatted="false">"ライブラリに保存できませんでした。端末の空き容量を確認してください。"</string>
   <string name="msg_0d6c86229ec8" formatted="false">"前回選んでいたルックがあります"</string>
   <string name="msg_d648e85a52d4" formatted="false">"マイルック"</string>
   <string name="msg_2fa95fb078e4" formatted="false">"ルックの比較を続ける"</string>

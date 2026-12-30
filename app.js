@@ -139,6 +139,7 @@ function renderMoleControls(){
 }
 function clearMolesForNewPhoto(){
   state.foundation.moles=[];for(const snapshot of history)snapshot.foundation.moles=[];
+  window.HwasaekLooks?.clearMoles();
   selectedMole=-1;moleArmed=false;
 }
 
@@ -377,6 +378,7 @@ function eyeToolApplied(tool){
   return Boolean({shadow:e.color&&e.intensity>0&&eyes,liner:e.liner&&e.linerIntensity>0&&eyes,lashes:e.lashes&&e.lashesIntensity>0&&eyes,brow:e.browColor&&e.browIntensity>0&&livePhoto?.browAvailable,lens:e.lensColor&&e.lensIntensity>0&&livePhoto?.lensAvailable,aegyo:e.aegyo&&e.aegyoIntensity>0&&eyes}[tool]);
 }
 function quickModel(){
+  // Buttons outlive this call (they are rebuilt only when their key changes), so their handlers read state.eyes afresh: undo and reset replace the state object.
   const e=state.eyes,none={code:'NONE',name:'없음',hex:'#fff'};
   const family=list=>colorFamilies[activeTab]==='전체'?list:list.filter(color=>color.family===colorFamilies[activeTab]);
   const familyChips=()=>['전체',...new Set(palettes[activeTab].map(color=>color.family))].map(value=>({label:value,pressed:colorFamilies[activeTab]===value,run:()=>{colorFamilies[activeTab]=value;render();}}));
@@ -392,12 +394,12 @@ function quickModel(){
   if(activeTab==='hair')return {chips:hairCategories.map(value=>({label:value,pressed:hairCategory===value,run:()=>{hairCategory=value;render();}})),colors:palettes.hair.filter(color=>hairCategory==='전체'||color.category===hairCategory),selected:state.hair.color,choose:color=>chooseColor(color),none,
     name:state.hair.color?.name||'없음',strength:strength(state.hair.intensity,value=>{state.hair.intensity=value;}),detail:false};
   const chips=Object.entries(eyeToolChips).map(([tool,label])=>({label,pressed:eyeTool===tool,dot:eyeToolApplied(tool),run:()=>selectEyeTool(tool)}));
-  if(eyeTool==='shadow')return {chips,colors:family(shadows.filter(color=>color.finish===e.shadowFinish)),selected:e.color,choose:color=>chooseColor(color),none,name:e.color?.name||'없음',strength:strength(e.intensity,value=>{e.intensity=value;}),detail:true};
-  if(eyeTool==='lens')return {chips,colors:MakeupPalettes.lens,selected:e.lensColor,choose:color=>chooseColor(color),none,name:e.lensColor?.name||'없음',strength:strength(e.lensIntensity,value=>{e.lensIntensity=value;}),detail:true};
-  if(eyeTool==='liner')return {chips,colors:MakeupPalettes.liner,selected:e.liner?e.linerColor:null,choose:color=>mutate(()=>{if(color){e.liner=true;e.linerColor=color;}else e.liner=false;}),none,name:e.liner?e.linerColor.name:'없음',strength:strength(e.linerIntensity,value=>{e.linerIntensity=value;},e.liner),detail:true};
-  if(eyeTool==='brow')return {chips,colors:MakeupPalettes.brow,selected:e.browColor,choose:color=>mutate(()=>{e.browColor=color;}),none,name:e.browColor?.name||'없음',strength:strength(e.browIntensity,value=>{e.browIntensity=value;},Boolean(e.browColor)),detail:false};
+  if(eyeTool==='shadow')return {chips,colors:family(shadows.filter(color=>color.finish===e.shadowFinish)),selected:e.color,choose:color=>chooseColor(color),none,name:e.color?.name||'없음',strength:strength(e.intensity,value=>{state.eyes.intensity=value;}),detail:true};
+  if(eyeTool==='lens')return {chips,colors:MakeupPalettes.lens,selected:e.lensColor,choose:color=>chooseColor(color),none,name:e.lensColor?.name||'없음',strength:strength(e.lensIntensity,value=>{state.eyes.lensIntensity=value;}),detail:true};
+  if(eyeTool==='liner')return {chips,colors:MakeupPalettes.liner,selected:e.liner?e.linerColor:null,choose:color=>mutate(()=>{if(color){state.eyes.liner=true;state.eyes.linerColor=color;}else state.eyes.liner=false;}),none,name:e.liner?e.linerColor.name:'없음',strength:strength(e.linerIntensity,value=>{state.eyes.linerIntensity=value;},e.liner),detail:true};
+  if(eyeTool==='brow')return {chips,colors:MakeupPalettes.brow,selected:e.browColor,choose:color=>mutate(()=>{state.eyes.browColor=color;}),none,name:e.browColor?.name||'없음',strength:strength(e.browIntensity,value=>{state.eyes.browIntensity=value;},Boolean(e.browColor)),detail:false};
   const key=eyeTool==='lashes'?'lashes':'aegyo';
-  return {chips,colors:null,toggle:{checked:e[key],run:()=>mutate(()=>{e[key]=!e[key];})},name:eyeToolNames[eyeTool],strength:strength(e[`${key}Intensity`],value=>{e[`${key}Intensity`]=value;},e[key]),detail:true};
+  return {chips,colors:null,toggle:{checked:e[key],run:()=>mutate(()=>{state.eyes[key]=!state.eyes[key];})},name:eyeToolNames[eyeTool],strength:strength(e[`${key}Intensity`],value=>{state.eyes[`${key}Intensity`]=value;},e[key]),detail:true};
 }
 function renderQuick(){
   const model=quickModel(),available=Boolean(livePhoto)&&partAvailable();

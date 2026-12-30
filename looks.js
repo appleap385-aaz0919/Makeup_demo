@@ -138,7 +138,19 @@
     try { localStorage.setItem(KEEP_KEY, value ? 'yes' : 'no'); } catch {}
     lastPersistKey = '';
     renderKeepSetting();
+    // Turning keeping off removes the photo right away, also when there is nothing new to save:
+    // the kept photo, the resume preview drawn from it, and library previews of the user's photo.
+    if (!value) persistChain = persistChain.then(dropKeptPhoto, dropKeptPhoto);
     schedulePersist(0);
+  }
+  async function dropKeptPhoto() {
+    await removeItem('photo'); photoSavedFor = -1;
+    const session = await getItem('session');
+    if (session?.hasPhoto) await setItem('session', { ...session, hasPhoto: false, thumb: null });
+    if (library.some(item => item.ownPhoto && item.thumb)) {
+      library = library.map(item => item.ownPhoto ? { ...item, thumb: null, ownPhoto: false } : item);
+      await setItem('library', library); renderLibrary();
+    }
   }
   // The question floats over the bottom of the photo so the editing controls stay usable.
   function placeKeepPrompt() {
@@ -302,11 +314,13 @@
   $('looks-back').addEventListener('click', () => $('looks-screen').close());
   $('looks-apply').addEventListener('click', () => {
     const look = looks[selected]; if (!look || !livePhoto) return;
-    remember(); state = clone(look.state); render();
+    remember(); state = onThisPhoto(look.state); render();
     $('looks-screen').close(); notify('이 룩으로 바꿨어요. 되돌리기로 돌아갈 수 있어요.');
   });
   $('looks-keep').addEventListener('click', () => { const look = looks[selected]; if (look) openKeep(look.state); });
 
+  // Moles mark spots on one face, so a saved look keeps the moles of the photo on screen.
+  function onThisPhoto(lookState) { const next = clone(lookState); next.foundation.moles = clone(state.foundation.moles); return next; }
   function renderLibrary() {
     $('looks-count').textContent = looks.length; $('library-count').textContent = library.length;
     const list = $('library-list'); list.replaceChildren();
@@ -320,7 +334,7 @@
       const meta = document.createElement('span'); meta.textContent = `${dateText(item.createdAt)} · ${item.thumb ? '사진 포함' : '색 조합만'}`;
       text.append(name, meta);
       const apply = document.createElement('button'); apply.className = 'text-button library-apply'; apply.textContent = '지금 사진에 입히기';
-      apply.addEventListener('click', () => { if (!livePhoto) { notify('사진을 확인하고 있어요. 잠시 기다려주세요.'); return; } remember(); state = clone(item.state); render(); $('looks-screen').close(); notify('보관한 룩을 입혔어요. 되돌리기로 돌아갈 수 있어요.'); });
+      apply.addEventListener('click', () => { if (!livePhoto) { notify('사진을 확인하고 있어요. 잠시 기다려주세요.'); return; } remember(); state = onThisPhoto(item.state); render(); $('looks-screen').close(); notify('보관한 룩을 입혔어요. 되돌리기로 돌아갈 수 있어요.'); });
       const remove = document.createElement('button'); remove.className = 'look-remove library-remove'; remove.setAttribute('aria-label', `${item.name} 지우기`);
       remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
       remove.addEventListener('click', async () => { library = library.filter(entry => entry.id !== item.id); await setItem('library', library); renderLibrary(); renderLooksChip(); });
@@ -361,12 +375,13 @@
     if (!keepTarget) return;
     recordTaste(keepTarget);
     const withThumb = sampleMode || keepPhoto() === true;
-    library.unshift({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: $('keep-name').value.trim() || lookName(keepTarget), state: keepTarget, thumb: withThumb ? renderLook(keepTarget, 200) : null, createdAt: Date.now() });
+    library.unshift({ id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: $('keep-name').value.trim() || lookName(keepTarget), state: keepTarget, thumb: withThumb ? renderLook(keepTarget, 200) : null, ownPhoto: withThumb && !sampleMode, createdAt: Date.now() });
     keepTarget = null;
-    await setItem('library', library);
+    // put() reports the stored key; nothing means storage refused it (for example, the device is full).
+    const kept = await setItem('library', library) !== undefined;
     $('keep-dialog').close(); renderLooksChip();
     if ($('looks-screen').open) renderLooksGrid();
-    notify('보관함에 넣었어요.');
+    notify(kept ? '보관함에 넣었어요.' : '보관함에 넣지 못했어요. 기기 저장 공간을 확인해 주세요.');
     maybeAskKeep();
   });
 
@@ -382,7 +397,10 @@
   $('sheet-keep').addEventListener('click', () => openKeep(state));
   $('save-button').addEventListener('click', () => { if (livePhoto) recordTaste(clone(state)); });
   $('sheet-library').addEventListener('click', () => { $('save-sheet').close(); openLooks('library'); });
-  for (const id of ['save-sheet', 'keep-dialog', 'photo-menu']) $(id).addEventListener('click', event => { if (event.target === $(id)) $(id).close(); });
+  // Only a tap on the backdrop closes a sheet; the sheet's own padding and gaps also report the dialog as the target.
+  const onBackdrop = (dialog, event) => { if (event.target !== dialog) return false; const r = dialog.getBoundingClientRect(); return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom; };
+  window.HwasaekOnBackdrop = onBackdrop;
+  for (const id of ['save-sheet', 'keep-dialog', 'photo-menu']) $(id).addEventListener('click', event => { if (onBackdrop($(id), event)) $(id).close(); });
 
   // ---- Offering to continue the last session. ----
   function renderResume(session) {
@@ -411,7 +429,8 @@
       if (blob && await usePhotoFile(new File([blob], 'hwasaek-resume.jpg', { type: 'image/jpeg' }))) return;
       notify('보관한 사진을 찾지 못했어요. 색 조합만 이어서 보여 드려요.');
     } else if (!session.sampleMode) notify('사진은 보관하지 않았어요. 새 사진을 고르면 같은 색을 입혀 볼 수 있어요.');
-    // Without a kept photo, the same colors go on the photo already on screen.
+    // Without a kept photo, the same colors go on the photo already on screen (without the other photo's moles).
+    pendingRestore.state.foundation.moles = []; for (const look of looks) look.state.foundation.moles = [];
     if (livePhoto) applyPending();
   }
   function applyPending() {
@@ -476,5 +495,6 @@
     if (!$('resume-prompt').hidden) renderResume(await getItem('session'));
   });
 
-  window.HwasaekLooks = { openLooks, showIntro, introDone, lookName, thumb: s => renderLook(s, 72, true), get looks() { return looks; }, get library() { return library; }, persistNow: () => persist() };
+  window.HwasaekLooks = { openLooks, showIntro, introDone, lookName, thumb: s => renderLook(s, 72, true), get looks() { return looks; }, get library() { return library; }, persistNow: () => persist(),
+    clearMoles() { for (const look of looks) look.state.foundation.moles = []; } };
 })();

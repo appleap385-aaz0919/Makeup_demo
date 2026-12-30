@@ -154,6 +154,7 @@ for(const row of String.raw`
 보관함에는 50개까지 넣을 수 있어요. 안 쓰는 룩을 지운 뒤 다시 넣어 주세요.¦The library holds up to 50 looks. Delete one you don't use, then try again.¦ライブラリは50個まで保存できます。使わないルックを削除してから保存してください。¦收藏夹最多保存50个，请删除不用的妆容后再保存。¦La biblioteca admite hasta 50 looks. Borra uno que no uses e inténtalo de nuevo.
 사진 없이 색 조합만 보관해요.¦Only the colors are kept, without a photo.¦写真なしで色の組み合わせだけ保存します。¦只保存颜色组合，不含照片。¦Solo se guardan los colores, sin foto.
 보관함에 넣었어요.¦Kept in your library.¦ライブラリに保存しました。¦已存入收藏夹。¦Guardado en tu biblioteca.
+보관함에 넣지 못했어요. 기기 저장 공간을 확인해 주세요.¦Couldn't keep it in your library. Check your device storage.¦ライブラリに保存できませんでした。端末の空き容量を確認してください。¦无法存入收藏夹，请检查设备存储空间。¦No se pudo guardar en tu biblioteca. Revisa el almacenamiento del dispositivo.
 지난번에 고르던 룩이 있어요¦You have a look in progress¦前回選んでいたルックがあります¦有上次正在挑选的妆容¦Tienes un look pendiente
 내 룩¦My look¦マイルック¦我的妆容¦Mi look
 담은 룩 이어서 비교하기¦Keep comparing your looks¦ルックの比較を続ける¦继续对比妆容¦Seguir comparando looks

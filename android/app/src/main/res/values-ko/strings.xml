@@ -336,6 +336,7 @@
   <string name="msg_dc320cac2796" formatted="false">"보관함에는 50개까지 넣을 수 있어요. 안 쓰는 룩을 지운 뒤 다시 넣어 주세요."</string>
   <string name="msg_1e8fbc173979" formatted="false">"사진 없이 색 조합만 보관해요."</string>
   <string name="msg_00c8cc55f09e" formatted="false">"보관함에 넣었어요."</string>
+  <string name="msg_ce43147e8904" formatted="false">"보관함에 넣지 못했어요. 기기 저장 공간을 확인해 주세요."</string>
   <string name="msg_0d6c86229ec8" formatted="false">"지난번에 고르던 룩이 있어요"</string>
   <string name="msg_d648e85a52d4" formatted="false">"내 룩"</string>
   <string name="msg_2fa95fb078e4" formatted="false">"담은 룩 이어서 비교하기"</string>
