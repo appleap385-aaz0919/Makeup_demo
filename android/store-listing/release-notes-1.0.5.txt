@@ -1,0 +1,35 @@
+<ko-KR>
+• 담기: 마음에 드는 룩을 4개까지 담아 나란히 비교해요
+• 보관함: 룩을 보관하고 다음에 이어서 편집해요
+• 친구에게 물어볼 카드와 미용실 카드를 만들어요
+• 룩 링크로 색 조합을 보내요
+• 렌즈 크기 조절, 염색 가이드, 사진을 크게 보는 편집 화면
+</ko-KR>
+<en-US>
+• Add look: collect up to 4 looks and compare them side by side
+• Library: keep looks and pick up where you left off
+• Ask a friend with a card, or make a salon card
+• Send a color combination as a look link
+• Lens size, a hair dye guide and a larger photo while editing
+</en-US>
+<ja-JP>
+• ルックを追加：気に入ったルックを4つまで並べて比べられます
+• ライブラリ：ルックを保存して、次回続きから編集できます
+• 友だちに聞くカードと美容室カードを作れます
+• ルックリンクで色の組み合わせを送れます
+• レンズの大きさ調整、ヘアカラーガイド、写真を大きく見られる編集画面
+</ja-JP>
+<zh-CN>
+• 加入对比：最多可将 4 个妆容并排比较
+• 收藏夹：收藏妆容，下次继续编辑
+• 可制作询问朋友的卡片和美发店卡片
+• 通过妆容链接发送颜色组合
+• 美瞳大小调节、染发指南，以及以照片为主的编辑界面
+</zh-CN>
+<es-ES>
+• Añadir look: reúne hasta 4 looks y compáralos lado a lado
+• Biblioteca: guarda looks y continúa donde lo dejaste
+• Crea una tarjeta para preguntar a tus amigos o una tarjeta para el salón
+• Envía una combinación de colores con un enlace de look
+• Tamaño de lente, guía de tinte y una foto más grande al editar
+</es-ES>
