@@ -120,6 +120,8 @@ for(const row of String.raw`
 종료¦Exit¦終了¦退出¦Salir
 앱 종료¦Exit app¦アプリを終了¦退出应用¦Salir de la app
 사용 방법¦How to use¦使い方¦使用方法¦Cómo usar
+화색 앱으로 열거나 설치할 수 있어요.¦Open this in the HWASAEK app, or install it.¦HWASAEKアプリで開くか、インストールできます。¦可以在 HWASAEK 应用中打开，或安装该应用。¦Ábrelo en la app HWASAEK o instálala.
+앱에서 열기¦Open in app¦アプリで開く¦在应用中打开¦Abrir en la app
 개인정보 처리방침¦Privacy policy¦プライバシーポリシー¦隐私政策¦Política de privacidad
 이용약관¦Terms of use¦利用規約¦使用条款¦Condiciones de uso
 문의¦Contact¦お問い合わせ¦联系¦Contacto

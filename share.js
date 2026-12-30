@@ -90,6 +90,8 @@
   let incoming = params.has(LINK_PARAM) ? decodeLook(params.get(LINK_PARAM)) : null;
   // A broken link is reported after the photo is ready, so the ready message does not cover it.
   let brokenLink = params.has(LINK_PARAM) && !incoming;
+  // Kept to hand the same look to the Android app (see offerApp).
+  const receivedCode = incoming && /^[A-Za-z0-9._-]+$/.test(params.get(LINK_PARAM)) ? params.get(LINK_PARAM) : null;
   if (params.has(LINK_PARAM)) {
     params.delete(LINK_PARAM);
     const query = params.toString();
@@ -107,6 +109,18 @@
     const message = sampleMode ? '받은 룩을 입혔어요. 사진 바꾸기로 내 사진에도 입혀 보세요.' : '받은 룩을 입혔어요. 되돌리기로 돌아갈 수 있어요.';
     (window.HwasaekLooks?.introDone || Promise.resolve()).then(() => notify(message));
   }
+  // On Android a look link belongs in the app: it opens there with the same look when installed,
+  // and the Play Store page otherwise. Messengers such as KakaoTalk open links in their own browser,
+  // where Android never offers the app, so the page sends the visitor on at once. Browsers that block
+  // a launch without a tap keep the button; iPhone stays on the web app.
+  const ANDROID_PACKAGE = 'app.hwasaek.android';
+  if (receivedCode && !inApp && /Android/i.test(navigator.userAgent)) {
+    const store = `https://play.google.com/store/apps/details?id=${ANDROID_PACKAGE}`;
+    $('app-open-link').href = `intent://hwasaek.vercel.app/?${LINK_PARAM}=${receivedCode}#Intent;scheme=https;package=${ANDROID_PACKAGE};S.browser_fallback_url=${encodeURIComponent(store)};end`;
+    $('app-open').hidden = false;
+    $('app-open-link').click();
+  }
+  $('app-open-close').addEventListener('click', () => { $('app-open').hidden = true; });
   // The Android app passes a look link it was opened with (or receives while running).
   function receive(code) {
     const look = decodeLook(String(code || ''));

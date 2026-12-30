@@ -44,6 +44,23 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   assert.equal(await evaluate('JSON.stringify(state)'),look,'The received look is applied');
   assert.equal(await evaluate('location.search'),'','The look parameter is removed from the address');
   assert.equal(await evaluate("document.getElementById('resume-prompt').hidden"),true,'No resume offer over a received look');
+  assert.equal(await evaluate("document.getElementById('app-open').hidden"),true,'No app offer outside Android');
+  // KakaoTalk and other in-app browsers never hand links to the app, so Android browsers offer it.
+  const chromeUa=await evaluate('navigator.userAgent');
+  await send('Emulation.setUserAgentOverride',{userAgent:'Mozilla/5.0 (Linux; Android 14; SM-F700N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36 KAKAOTALK/25.1.0'});
+  // Record the automatic launch instead of leaving the page.
+  const {identifier:launchHook}=await send('Page.addScriptToEvaluateOnNewDocument',{source:"window.__launched=[];HTMLAnchorElement.prototype.click=function(){window.__launched.push(this.href)}"});
+  await navigate(copied);await waitFor("!document.getElementById('app-open').hidden",30);
+  const intent=await evaluate("document.getElementById('app-open-link').getAttribute('href')");
+  const linkCode=copied.split('?look=')[1];
+  assert.equal(intent,`intent://hwasaek.vercel.app/?look=${linkCode}#Intent;scheme=https;package=app.hwasaek.android;S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id=app.hwasaek.android')};end`,'Android hands the same look to the app or the Play Store: '+intent);
+  assert.deepEqual(await evaluate('window.__launched'),[intent],'Android goes to the app or the Play Store at once');
+  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:launchHook});
+  await waitFor(ready);
+  await shot('android-app-offer');
+  await evaluate("document.getElementById('app-open-close').click()");
+  assert.equal(await evaluate("document.getElementById('app-open').hidden"),true,'The offer can be dismissed');
+  await send('Emulation.setUserAgentOverride',{userAgent:chromeUa});
   await evaluate("document.getElementById('undo-button').click()");
   assert.equal(await evaluate('Object.keys(state).some(changedPart)'),false,'Undo returns to the plain sample');
   await evaluate("document.getElementById('undo-button')");
@@ -144,6 +161,6 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   assert.equal(await evaluate("document.getElementById('toast').textContent"),'링크를 열지 못했어요. 링크가 잘렸는지 확인해 주세요.');
   assert.deepEqual(await evaluate('window.__rejections'),[],'No unhandled rejections');
   assert.deepEqual(errors,[]);
-  console.log('PASS: look links round-trip and reject bad input, received looks apply on the sample, question and salon cards render and save; phones save through the share sheet with a one-tap fallback; sheets open without a focus box; Android sends and receives look links.');
+  console.log('PASS: look links round-trip and reject bad input, received looks apply on the sample, question and salon cards render and save; phones save through the share sheet with a one-tap fallback; sheets open without a focus box; Android sends and receives look links; Android browsers send a received look to the app or the Play Store.');
 });
 }finally{await local?.close();}

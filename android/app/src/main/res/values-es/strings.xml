@@ -120,6 +120,8 @@
   <string name="msg_086bb5335d17" formatted="false">"Salir"</string>
   <string name="msg_c469e523ab59" formatted="false">"Salir de la app"</string>
   <string name="msg_936becd5e82a" formatted="false">"Cómo usar"</string>
+  <string name="msg_f9e94fba3262" formatted="false">"Ábrelo en la app HWASAEK o instálala."</string>
+  <string name="msg_aebbcfd09736" formatted="false">"Abrir en la app"</string>
   <string name="msg_b4f463f37666" formatted="false">"Política de privacidad"</string>
   <string name="msg_c7e724d5c495" formatted="false">"Condiciones de uso"</string>
   <string name="msg_fc56ab57b785" formatted="false">"Contacto"</string>
