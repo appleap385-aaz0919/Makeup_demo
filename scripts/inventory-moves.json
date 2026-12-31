@@ -1,0 +1,4 @@
+{
+  "about": "Approved moves and renames for verify-inventory. Each entry names one baseline item (as the check prints it) that may be missing, with the owner's approval date and where the feature went. Never add an entry without the owner's approval.",
+  "moves": []
+}

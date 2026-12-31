@@ -1,5 +1,7 @@
 # 화색(HWASAEK) 인수인계
 
+2026-12-31 10:55 KST. Play 12/22~27 방문 4·순 사용자 설치 클릭 0, A/B 양쪽 표본 미표시. 28일 이후 성과 미반영. YouTube 분석 애쉬·로즈 438, 립 75, 검은 머리 목록 131. Meta 최근 3편 조회 5·2·12. TikTok Studio 미래 시각 12/31 정오·19시, 1/1 19시 3건이 GMT 없이 표시돼 report.py에서 KST 연말 경계 반영 후 재검증. 지난 시각 4건 조회 0. 중복 예약 금지. 다음은 눈·립·헤어 첫 장면 비교 및 동일 경과 시간별 계속 시청률 평가.
+
 2026-12-31 사용자 운영 지침. Product Hunt, AlternativeTo, Reddit 확인이 필요할 때는 필요한 사이트와 목적을 묶어 먼저 지금 PC에서 보안 확인에 동의할 수 있는지 묻는다. 가능하다는 답을 받은 뒤에만 해당 사이트 확인을 진행한다. 불가능하거나 응답이 없으면 세 곳은 미확인으로 남기고 나머지 작업을 계속한다. 자동으로 승인창을 띄우거나 반복 요청하지 않는다.
 
 2026-12-31 전용 Chrome 종료 후 헤드리스 재실행 검증. YouTube 채널 ID 일치(조회 131·75·431, 예약 3건, 기존 초안 1건 별도 처리), Play 화색 앱 및 A/B 조회 ok, AdMob 6132090544 패키지 일치, Google Search Console 화색 속성 메뉴 확인. Google 기본 계정은 권한 없음. 두 번째 계정(u/1 또는 authuser=1) 사용, 순서 변경 시 앱/속성 재확인. 네이버 사이트 및 기존 블로그 관리, TikTok Studio 영상 계정, Instagram 예약 및 Meta aa.h_kx 실적, Threads aazirael, Pinterest 기존 핀 작성자와 내 프로필 경로 일치. Product Hunt·AlternativeTo 보안 확인, Reddit 네트워크 차단으로 계정 미확인. 재로그인 단정 금지. 후속은 3곳 수동 대조 및 Pinterest 외부 클릭 확인. 게시·계정 변경 없음.
@@ -66,7 +68,7 @@ Google 사이트맵 12/28 읽기 성공 13개, 색인 보고서 12/25 기준 1�
 - 마지막 커밋은 `e4f6e53`(HANDOFF)이다. 그 뒤로 Codex가 추가한 마케팅 기록(이 파일 맨 위 항목들)과 `hwasaek-reel-20261224/` 변경은 커밋하지 않은 상태다. 이 변경은 Codex의 작업이다.
 
 **남은 일과 보류 항목**
-- **다음 앱 작업은 헤어 업데이트다(기획 단계, 코드 미착수).** 범위와 기준은 [HAIR_UPDATE_PLAN.md](HAIR_UPDATE_PLAN.md), 화면 시안은 [화색 헤어 업데이트 시안](https://claude.ai/artifact/QjSPVEkjezjAJDwj6KGhbm)에 있다. 범위에는 2단계 UI 통일(탭·드롭다운을 칩으로)도 포함된다. 코드는 사용자가 지시한 뒤 시작한다. 결정이 남은 기획 항목은 없다. **원칙: 기존 기능과 팔레트 색은 하나도 없애지 않는다. 변경 전후 목록을 비교하고, 없애거나 옮길 때는 먼저 승인받는다(AGENTS.md).**
+- **다음 앱 작업은 헤어 업데이트다(기획 단계, 코드 미착수).** 범위와 기준은 [HAIR_UPDATE_PLAN.md](HAIR_UPDATE_PLAN.md), 화면 시안은 [화색 헤어 업데이트 시안](https://claude.ai/artifact/QjSPVEkjezjAJDwj6KGhbm)에 있다. 범위에는 2단계 UI 통일(탭·드롭다운을 칩으로)도 포함된다. 코드는 사용자가 지시한 뒤 시작한다. 결정이 남은 기획 항목은 없다. 구현 0단계(기능·색 목록 검사 `npm run verify:inventory`)를 완료했다. 다음은 1단계(블론드 보정, 눈썹 마스크 보정, 눈썹 9색 추가)다. **원칙: 기존 기능과 팔레트 색은 하나도 없애지 않는다. 변경 전후 목록을 비교하고, 없애거나 옮길 때는 먼저 승인받는다(AGENTS.md).**
 - 출시 뒤 며칠 동안 Play Console에서 비정상 종료와 ANR을 확인한다. 사용자가 명시적으로 요청한 일은 아니고, Claude가 제안한 후속 작업이다.
 - 보류(사용자 결정): 토스와 Play의 스토어 스크린샷은 v1을 그대로 둔다. v2 이미지는 `toss/registration`에 있다. 토스 스크린샷을 교체하려면 제출할 때 법적 확인 5개를 체크해야 하므로 사용자 확인이 필요하다.
 - 다음 앱 업데이트를 할 때는 `android/app/build.gradle`의 versionCode와 versionName, `toss/package.json`의 version을 올린다.
