@@ -1,0 +1,35 @@
+<ko-KR>
+• 그라데이션, 뿌리 염색, 밑단 투톤, 좌우 반반: 두 가지 색으로 머리를 염색해 봐요
+• 블론드와 밝은 머리색이 더 자연스러워졌어요
+• 눈썹을 머리색에 한 번에 맞추고, 눈썹 색 9가지를 더했어요
+• 미용실 카드에 염색 방법과 두 색이 함께 담겨요
+• 부위를 누르면 사진이 그 부위로 부드럽게 이동해요
+</ko-KR>
+<en-US>
+• Gradient, root color, two-tone ends and split: try hair in two colors
+• Blonde and light hair colors look more natural
+• Match your brows to your hair in one tap, with 9 new brow colors
+• Salon cards now show the dye technique and both colors
+• Tap a part and the photo glides to it
+</en-US>
+<ja-JP>
+• グラデーション、根元カラー、裾ツートーン、左右ツートーン：2色のヘアカラーを試せます
+• ブロンドや明るい髪色がより自然になりました
+• 眉をワンタップで髪色に合わせられます。眉カラーも9色追加
+• 美容室カードにカラーの方法と2色が表示されます
+• メイクする部分を選ぶと、写真がなめらかに移動します
+</ja-JP>
+<zh-CN>
+• 渐变、发根染色、发尾双色、左右双色：试试两种颜色的染发
+• 金发和浅发色更加自然
+• 一键让眉色配合发色，并新增 9 种眉色
+• 美发店卡片会显示染发方式和两种颜色
+• 点按部位，照片会平滑移动到该处
+</zh-CN>
+<es-ES>
+• Degradado, raíces, bicolor en puntas y dividido: prueba el cabello en dos colores
+• Los rubios y los tonos claros se ven más naturales
+• Iguala las cejas al cabello con un toque, con 9 colores de cejas nuevos
+• La tarjeta para el salón muestra la técnica y los dos colores
+• Toca una zona y la foto se desliza hasta ella
+</es-ES>
