@@ -139,7 +139,7 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:width>800?1100:844,deviceScaleFactor:1,mobile:width<=800});
     await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
     assert.equal(await evaluate("(()=>{const a=document.querySelector('.brand-area').getBoundingClientRect(),b=document.getElementById('header-actions').getBoundingClientRect();return a.right<=b.left+1&&b.right<=innerWidth})()"),true,'Logo help and header actions do not overlap');
-    if(width>800)assert.equal(await evaluate("new Set(Array.from(document.querySelectorAll('[data-eye-tool]')).map(b=>Math.round(b.getBoundingClientRect().top))).size"),2,'PC keeps the existing two-row eye menu');
+    if(width>800)assert.equal(await evaluate("(()=>{const m=document.querySelector('.eye-menu').getBoundingClientRect();return Array.from(document.querySelectorAll('[data-eye-tool]')).every(b=>{const r=b.getBoundingClientRect();return r.left>=m.left-1&&r.right<=m.right+1})})()"),true,'PC shows all six eye tools without scrolling');
   }
   await evaluate("setEditorView('normal');document.getElementById('tab-foundation').click()");
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1100,deviceScaleFactor:1,mobile:false});
@@ -376,13 +376,14 @@ try {
   for(const part of ['lip','blush','eyes']){
     await evaluate(`document.getElementById('tab-${part}').click();if(activeTab==='eyes')document.querySelector('[data-eye-tool=shadow]').click()`);
     for(const family of ['레드','핑크','코랄','오렌지','브라운/누드','플럼/버건디']){
-      await evaluate(`document.getElementById('family-filter').value=${JSON.stringify(family)};document.getElementById('family-filter').dispatchEvent(new Event('change'));document.querySelectorAll('.swatch')[1].click()`);
+      await evaluate(`[...document.querySelectorAll('#tone-filters button')].find(b=>b.textContent===${JSON.stringify(family)}).click();document.querySelectorAll('.swatch')[1].click()`);
+      assert.equal(await evaluate("[...document.querySelectorAll('#tone-filters [aria-label=\"색상 계열\"] button[aria-pressed=true]')].map(b=>b.textContent).join()"),family,'One color family chip is on');
       assert.equal(await evaluate('state[activeTab].color.family'),family);
       assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'),true,'Palette filters fit the screen');
     }
-    await evaluate("document.getElementById('family-filter').selectedIndex=0;document.getElementById('family-filter').dispatchEvent(new Event('change'))");
+    await evaluate("[...document.querySelectorAll('#tone-filters button')].find(b=>b.textContent==='전체').click()");
   }
-  await evaluate("document.getElementById('shadow-finish-select').value='gloss';document.getElementById('shadow-finish-select').dispatchEvent(new Event('change'));document.querySelectorAll('.swatch')[5].click()");
+  await evaluate("[...document.querySelectorAll('#tone-filters button')].find(b=>b.textContent==='글로시').click();document.querySelectorAll('.swatch')[5].click()");
   assert.equal(await evaluate("state.eyes.shadowFinish==='gloss' && state.eyes.color.finish==='gloss' && document.querySelectorAll('#swatch-grid .gloss-swatch').length===48"),true);
   await screenshot('mobile-gloss-palette');
   await evaluate("document.querySelector('[data-eye-tool=liner]').click()");

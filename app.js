@@ -285,45 +285,36 @@ function renderDetailPalette(tool) {
     button.addEventListener('click',()=>mutate(()=>{state.eyes[`${tool}Color`]=color;}));grid.append(button);
   }
 }
+// One row of square chips filters the colors: tones, hair groups or color families. Eyeshadow puts its finish first.
+function setShadowFinish(value) {
+  if (value === state.eyes.shadowFinish) return;
+  mutate(() => { state.eyes.shadowFinish = value; if (state.eyes.color) { const match = shadows.find(color => color.hex === state.eyes.color.hex && color.finish === value); if (match) state.eyes.color = match; } });
+}
+function filterGroups() {
+  const families = () => ({ label: '색상 계열', items: ['전체', ...new Set(palettes[activeTab].map(color => color.family))].map(value => ({ label: value, pressed: colorFamilies[activeTab] === value, run: () => { colorFamilies[activeTab] = value; render(); } })) });
+  if (activeTab === 'foundation') return [{ label: '파운데이션 톤 필터', items: [['all','전체'],['N','뉴트럴'],['C','쿨'],['W','웜']].map(([value, label]) => ({ label, pressed: activeTone === value, run: () => { activeTone = value; render(); } })) }];
+  if (activeTab === 'hair') return [{ label: '헤어 색상 계열 필터', items: hairCategories.map(value => ({ label: value, pressed: hairCategory === value, run: () => { hairCategory = value; render(); } })) }];
+  if (activeTab !== 'eyes') return [families()];
+  if (eyeTool !== 'shadow') return [];
+  return [{ label: '아이섀도 질감', items: [['matte','매트'],['gloss','글로시']].map(([value, label]) => ({ label, pressed: state.eyes.shadowFinish === value, run: () => setShadowFinish(value) })) }, families()];
+}
 function renderFilters() {
-  const families=$('family-filter');
-  const familyView=['lip','blush'].includes(activeTab)||(activeTab==='eyes'&&eyeTool==='shadow');
-  $('palette-filters').hidden=!familyView;
-  $('shadow-finish-select').hidden=activeTab!=='eyes';
-  $('shadow-finish-select').value=state.eyes.shadowFinish;
-  const heading=document.querySelector('.color-heading');
-  if($('palette-filters').parentElement!==heading)heading.insertBefore($('palette-filters'),heading.querySelector('.color-heading-actions'));
-  heading.classList.toggle('has-filters',familyView);
-  $('color-heading').hidden=familyView;
-  if(familyView){
-    families.replaceChildren();
-    const options=['전체',...new Set(palettes[activeTab].map(color=>color.family))];
-    const count=activeTab==='eyes'?palettes.eyes.filter(color=>color.finish===state.eyes.shadowFinish).length:palettes[activeTab].length;
-    for(const family of options){const option=document.createElement('option');option.value=family;option.textContent=family==='전체'?`전체 (${count})`:family;families.append(option);}
-    families.value=colorFamilies[activeTab];
-  }
-  const container = $('tone-filters');
-  container.classList.toggle('hair-filters',activeTab==='hair');
-  container.hidden = !['foundation', 'hair'].includes(activeTab);
+  const container = $('tone-filters'), groups = filterGroups(), view = `${activeTab}/${eyeTool}`;
+  container.hidden = !groups.length;
   if (container.hidden) return;
-  const filterScroll=container.scrollLeft;
-  container.replaceChildren();
-  const options = activeTab === 'foundation' ? [['all','전체'],['N','뉴트럴'],['C','쿨'],['W','웜']] : ['전체','내추럴','브라운','애쉬','블론드','포인트'].map(x => [x,x]);
-  container.setAttribute('aria-label', activeTab === 'hair' ? '헤어 색상 계열 필터' : '파운데이션 톤 필터');
-  for (const [value, label] of options) {
-    const button = document.createElement('button');
-    const selected = value === (activeTab === 'foundation' ? activeTone : hairCategory);
-    button.textContent = label;
-    button.classList.toggle('active', selected);
-    button.setAttribute('aria-pressed', String(selected));
-    button.addEventListener('click', () => {
-      if (activeTab === 'foundation') activeTone = value;
-      else hairCategory = value;
-      render();
-    });
-    container.append(button);
+  const scroll = container.dataset.view === view ? container.scrollLeft : 0, focused = container.contains(document.activeElement) ? document.activeElement.textContent : null;
+  container.dataset.view = view; container.replaceChildren();
+  for (const group of groups) {
+    const box = document.createElement('div'); box.className = 'filter-group'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', group.label);
+    for (const item of group.items) {
+      const button = document.createElement('button'); button.type = 'button'; button.textContent = item.label;
+      button.classList.toggle('active', item.pressed); button.setAttribute('aria-pressed', String(item.pressed));
+      button.addEventListener('click', item.run); box.append(button);
+      if (focused === item.label) queueMicrotask(() => button.focus({ preventScroll: true }));
+    }
+    container.append(box);
   }
-  container.scrollLeft=filterScroll;
+  container.scrollLeft = scroll;
 }
 function renderEffects() {
   if (livePhoto) {
@@ -460,7 +451,6 @@ function render() {
 
 // Compact editor for phones: one row of choices, one row of colors and the main
 // strength. It reads and writes the same state as the full panel below it.
-const eyeToolChips = { shadow: '섀도', liner: '라이너', brow: '눈썹', lashes: '속눈썹', aegyo: '애교살', lens: '렌즈' };
 const hairCategories = ['전체','내추럴','브라운','애쉬','블론드','포인트'];
 let quickStrength = null, quickChipsKey = '', quickSwatchKey = '', quickScrollKey = '';
 function eyeToolApplied(tool){
@@ -475,7 +465,8 @@ function quickModel(){
   const strength=(value,set,enabled=true)=>({value,set,enabled});
   if(activeTab==='foundation'){
     const tones=[['all','전체'],['N','뉴트럴'],['C','쿨'],['W','웜']];
-    return {chips:[...tones.map(([value,label])=>({label,pressed:skinTool==='foundation'&&activeTone===value,run:()=>{skinTool='foundation';activeTone=value;render();}})),{label:'점',pressed:skinTool==='moles',dot:state.foundation.moles.length>0,run:()=>{skinTool='moles';setEditorView('colors');}}],
+    return {chips:[{label:'파운데이션',tool:true,pressed:skinTool==='foundation',run:()=>{skinTool='foundation';render();}},{label:'점',tool:true,pressed:skinTool==='moles',dot:state.foundation.moles.length>0,run:()=>{skinTool='moles';setEditorView('colors');}},
+      ...tones.map(([value,label],i)=>({label,divider:i===0,pressed:skinTool==='foundation'&&activeTone===value,run:()=>{skinTool='foundation';activeTone=value;render();}}))],
       colors:foundations.filter(color=>activeTone==='all'||color.tone===activeTone),selected:state.foundation.color,choose:color=>chooseColor(color),none:false,
       name:state.foundation.color?.name||'아직 고르지 않았어요',strength:null,detail:false};
   }
@@ -489,7 +480,7 @@ function quickModel(){
       name:two?'':state.hair.color?.name||'없음',
       strength:mode==='position'?strength(state.hair.position,value=>{state.hair.position=value;showHairLine();}):strength(state.hair[hairIntensityKey(slot)],value=>{state.hair[hairIntensityKey(slot)]=value;}),detail:false};
   }
-  const chips=Object.entries(eyeToolChips).map(([tool,label])=>({label,pressed:eyeTool===tool,dot:eyeToolApplied(tool),run:()=>selectEyeTool(tool)}));
+  const chips=['shadow','liner','brow','lashes','aegyo','lens'].map(tool=>({label:eyeToolNames[tool],pressed:eyeTool===tool,dot:eyeToolApplied(tool),tool:true,run:()=>selectEyeTool(tool)}));
   if(eyeTool==='shadow')return {chips,colors:family(shadows.filter(color=>color.finish===e.shadowFinish)),selected:e.color,choose:color=>chooseColor(color),none,name:e.color?.name||'없음',strength:strength(e.intensity,value=>{state.eyes.intensity=value;}),detail:true};
   if(eyeTool==='lens')return {chips,colors:MakeupPalettes.lens,selected:e.lensColor,choose:color=>chooseColor(color),none,name:e.lensColor?.name||'없음',strength:strength(e.lensIntensity,value=>{state.eyes.lensIntensity=value;}),detail:true};
   if(eyeTool==='liner')return {chips,colors:MakeupPalettes.liner,selected:e.liner?e.linerColor:null,choose:color=>mutate(()=>{if(color){state.eyes.liner=true;state.eyes.linerColor=color;}else state.eyes.liner=false;}),none,name:e.liner?e.linerColor.name:'없음',strength:strength(e.linerIntensity,value=>{state.eyes.linerIntensity=value;},e.liner),detail:true};
@@ -502,8 +493,9 @@ function renderQuick(){
   const chipsKey=JSON.stringify([activeTab,model.chips.map(chip=>[chip.label,chip.pressed,Boolean(chip.dot),Boolean(chip.locked),Boolean(chip.tool)])]);
   if(chipsKey!==quickChipsKey){
     quickChipsKey=chipsKey;const row=$('quick-chips'),scroll=row.scrollLeft;row.replaceChildren();
-    row.setAttribute('aria-label',activeTab==='eyes'?'눈 화장 종류':activeTab==='foundation'?'파운데이션 톤':activeTab==='hair'?'염색 방법':'색 계열');
+    row.setAttribute('aria-label',activeTab==='eyes'?'눈 화장 종류':activeTab==='foundation'?'피부 메이크업':activeTab==='hair'?'염색 방법':'색 계열');
     for(const chip of model.chips){
+      if(chip.divider)row.append(Object.assign(document.createElement('span'),{className:'chip-divider'}));
       const button=document.createElement('button');button.type='button';button.className=chip.tool?'quick-chip tool-chip':'quick-chip';button.textContent=chip.label;
       if(chip.locked){button.setAttribute('aria-disabled','true');button.setAttribute('aria-description',hairLockedMessage);}
       button.setAttribute('aria-pressed',String(chip.pressed));
@@ -722,8 +714,6 @@ document.querySelectorAll('.eye-menu-cue').forEach(button=>button.addEventListen
 }));
 new ResizeObserver(()=>{syncEyeMenuOverflow();if(activeTab==='eyes')revealEyeTool();}).observe(document.querySelector('.eye-menu'));
 document.querySelectorAll('[data-skin-tool]').forEach(button=>button.addEventListener('click',()=>{skinTool=button.dataset.skinTool;moleArmed=false;render();$('editor-panel').scrollTop=0;}));
-$('family-filter').addEventListener('change',()=>{colorFamilies[activeTab]=$('family-filter').value;render();});
-$('shadow-finish-select').addEventListener('change',()=>mutate(()=>{state.eyes.shadowFinish=$('shadow-finish-select').value;if(state.eyes.color){const match=shadows.find(color=>color.hex===state.eyes.color.hex&&color.finish===state.eyes.shadowFinish);if(match)state.eyes.color=match;}}));
 $('reset-eye-tool').addEventListener('click', () => mutate(() => { for (const key of eyeToolKeys[eyeTool]) state.eyes[key] = clone(initial.eyes[key]); }));
 for (const [id, getter, setter] of [
   ['brow-intensity', () => state.eyes.browIntensity, value => { state.eyes.browIntensity = value; }],
