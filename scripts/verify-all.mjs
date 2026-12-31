@@ -6,7 +6,7 @@ import {createServer} from 'node:net';
 import os from 'node:os';
 import {startStaticServer} from './static-server.mjs';
 // Longest first, so the short ones fill the gaps.
-const all=['ui','share','inventory','looks','real','hair','salon','fixes','overlay','i18n','info'];
+const all=['ui','share','inventory','looks','real','hair','hair-ui','salon','fixes','overlay','i18n','info'];
 const names=process.argv.slice(2).length?process.argv.slice(2):all;
 const limit=Number(process.env.VERIFY_JOBS)||4,needMB=900;
 const freePort=()=>new Promise(resolve=>{const s=createServer();s.listen(0,'127.0.0.1',()=>{const {port}=s.address();s.close(()=>resolve(port));});});

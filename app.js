@@ -38,7 +38,22 @@ const hairStyle = () => hairStyles[state.hair.style] ? state.hair.style : 'solid
 const hairTwoColor = () => hairStyle() !== 'solid';
 // Gradient and underneath need hair that falls below the chin; the engine reports it per photo.
 const hairLocked = style => Boolean(hairStyles[style]?.long && livePhoto && !livePhoto.hairLong);
-const hairIntensityKey = (slot = hairSlot) => slot === 'color' ? 'intensity' : 'intensity2';
+// Two slots are edited only while both show. A photo that cannot show the technique is drawn in one color, so that one is edited.
+const hairTwoSlots = () => hairTwoColor() && !hairLocked(hairStyle());
+const hairEditSlot = () => hairTwoSlots() ? hairSlot : hairTwoColor() && !state.hair.color && state.hair.color2 ? 'color2' : 'color';
+const hairIntensityKey = (slot = hairEditSlot()) => slot === 'color' ? 'intensity' : 'intensity2';
+const hairOneColorMessage = '머리를 묶었거나 짧은 사진이라 한 가지 색으로 보여 드려요. 머리를 풀고 어깨 아래까지 보이게 찍은 사진에서 써 보세요.';
+const hairShownInOneColor = () => Boolean(livePhoto && photoAssessment?.available?.hair && hairTwoColor() && hairLocked(hairStyle()));
+// Applying a whole look says what happened; when its technique cannot show here, saying why matters more.
+const notifyApplied = message => notify(hairShownInOneColor() ? hairOneColorMessage : message);
+// Some short labels also mean something else elsewhere (up, down, vivid), so other languages look them up by a longer key.
+const hairSlotKeys = { '위': '위 (머리)', '아래': '아래 (머리)' };
+const hairSlotLabel = label => window.HwasaekI18n && window.HwasaekI18n.language !== 'ko' ? window.HwasaekI18n.t(hairSlotKeys[label] || label) : label;
+// Rebuilding a row drops keyboard focus; give it back to the button at the same place.
+function keepFocus(row, build) {
+  const at = [...row.querySelectorAll('button')].indexOf(document.activeElement); build();
+  if (at >= 0) row.querySelectorAll('button')[at]?.focus({ preventScroll: true });
+}
 // Named by where the line falls on this photo, since hair length changes what a slider value means.
 function hairPlace(hair = state.hair) {
   const y = livePhoto?.hairLineY?.(hair.style, hair), e = livePhoto?.hairExtent;
@@ -141,14 +156,14 @@ function mutate(callback, shouldRemember = true) {
   callback();
   render();
 }
-function chooseColor(color) { mutate(() => { if(activeTab==='eyes'&&eyeTool==='lens')state.eyes.lensColor=color;else if(activeTab==='hair'&&hairTwoColor())state.hair[hairSlot]=color;else state[activeTab].color = color; }); }
+function chooseColor(color) { mutate(() => { if(activeTab==='eyes'&&eyeTool==='lens')state.eyes.lensColor=color;else if(activeTab==='hair'){state.hair[hairEditSlot()]=color;if(!color&&!hairTwoSlots())state.hair.color=state.hair.color2=null;}else state[activeTab].color = color; }); }
 function selectHairStyle(style) {
   if (hairLocked(style)) { notify(hairLockedMessage); return; }
   if (style === hairStyle()) return;
   mutate(() => {
     // From one color to two: the top keeps the natural hair and the chosen color moves to the second slot.
     const hair = state.hair, previous = hairStyle();
-    if (style === 'solid') { if (!hair.color && hair.color2) { hair.color = hair.color2; hair.intensity = hair.intensity2; } }
+    if (style === 'solid') { if (!hair.color && hair.color2) { hair.color = hair.color2; hair.intensity = hair.intensity2; } hair.color2 = null; hair.intensity2 = initial.hair.intensity2; }
     else if (previous === 'solid') { if (hair.color) { hair.color2 = hair.color; hair.intensity2 = hair.intensity; } hair.color = null; }
     hair.style = style;
   });
@@ -166,7 +181,7 @@ function hairSlotButton(key, label, className) {
   const color = state.hair[key], button = document.createElement('button');
   button.type = 'button'; button.className = className; button.setAttribute('aria-pressed', String(hairSlot === key));
   const dot = document.createElement('span'); dot.className = `slot-dot${color ? '' : ' natural'}`; dot.setAttribute('aria-hidden', 'true'); if (color) dot.style.background = color.hex;
-  const tag = document.createElement('span'); tag.className = 'slot-label'; tag.textContent = label;
+  const tag = document.createElement('span'); tag.className = 'slot-label'; tag.textContent = label; if (hairSlotKeys[label]) tag.dataset.i18n = hairSlotKeys[label];
   const name = document.createElement('strong'); name.textContent = color ? color.name : '원래 머리';
   button.append(dot, tag, name); button.disabled = !livePhoto || !partAvailable();
   button.addEventListener('click', () => { hairSlot = key; render(); });
@@ -174,6 +189,7 @@ function hairSlotButton(key, label, className) {
 }
 function renderHairStyle() {
   const style = hairStyle(), info = hairStyles[style], chips = $('hair-style-chips'), scroll = chips.scrollLeft;
+  keepFocus(chips, () => {
   chips.replaceChildren();
   for (const [key, item] of Object.entries(hairStyles)) {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'tool-chip'; button.textContent = item.name;
@@ -182,10 +198,11 @@ function renderHairStyle() {
     button.disabled = !livePhoto || !partAvailable();
     button.addEventListener('click', () => selectHairStyle(key)); chips.append(button);
   }
+  });
   chips.scrollLeft = scroll; revealPressedChip(chips);
-  $('hair-style-desc').textContent = info.desc || ''; $('hair-style-desc').hidden = !info.desc;
-  const slots = $('hair-slots'); slots.hidden = style === 'solid'; slots.replaceChildren();
-  if (style !== 'solid') ['color', 'color2'].forEach((key, i) => slots.append(hairSlotButton(key, info.slots[i], 'hair-slot')));
+  $('hair-style-desc').textContent = info.desc || ''; $('hair-style-desc').hidden = !info.desc || hairLocked(style);
+  const slots = $('hair-slots'), two = hairTwoSlots(); slots.hidden = !two;
+  keepFocus(slots, () => { slots.replaceChildren(); if (two) ['color', 'color2'].forEach((key, i) => slots.append(hairSlotButton(key, info.slots[i], 'hair-slot'))); });
   $('hair-settings').hidden = !info.position || hairLocked(style);
   if (info.position) { $('hair-position-label').textContent = info.position[0]; $('hair-position-start').textContent = info.position[1]; $('hair-position-end').textContent = info.position[2]; }
   $('hair-blend-row').hidden = !info.blend;
@@ -198,9 +215,15 @@ let hairLineTimer = 0;
 function showHairLine() {
   const y = livePhoto?.hairLineY?.(hairStyle(), state.hair), rect = moleImageRect();
   let line = $('hair-line');
-  if (!line) { line = document.createElement('div'); line.id = 'hair-line'; line.setAttribute('aria-hidden', 'true'); line.append(document.createElement('span')); document.body.append(line); }
+  if (!line) {
+    const box = document.createElement('div'); box.className = 'hair-line-box'; box.setAttribute('aria-hidden', 'true');
+    line = document.createElement('div'); line.id = 'hair-line'; line.append(document.createElement('span')); box.append(line); document.querySelector('.preview-section .portrait-viewport').append(box);
+  }
   if (y == null || !rect) { line.hidden = true; return; }
-  line.hidden = false; line.style.left = `${rect.left}px`; line.style.width = `${rect.width}px`; line.style.top = `${rect.top + y * rect.height / livePhoto.base.height}px`;
+  // Kept to the part of the photo in view, also when it is zoomed in.
+  const view = line.parentElement.getBoundingClientRect(), left = Math.max(0, rect.left - view.left), right = Math.min(view.width, rect.left + rect.width - view.left), top = rect.top + y * rect.height / livePhoto.base.height - view.top;
+  if (top < 0 || top > view.height || right <= left) { line.hidden = true; return; }
+  line.hidden = false; line.style.left = `${left}px`; line.style.width = `${right - left}px`; line.style.top = `${top}px`; line.classList.toggle('below', top < 32);
   line.firstChild.textContent = window.HwasaekI18n?.t ? window.HwasaekI18n.t(hairStyle() === 'root' ? '여기까지 뿌리 색이에요' : '여기부터 바뀌어요') : (hairStyle() === 'root' ? '여기까지 뿌리 색이에요' : '여기부터 바뀌어요');
   clearTimeout(hairLineTimer); hairLineTimer = setTimeout(() => { line.hidden = true; }, 1200);
 }
@@ -263,8 +286,8 @@ function renderPalette() {
   if (activeTab === 'hair' && hairCategory !== '전체') colors = colors.filter(c => c.category === hairCategory);
   $('color-count').textContent = `${colors.length}가지`;
   // A visible 'none' option makes removing eyeshadow discoverable, without an extra toggle.
-  const hairSlots = activeTab === 'hair' && hairTwoColor();
-  const selected = lensView?state.eyes.lensColor:hairSlots?state.hair[hairSlot]:state[activeTab].color;
+  const hairSlots = activeTab === 'hair' && hairTwoSlots();
+  const selected = lensView?state.eyes.lensColor:activeTab==='hair'?state.hair[hairEditSlot()]:state[activeTab].color;
   if (activeTab !== 'foundation') {
     const none = makeSwatch({ code: 'NONE', name: hairSlots ? '원래 머리' : '없음', hex: '#fff' }, !selected, () => chooseColor(null));
     none.classList.add('no-color'); if (hairSlots) none.classList.add('natural-color');
@@ -375,7 +398,7 @@ function render() {
   if (activeTab === 'hair') renderHairStyle(); else $('hair-settings').hidden = true;
   renderBrowMatch();
   // A look with a technique this photo cannot show is drawn in one color; say so once per photo.
-  if (livePhoto && hairTwoColor() && hairLocked(hairStyle()) && hairLockNotice !== livePhoto) { hairLockNotice = livePhoto; notify('머리를 묶었거나 짧은 사진이라 한 가지 색으로 보여 드려요. 머리를 풀고 어깨 아래까지 보이게 찍은 사진에서 써 보세요.'); }
+  if (hairShownInOneColor() && hairLockNotice !== livePhoto) { hairLockNotice = livePhoto; notify(hairOneColorMessage); }
   const moleView=activeTab==='foundation'&&skinTool==='moles';
   const lensView=activeTab==='eyes'&&eyeTool==='lens';
   if(lensView)$('reset-part').title='컬러 렌즈 초기화';
@@ -423,7 +446,7 @@ function render() {
     $(`${id}-value`).textContent = id==='lens-size'?(value===0?'기본':`+${Math.round(value/4)}%`):id==='liner-angle'?(value===0?'수평':`${value>0?'위로':'아래로'} ${Math.abs(value)}°`):id === 'aegyo-position' ? (value === 0 ? '자동' : `${value > 0 ? '아래' : '위'} ${Math.abs(value)}%`) : `${value}%`;
   }
   $('aegyo-fit-note').textContent = livePhoto?.aegyoFit?.every(fit=>fit.detected) ? '사진 속 눈 아래 명암으로 위치를 추정했어요. 맞지 않으면 조절해주세요.' : '눈 아래 윤곽을 기준으로 배치했어요. 원래 애교살과 맞지 않으면 위치를 조절해주세요.';
-  const intensity=lensView?state.eyes.lensIntensity:activeTab==='hair'&&hairTwoColor()?state.hair[hairIntensityKey()]:state[activeTab].intensity??50;
+  const intensity=lensView?state.eyes.lensIntensity:activeTab==='hair'?state.hair[hairIntensityKey()]:state[activeTab].intensity??50;
   $('intensity').value = intensity;
   $('intensity').style.setProperty('--progress', `${intensity}%`);
   $('intensity-value').innerHTML = `${intensity}<span>%</span>`;
@@ -443,8 +466,12 @@ function render() {
     button.setAttribute('aria-pressed', String(selected));
   }
   const summary = [];
-  if (hairTwoColor() && photoAssessment?.available?.hair && (state.hair.color || state.hair.color2)) summary.push(`${partNames.hair} ${hairStyles[hairStyle()].name} ${state.hair.color?.name || '원래 머리'} · ${state.hair.color2?.name || '원래 머리'}`);
-  for (const part of Object.keys(state)) if (state[part].color && (photoAssessment?.available?.[part]) && !(part === 'hair' && hairTwoColor())) summary.push(`${partNames[part]} ${state[part].color.name}${part === 'foundation' ? '' : ` ${state[part].intensity}%`}`);
+  if (hairTwoSlots() && photoAssessment?.available?.hair && (state.hair.color || state.hair.color2)) summary.push(`${partNames.hair} ${hairStyles[hairStyle()].name} ${state.hair.color?.name || '원래 머리'} · ${state.hair.color2?.name || '원래 머리'}`);
+  for (const part of Object.keys(state)) {
+    if (part === 'hair' && hairTwoSlots()) continue;
+    const color = part === 'hair' ? state.hair[hairEditSlot()] : state[part].color, strength = part === 'hair' ? state.hair[hairIntensityKey()] : state[part].intensity;
+    if (color && photoAssessment?.available?.[part]) summary.push(`${partNames[part]} ${color.name}${part === 'foundation' ? '' : ` ${strength}%`}`);
+  }
   if (state.eyes.liner && (photoAssessment?.available?.eyes)) summary.push(`아이라이너 ${state.eyes.linerColor.name}`);
   if(state.eyes.browColor&&livePhoto?.browAvailable)summary.push(`눈썹 ${state.eyes.browColor.name}`);
   if(state.eyes.lashes&&photoAssessment?.available?.eyes)summary.push(`속눈썹 ${state.eyes.lashesIntensity}%`);
@@ -498,11 +525,11 @@ function quickModel(){
   if(activeTab==='lip'||activeTab==='blush')return {chips:familyChips(),colors:family(palettes[activeTab]),selected:state[activeTab].color,choose:color=>chooseColor(color),none,
     name:state[activeTab].color?.name||'없음',strength:strength(state[activeTab].intensity,value=>{state[activeTab].intensity=value;}),detail:true};
   if(activeTab==='hair'){
-    const style=hairStyle(),info=hairStyles[style],two=style!=='solid',slot=two?hairSlot:'color',mode=two&&info.position&&!hairLocked(style)?quickHairMode:null;
+    const style=hairStyle(),info=hairStyles[style],two=hairTwoSlots(),slot=hairEditSlot(),mode=two&&info.position?quickHairMode:null;
     return {chips:Object.entries(hairStyles).map(([key,item])=>({label:item.name,pressed:key===style,locked:hairLocked(key),tool:true,run:()=>selectHairStyle(key)})),
       colors:palettes.hair.filter(color=>hairCategory==='전체'||color.category===hairCategory),selected:state.hair[slot],choose:color=>chooseColor(color),none,noneLabel:two?'원래 머리':'없음',
       slots:two?['color','color2'].map((key,i)=>({key,label:info.slots[i]})):null,mode,
-      name:two?'':state.hair.color?.name||'없음',
+      name:two?'':state.hair[slot]?.name||'없음',
       strength:mode==='position'?strength(state.hair.position,value=>{state.hair.position=value;showHairLine();}):strength(state.hair[hairIntensityKey(slot)],value=>{state.hair[hairIntensityKey(slot)]=value;}),detail:false};
   }
   const chips=['shadow','liner','brow','lashes','aegyo','lens'].map(tool=>({label:eyeToolNames[tool],pressed:eyeTool===tool,dot:eyeToolApplied(tool),tool:true,run:()=>selectEyeTool(tool)}));
@@ -517,7 +544,7 @@ function renderQuick(){
   const model=quickModel(),available=Boolean(livePhoto)&&partAvailable();
   const chipsKey=JSON.stringify([activeTab,model.chips.map(chip=>[chip.label,chip.pressed,Boolean(chip.dot),Boolean(chip.locked),Boolean(chip.tool)])]);
   if(chipsKey!==quickChipsKey){
-    quickChipsKey=chipsKey;const row=$('quick-chips'),scroll=row.scrollLeft;row.replaceChildren();
+    quickChipsKey=chipsKey;const row=$('quick-chips'),scroll=row.scrollLeft;keepFocus(row,()=>{row.replaceChildren();
     row.setAttribute('aria-label',activeTab==='eyes'?'눈 화장 종류':activeTab==='foundation'?'피부 메이크업':activeTab==='hair'?'염색 방법':'색 계열');
     for(const chip of model.chips){
       if(chip.divider)row.append(Object.assign(document.createElement('span'),{className:'chip-divider'}));
@@ -526,7 +553,7 @@ function renderQuick(){
       button.setAttribute('aria-pressed',String(chip.pressed));
       if(chip.dot){const dot=document.createElement('span');dot.className='quick-dot';dot.setAttribute('aria-hidden','true');button.append(dot);button.setAttribute('aria-description','적용함');}
       button.addEventListener('click',chip.run);row.append(button);
-    }
+    }});
     row.scrollLeft=scroll;
   }
   revealPressedChip($('quick-chips'));
@@ -552,13 +579,13 @@ function renderQuick(){
       else swatches.scrollLeft=scroll;
     }
   }
-  const slotRow=$('quick-slots');slotRow.hidden=!model.slots;slotRow.replaceChildren();
-  if(model.slots)for(const slot of model.slots)slotRow.append(hairSlotButton(slot.key,slot.label,'quick-slot'));
+  const slotRow=$('quick-slots');slotRow.hidden=!model.slots;
+  keepFocus(slotRow,()=>{slotRow.replaceChildren();if(model.slots)for(const slot of model.slots)slotRow.append(hairSlotButton(slot.key,slot.label,'quick-slot'));});
   $('quick-mode').hidden=!model.mode;
   for(const button of document.querySelectorAll('[data-quick-mode]'))button.setAttribute('aria-pressed',String(button.dataset.quickMode===model.mode));
   $('quick-color').style.background=model.selected?.hex||'';
   $('quick-color').hidden=!model.colors||!model.selected||Boolean(model.slots);
-  $('quick-name').textContent=model.name;
+  $('quick-name').textContent=model.name;$('quick-name').hidden=!model.name;
   $('quick-switch').hidden=!model.toggle;
   if(model.toggle){$('quick-switch').setAttribute('aria-checked',String(model.toggle.checked));$('quick-switch').setAttribute('aria-label',eyeToolNames[eyeTool]);$('quick-switch').disabled=!available;}
   quickStrength=model.strength;
@@ -750,7 +777,7 @@ for (const [id, getter, setter] of [
   ['lashes-thickness', () => state.eyes.lashesThickness, value => { state.eyes.lashesThickness = value; }],
   ['lashes-length', () => state.eyes.lashesLength, value => { state.eyes.lashesLength = value; }],
   ['lashes-intensity', () => state.eyes.lashesIntensity, value => { state.eyes.lashesIntensity = value; }],
-  ['intensity', () => activeTab==='eyes'&&eyeTool==='lens'?state.eyes.lensIntensity:activeTab==='hair'&&hairTwoColor()?state.hair[hairIntensityKey()]:state[activeTab].intensity, value => { if(activeTab==='eyes'&&eyeTool==='lens')state.eyes.lensIntensity=value;else if(activeTab==='hair'&&hairTwoColor())state.hair[hairIntensityKey()]=value;else state[activeTab].intensity = value; }],
+  ['intensity', () => activeTab==='eyes'&&eyeTool==='lens'?state.eyes.lensIntensity:activeTab==='hair'?state.hair[hairIntensityKey()]:state[activeTab].intensity, value => { if(activeTab==='eyes'&&eyeTool==='lens')state.eyes.lensIntensity=value;else if(activeTab==='hair')state.hair[hairIntensityKey()]=value;else state[activeTab].intensity = value; }],
   ['hair-position', () => state.hair.position, value => { state.hair.position = value; showHairLine(); }],
   ['hair-blend', () => state.hair.blend, value => { state.hair.blend = value; }],
   ['aegyo-intensity', () => state.eyes.aegyoIntensity, value => { state.eyes.aegyoIntensity = value; }],
@@ -921,7 +948,7 @@ async function analyzeCurrentPhoto() {
     if(sequence !== photoSequence)return;
     photoAssessment = result.assessment;
     livePhoto = result.renderer || null;
-    if(livePhoto)livePhoto.onEdge=()=>{if(sequence===photoSequence){renderedStateKey='';render();}};
+    if(livePhoto)livePhoto.onEdge=()=>{if(sequence===photoSequence){renderedStateKey='';render();document.dispatchEvent(new CustomEvent('hwasaek:edge'));}};
     if(photoAssessment.status === 'ready') {
       $('photo-status').hidden = true;
       notify('준비를 마쳤어요. 색을 골라 보세요.');
@@ -999,6 +1026,7 @@ $('save-button').addEventListener('click', async () => {
   try {
     if(window.HwasaekApp?.isAndroid)await window.HwasaekApp.confirmSave();
     $('save-button-label').textContent='저장 중…';button.setAttribute('aria-busy','true');
+    await exportRenderer.settled?.();
     const canvas = document.createElement('canvas');
     canvas.width = exportRenderer.base.width;
     canvas.height = exportRenderer.base.height;

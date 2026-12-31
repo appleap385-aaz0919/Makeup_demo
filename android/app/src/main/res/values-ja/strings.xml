@@ -478,6 +478,9 @@
   <string name="msg_f245f9a5bf99" formatted="false">"分け目を境に左右で色が変わります。"</string>
   <string name="msg_fd231737a8da" formatted="false">"毛先まで"</string>
   <string name="msg_450c8a414b68" formatted="false">"根元"</string>
+  <string name="msg_7ebf9c3fdc7f" formatted="false">"上"</string>
+  <string name="msg_938040669c69" formatted="false">"下"</string>
+  <string name="msg_85ab2682539c" formatted="false">"くっきり"</string>
   <string name="msg_dc0cf742d11b" formatted="false">"裾"</string>
   <string name="msg_dc0103c11a2b" formatted="false">"左"</string>
   <string name="msg_f594aa6a15b9" formatted="false">"右"</string>

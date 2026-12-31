@@ -55,7 +55,12 @@
     if (s.eyes?.liner) colors.push({ part: 'eyes', name: s.eyes.linerColor?.name, hex: s.eyes.linerColor?.hex });
     return colors;
   }
-  function lookName(s) { const names = lookColors(s).map(color => color.name); return names.length ? names.slice(0, 2).join(' · ') : '내 룩'; }
+  function lookName(s) {
+    // Two-color hair is named by its technique, or looks that differ only in that would read the same.
+    const hair = s.hair, style = hair?.style !== 'solid' && hairStyles[hair?.style];
+    if (style && (hair.color || hair.color2)) return `${style.name} · ${hair.color?.name || '원래 머리'} → ${hair.color2?.name || '원래 머리'}`;
+    const names = lookColors(s).map(color => color.name); return names.length ? names.slice(0, 2).join(' · ') : '내 룩';
+  }
   function dateText(time) { try { return new Date(time).toLocaleDateString(window.HwasaekI18n?.language || document.documentElement.lang || 'ko', { month: 'long', day: 'numeric' }); } catch { return ''; } }
   function swatchRow(container, s) {
     container.replaceChildren();
@@ -319,7 +324,7 @@
   $('looks-apply').addEventListener('click', () => {
     const look = looks[selected]; if (!look || !livePhoto) return;
     remember(); state = onThisPhoto(look.state); render();
-    $('looks-screen').close(); notify('이 룩으로 바꿨어요. 되돌리기로 돌아갈 수 있어요.');
+    $('looks-screen').close(); notifyApplied('이 룩으로 바꿨어요. 되돌리기로 돌아갈 수 있어요.');
   });
   $('looks-keep').addEventListener('click', () => { const look = looks[selected]; if (look) openKeep(look.state); });
 
@@ -338,7 +343,7 @@
       const meta = document.createElement('span'); meta.textContent = `${dateText(item.createdAt)} · ${item.thumb ? '사진 포함' : '색 조합만'}`;
       text.append(name, meta);
       const apply = document.createElement('button'); apply.className = 'text-button library-apply'; apply.textContent = '지금 사진에 입히기';
-      apply.addEventListener('click', () => { if (!livePhoto) { notify('사진을 확인하고 있어요. 잠시 기다려주세요.'); return; } remember(); state = onThisPhoto(item.state); render(); $('looks-screen').close(); notify('보관한 룩을 입혔어요. 되돌리기로 돌아갈 수 있어요.'); });
+      apply.addEventListener('click', () => { if (!livePhoto) { notify('사진을 확인하고 있어요. 잠시 기다려주세요.'); return; } remember(); state = onThisPhoto(item.state); render(); $('looks-screen').close(); notifyApplied('보관한 룩을 입혔어요. 되돌리기로 돌아갈 수 있어요.'); });
       const remove = document.createElement('button'); remove.className = 'look-remove library-remove'; remove.setAttribute('aria-label', `${item.name} 지우기`);
       remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
       remove.addEventListener('click', async () => { library = library.filter(entry => entry.id !== item.id); await setItem('library', library); renderLibrary(); renderLooksChip(); });
@@ -449,6 +454,11 @@
     thumbCache.clear(); lastPersistKey = '';
     if (!event.detail.ready) return;
     if (pendingRestore) applyPending(); else renderLooksChip();
+  });
+  // Previews drawn before the hair edge was ready are drawn again.
+  document.addEventListener('hwasaek:edge', () => {
+    thumbCache.clear(); lastPersistKey = ''; schedulePersist(); renderLooksChip();
+    if ($('looks-screen').open && !$('looks-current').hidden) showLooksTab('current');
   });
   $('resume-button').addEventListener('click', resume);
   $('resume-dismiss').addEventListener('click', () => { $('resume-prompt').hidden = true; });

@@ -20,7 +20,8 @@
     if(!node.parentElement||node.parentElement.closest('script,style,textarea,[translate="no"]'))return;
     const previous=sources.get(node),current=node.nodeValue;
     const source=previous&&previous.output===current?previous.source:current;
-    const output=t(source);sources.set(node,{source,output});if(output!==current)node.nodeValue=output;
+    const longer=language!=='ko'&&node.parentElement.dataset.i18n; // a short label with a second meaning names its own key
+    const output=t(longer||source);sources.set(node,{source,output});if(output!==current)node.nodeValue=output;
   }
   const translatedAttributes=['aria-label','aria-description','title','alt','placeholder'];
   function translateElement(element){

@@ -107,7 +107,7 @@
     const parts = ['hair', 'lip', 'eyes', 'blush', 'foundation'].filter(part => JSON.stringify(look[part]) !== JSON.stringify(initial[part]));
     if (parts[0] && parts[0] !== activeTab) selectTab(parts[0]);
     const message = sampleMode ? '받은 룩을 입혔어요. 사진 바꾸기로 내 사진에도 입혀 보세요.' : '받은 룩을 입혔어요. 되돌리기로 돌아갈 수 있어요.';
-    (window.HwasaekLooks?.introDone || Promise.resolve()).then(() => notify(message));
+    (window.HwasaekLooks?.introDone || Promise.resolve()).then(() => notifyApplied(message));
   }
   // On Android a look link belongs in the app: it opens there with the same look when installed,
   // and the Play Store page otherwise. Messengers such as KakaoTalk open links in their own browser,
@@ -203,7 +203,7 @@
       ctx.restore();
       ctx.fillStyle = '#5b21b6'; ctx.beginPath(); ctx.arc(x + 48, y + 48, 30, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = font(800, 32); ctx.textAlign = 'center'; ctx.fillText('ABCD'[i], x + 48, y + 59); ctx.textAlign = 'left';
-      ctx.font = font(700, 30); ctx.fillText(fitText(ctx, window.HwasaekLooks.lookName(look.state).split(' · ').map(tr).join(' · '), tw - 48), x + 24, y + th - 30);
+      drawFitted(ctx, window.HwasaekLooks.lookName(look.state).split(' · ').map(tr).join(' · '), x + 24, y + th - 30, tw - 48, 700, 30);
     });
     footer(ctx, '화색으로 만든 가상 메이크업이에요. 실제 제품 색과 다를 수 있어요.');
     return canvas;
@@ -211,7 +211,8 @@
   // The photo decides what shows: short or tied hair draws a gradient as one color, and the card says the same.
   function shownHair(hair) {
     const style = hairStyles[hair.style] ? hair.style : 'solid';
-    if (style !== 'solid' && !hairLocked(style)) return { ...hair, style };
+    if (style === 'solid') return { ...hair, style, color2: null };
+    if (!hairLocked(style)) return { ...hair, style };
     return { ...hair, style: 'solid', color: hair.color || hair.color2, intensity: hair.color ? hair.intensity : hair.intensity2, color2: null };
   }
   function hairSentence(hair) {
@@ -251,7 +252,7 @@
       ctx.fillStyle = '#221c29'; drawFitted(ctx, tr(hairSentence(hair)), 64 + w + 20, y + 37, 952 - w - 20, 600, 30);
       [['color', 'intensity'], ['color2', 'intensity2']].forEach(([key, strength], i) => {
         const color = hair[key], ry = y + 78 + i * 140; hairDot(ctx, color, 104, ry + 50, 38);
-        ctx.fillStyle = '#5b21b6'; ctx.font = font(700, 30); const tag = tr(info.slots[i]); ctx.fillText(tag, 172, ry + 38); const lead = ctx.measureText(tag).width + 18;
+        ctx.fillStyle = '#5b21b6'; ctx.font = font(700, 30); const tag = hairSlotLabel(info.slots[i]); ctx.fillText(tag, 172, ry + 38); const lead = ctx.measureText(tag).width + 18;
         ctx.fillStyle = '#221c29'; ctx.font = font(800, 38); ctx.fillText(fitText(ctx, tr(color ? color.name : '원래 머리'), 844 - lead), 172 + lead, ry + 39);
         ctx.fillStyle = '#5c5657';
         const guide = color ? guideLines(color) : [], lines = color ? [[color.hex.toUpperCase(), `${tr('진하기')} ${hair[strength]}%`, ...guide.slice(0, 1)].join('  ·  '), ...guide.slice(1)] : [tr('시술하지 않아요')];
@@ -377,6 +378,7 @@
   let renderJob = 0;
   async function renderCard() {
     const kind = pick.kind, job = ++renderJob;
+    await livePhoto.settled?.(); if (!pick || !livePhoto || job !== renderJob) return;
     let canvas;
     try {
       canvas = kind === 'vote' ? voteCard(window.HwasaekLooks.looks.slice(0, 4).filter((_, i) => pick.vote.has(i))) : salonCard(pick.hairs[pick.hair]);

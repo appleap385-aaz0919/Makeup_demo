@@ -478,6 +478,9 @@
   <string name="msg_f245f9a5bf99" formatted="false">"以发缝为界，左右颜色不同。"</string>
   <string name="msg_fd231737a8da" formatted="false">"发身"</string>
   <string name="msg_450c8a414b68" formatted="false">"发根"</string>
+  <string name="msg_7ebf9c3fdc7f" formatted="false">"上"</string>
+  <string name="msg_938040669c69" formatted="false">"下"</string>
+  <string name="msg_85ab2682539c" formatted="false">"清晰"</string>
   <string name="msg_dc0cf742d11b" formatted="false">"发尾"</string>
   <string name="msg_dc0103c11a2b" formatted="false">"左侧"</string>
   <string name="msg_f594aa6a15b9" formatted="false">"右侧"</string>

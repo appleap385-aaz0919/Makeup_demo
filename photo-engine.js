@@ -262,6 +262,8 @@
       }
       return this.edge;
     }
+    // For pictures that leave the screen: wait for the edge, but never for long.
+    settled(limit=4000){return this.edgePending?Promise.race([this.edgeReady,new Promise(resolve=>setTimeout(resolve,limit))]):Promise.resolve();}
     // undefined means the worker gave up; the edge is then made here when a light color first needs it.
     receiveEdge(edge){
       this.edgePending=false;if(edge!==undefined)this.edge=edge;
@@ -483,7 +485,8 @@
       if(!this.available.hair||!hair)return;
       const style=HAIR_STYLES.includes(hair.style)?hair.style:'solid',needsLength=style==='ombre'||style==='underneath';
       // One color for solid, and for techniques this photo's hair cannot show; an empty slot keeps the natural hair.
-      if(style==='solid'||(needsLength&&!this.hairLong)){this.paintHair(ctx,hair.color||hair.color2,hair.color?hair.intensity:hair.intensity2,'hair');return;}
+      if(style==='solid'){this.paintHair(ctx,hair.color,hair.intensity,'hair');return;}
+      if(needsLength&&!this.hairLong){this.paintHair(ctx,hair.color||hair.color2,hair.color?hair.intensity:hair.intensity2,'hair');return;}
       if(!hair.color&&!hair.color2)return;
       // Paint the first color on a copy, the second on the target, then lay the copy back through the region.
       const {width,height}=this.base;

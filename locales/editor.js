@@ -286,21 +286,24 @@ JPG, PNG, WebP 사진을 선택해주세요.¦Choose a JPG, PNG or WebP photo.¦
 단색¦Single color¦単色¦单色¦Un color
 그라데이션¦Gradient¦グラデーション¦渐变¦Degradado
 뿌리 염색¦Root color¦根元カラー¦发根染色¦Raíces
-밑단 투톤¦Underneath two-tone¦裾ツートーン¦发尾双色¦Bicolor en puntas
+밑단 투톤¦Two-tone ends¦裾ツートーン¦发尾双色¦Bicolor en puntas
 좌우 반반¦Split¦左右ツートーン¦左右双色¦Dividido
 위에서 아래로 두 색이 자연스럽게 이어져요.¦Two colors blend from top to ends.¦上から下へ2色が自然につながります。¦两种颜色从上到下自然过渡。¦Dos colores se funden de arriba a las puntas.
 정수리 쪽만 다른 색이에요.¦Only the roots take a different color.¦根元だけ色が変わります。¦只有发根是不同的颜色。¦Solo las raíces cambian de color.
-아래쪽 머리만 다른 색이에요.¦Only the lower hair takes a different color.¦下のほうの髪だけ色が変わります。¦只有下半部分头发是不同的颜色。¦Solo el cabello de abajo cambia de color.
+아래쪽 머리만 다른 색이에요.¦Only the ends take a different color.¦下のほうの髪だけ色が変わります。¦只有下半部分头发是不同的颜色。¦Solo el cabello de abajo cambia de color.
 가르마를 기준으로 좌우 색이 달라요.¦Each side of the part takes its own color.¦分け目を境に左右で色が変わります。¦以发缝为界，左右颜色不同。¦Cada lado de la raya lleva su color.
 기장¦Lengths¦毛先まで¦发身¦Largo
 뿌리¦Roots¦根元¦发根¦Raíces
-밑단¦Underneath¦裾¦发尾¦Puntas
+위 (머리)¦Top¦上¦上¦Arriba
+아래 (머리)¦Ends¦下¦下¦Puntas
+선명하게 (경계)¦Sharp¦くっきり¦清晰¦Definido
+밑단¦Ends¦裾¦发尾¦Puntas
 왼쪽¦Left¦左¦左侧¦Izquierda
 오른쪽¦Right¦右¦右侧¦Derecha
 원래 머리¦Natural hair¦元の髪¦原发色¦Cabello natural
 바뀌기 시작하는 위치¦Where it starts to change¦変わり始める位置¦开始变化的位置¦Dónde empieza el cambio
 뿌리 길이¦Root length¦根元の長さ¦发根长度¦Largo de raíz
-밑단 시작 위치¦Where the underneath starts¦裾の始まる位置¦发尾开始的位置¦Dónde empiezan las puntas
+밑단 시작 위치¦Where the ends start¦裾の始まる位置¦发尾开始的位置¦Dónde empiezan las puntas
 귀¦Ears¦耳¦耳朵¦Orejas
 가슴¦Chest¦胸¦胸口¦Pecho
 짧게¦Short¦短く¦短¦Corto

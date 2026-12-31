@@ -478,6 +478,9 @@
   <string name="msg_f245f9a5bf99" formatted="false">"가르마를 기준으로 좌우 색이 달라요."</string>
   <string name="msg_fd231737a8da" formatted="false">"기장"</string>
   <string name="msg_450c8a414b68" formatted="false">"뿌리"</string>
+  <string name="msg_7ebf9c3fdc7f" formatted="false">"위 (머리)"</string>
+  <string name="msg_938040669c69" formatted="false">"아래 (머리)"</string>
+  <string name="msg_85ab2682539c" formatted="false">"선명하게 (경계)"</string>
   <string name="msg_dc0cf742d11b" formatted="false">"밑단"</string>
   <string name="msg_dc0103c11a2b" formatted="false">"왼쪽"</string>
   <string name="msg_f594aa6a15b9" formatted="false">"오른쪽"</string>

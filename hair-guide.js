@@ -43,7 +43,7 @@
     ['color', 'color2'].forEach((key, i) => {
       const color = state.hair[key], found = color && guide[color.name], head = document.createElement('h5'), list = document.createElement('dl');
       const dot = document.createElement('span'); dot.className = `slot-dot${color ? '' : ' natural'}`; if (color) dot.style.background = color.hex; dot.setAttribute('aria-hidden', 'true');
-      const label = document.createElement('span'), name = document.createElement('strong'); label.textContent = info.slots[i]; name.textContent = color ? color.name : '원래 머리';
+      const label = document.createElement('span'), name = document.createElement('strong'); label.textContent = info.slots[i]; if (hairSlotKeys[info.slots[i]]) label.dataset.i18n = hairSlotKeys[info.slots[i]]; name.textContent = color ? color.name : '원래 머리';
       head.append(dot, label, name); box.append(head);
       if (!color) { const note = document.createElement('p'); note.className = 'hair-guide-natural'; note.textContent = '시술하지 않아요'; box.append(note); return; }
       if (!found) return;
@@ -53,7 +53,7 @@
   function sync() {
     const box = $('hair-guide'); if (!box) return;
     const two = activeTab === 'hair' && hairTwoColor() && !hairLocked(hairStyle()), hair = state.hair;
-    const color = activeTab !== 'hair' || two ? null : hair.color || hair.color2, found = color && guide[color.name];
+    const color = activeTab !== 'hair' || two ? null : hair[hairEditSlot()], found = color && guide[color.name];
     const shown = two ? guide[hair.color?.name] || guide[hair.color2?.name] : found;
     box.hidden = !shown; if (!shown) return;
     const key = two ? [hair.style, hair.color?.name, hair.color2?.name].join('/') : color.name;

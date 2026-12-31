@@ -478,6 +478,9 @@
   <string name="msg_f245f9a5bf99" formatted="false">"Cada lado de la raya lleva su color."</string>
   <string name="msg_fd231737a8da" formatted="false">"Largo"</string>
   <string name="msg_450c8a414b68" formatted="false">"Raíces"</string>
+  <string name="msg_7ebf9c3fdc7f" formatted="false">"Arriba"</string>
+  <string name="msg_938040669c69" formatted="false">"Puntas"</string>
+  <string name="msg_85ab2682539c" formatted="false">"Definido"</string>
   <string name="msg_dc0cf742d11b" formatted="false">"Puntas"</string>
   <string name="msg_dc0103c11a2b" formatted="false">"Izquierda"</string>
   <string name="msg_f594aa6a15b9" formatted="false">"Derecha"</string>
