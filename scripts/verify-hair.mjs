@@ -68,6 +68,23 @@ await browserTask(async({evaluate,navigate})=>{
   assert.equal(tied.under,0,'Underneath on tied hair shows the first color alone');
   assert(tied.root>0,'Root dye still works on tied hair');
   console.log('✔ tied sample',JSON.stringify(tied));
+  // Look links and saved looks carry the technique; links and saves from before it still open.
+  const data=await evaluate(`(()=>{const h=n=>hairs.find(x=>x.name===n),s=clone(initial);
+    s.hair={...s.hair,style:'ombre',color:null,color2:h('애쉬 베이지'),intensity2:80,position:40,blend:70};
+    const code=HwasaekShare.encodeLook(s),back=HwasaekShare.decodeLook(code);
+    // A link made before techniques existed: version 1 code with only the hair color and strength.
+    const legacy='1.'+btoa(JSON.stringify({hair:{color:'#d6b16a',intensity:85}})).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+    const old=HwasaekShare.decodeLook(legacy),saved=withDefaults({...clone(initial),hair:{color:h('밀크 브라운'),intensity:75}});
+    const prev=state;state=clone(initial);state.hair={...state.hair,style:'root',color2:h('다크 브라운')};const effect=hasEffect('hair');state=prev;
+    return {roundTrip:JSON.stringify(back.hair)===JSON.stringify(s.hair),length:code.length,
+      legacy:old.hair.color?.name==='허니 블론드'&&old.hair.style==='solid'&&old.hair.color2===null,
+      saved:Object.keys(saved.hair).join()===Object.keys(initial.hair).join()&&saved.hair.color.name==='밀크 브라운',effect};})()`);
+  assert.equal(data.roundTrip,true,'A gradient look survives the look link');
+  assert(data.length<1500,'The look code stays within the Android app limit');
+  assert.equal(data.legacy,true,'An old look link opens as one color');
+  assert.equal(data.saved,true,'An old saved look gains the new fields in order');
+  assert.equal(data.effect,true,'A technique with only the second color counts as applied');
+  console.log('✔ links and saved looks',JSON.stringify(data));
   console.log('Hair techniques verified.');
 });
 }finally{await local?.close();}

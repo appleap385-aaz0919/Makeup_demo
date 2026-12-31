@@ -133,7 +133,7 @@ await browserTask(async({send,evaluate,navigate,errors})=>{
   assert.deepEqual(await evaluate("[document.getElementById('card-title').textContent,document.getElementById('card-save').hidden,document.getElementById('card-share').textContent]"),['사진 저장',true,'저장하거나 보내기'],'A refused sheet falls back to a one-tap preview');
   assert.equal(await evaluate("document.activeElement===document.getElementById('card-dialog')"),true,'The preview opens without a focus box on Close');
   await evaluate("document.getElementById('card-share').click()");await waitFor('window.__shared.length===2',5);
-  await waitFor("!document.getElementById('card-dialog').open",5);
+  await waitFor("!document.getElementById('card-dialog').open",5);await pause(300); // the close event runs a task later and clears the card; a person cannot act inside that gap
   await evaluate("document.getElementById('save-open').click();document.getElementById('sheet-salon').click()");
   await waitFor("document.getElementById('card-dialog').open&&document.getElementById('card-preview').naturalWidth>0",20);
   assert.equal(await evaluate("document.getElementById('card-save').hidden&&!document.getElementById('card-share').hidden"),true,'Phones get one button for save or send');

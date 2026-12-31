@@ -3,12 +3,15 @@
 // Sample and uploaded photos share the same on-device analysis and renderer.
 const $ = (id) => document.getElementById(id);
 const clone = (value) => JSON.parse(JSON.stringify(value));
+// Saved looks from older versions lack newer fields; fill them in the defaults' key order so equal looks compare equal.
+const withDefaults = saved => Object.fromEntries(Object.keys(initial).map(part => [part, { ...clone(initial[part]), ...clone(saved?.[part] || {}) }]));
 const initial = {
   foundation: { color: null, moles: [] },
   lip: { color: null, intensity: 50, finish: 'matte' },
   blush: { color: null, intensity: 40, size: 50 },
   eyes: { color: null, intensity: 55, shadowFinish: 'matte', shadowHeight: 50, shadowWidth: 50, liner: false, linerColor: MakeupPalettes.liner[0], linerThickness: 50, linerLength: 40, linerIntensity: 75, linerAngle: 15, browColor: null, browIntensity: 55, lashes: false, lashesThickness: 35, lashesLength: 40, lashesIntensity: 65, aegyo: false, aegyoIntensity: 40, aegyoPosition: 0, lensColor: null, lensIntensity: 60, lensRing: 30, lensSize: 0 },
-  hair: { color: null, intensity: 60 },
+  // Two-color techniques: color is the top, lengths or screen-left; color2 the ends, roots, underneath or right.
+  hair: { color: null, intensity: 60, style: 'solid', color2: null, intensity2: 70, position: 45, blend: 60 },
 };
 let state = clone(initial);
 let activeTab = 'foundation';
@@ -81,6 +84,7 @@ function hasEffect(part) {
   if(part==='eyes'&&livePhoto?.browAvailable&&state.eyes.browColor&&state.eyes.browIntensity>0)return true;
   if (!photoAssessment?.available?.[part]) return false;
   const s = state[part];
+  if (part === 'hair' && s.style && s.style !== 'solid' && s.color2 && s.intensity2 > 0) return true;
   return Boolean((s.color && (part === 'foundation' || s.intensity > 0)) || (part === 'eyes' && ((s.liner && s.linerIntensity > 0) || (s.lashes && s.lashesIntensity > 0) || (s.aegyo && s.aegyoIntensity > 0) || (s.lensColor&&s.lensIntensity>0&&livePhoto?.lensAvailable))));
 }
 function partAvailable(){return activeTab==='foundation'&&skinTool==='moles'?Boolean(livePhoto):activeTab==='eyes'&&eyeTool==='brow'?Boolean(livePhoto?.browAvailable):activeTab==='eyes'&&eyeTool==='lens'?Boolean(livePhoto?.lensAvailable):Boolean(photoAssessment?.available?.[activeTab]);}

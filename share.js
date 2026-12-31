@@ -20,11 +20,11 @@
   // Colors are found by value, not by position, so reordering a palette keeps old links working.
   const colorFields = {
     'foundation.color': () => palettes.foundation, 'lip.color': () => palettes.lip, 'blush.color': () => palettes.blush,
-    'hair.color': () => palettes.hair, 'eyes.color': () => palettes.eyes, 'eyes.linerColor': () => MakeupPalettes.liner,
+    'hair.color': () => palettes.hair, 'hair.color2': () => palettes.hair, 'eyes.color': () => palettes.eyes, 'eyes.linerColor': () => MakeupPalettes.liner,
     'eyes.browColor': () => MakeupPalettes.brow, 'eyes.lensColor': () => MakeupPalettes.lens,
   };
   const ranges = { linerAngle: [-35, 45], aegyoPosition: [-100, 100] };
-  const choices = { finish: ['matte', 'gloss'], shadowFinish: ['matte', 'gloss'] };
+  const choices = { finish: ['matte', 'gloss'], shadowFinish: ['matte', 'gloss'], style: ['solid', 'ombre', 'root', 'underneath', 'split'] };
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
   function nearest(list, hex, finish) {
     if (!/^#[0-9a-f]{6}$/i.test(hex)) return null;

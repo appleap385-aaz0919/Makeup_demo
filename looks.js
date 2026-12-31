@@ -48,7 +48,10 @@
   function hasEdits(s) { return Object.keys(initial).some(part => JSON.stringify(s[part]) !== JSON.stringify(initial[part])); }
   function lookColors(s) {
     const colors = [];
-    for (const part of ['hair', 'lip', 'eyes', 'blush', 'foundation']) if (s[part]?.color) colors.push({ part, name: s[part].color.name, hex: s[part].color.hex });
+    for (const part of ['hair', 'lip', 'eyes', 'blush', 'foundation']) {
+      if (s[part]?.color) colors.push({ part, name: s[part].color.name, hex: s[part].color.hex });
+      if (part === 'hair' && s.hair?.style && s.hair.style !== 'solid' && s.hair.color2) colors.push({ part, name: s.hair.color2.name, hex: s.hair.color2.hex });
+    }
     if (s.eyes?.liner) colors.push({ part: 'eyes', name: s.eyes.linerColor?.name, hex: s.eyes.linerColor?.hex });
     return colors;
   }
@@ -177,11 +180,12 @@
   const toneNames = { N: '뉴트럴', C: '쿨', W: '웜' };
   function familyOf(part, color) { return part === 'hair' ? color.category : part === 'foundation' ? toneNames[color.tone] : color.family; }
   async function recordTaste(s) {
-    const key = JSON.stringify(tasteParts.map(part => s[part]?.color?.hex || ''));
+    const colorsOf = part => [s[part]?.color, part === 'hair' && s.hair?.style && s.hair.style !== 'solid' ? s.hair.color2 : null].filter(Boolean);
+    const key = JSON.stringify(tasteParts.map(part => colorsOf(part).map(color => color.hex).join('+')));
     if (!s || key === JSON.stringify(tasteParts.map(() => '')) || taste.keys.includes(key)) return;
     taste.keys = [...taste.keys, key].slice(-200); taste.count += 1;
-    for (const part of tasteParts) {
-      const color = s[part]?.color, family = color && familyOf(part, color); if (!family) continue;
+    for (const part of tasteParts) for (const color of colorsOf(part)) {
+      const family = familyOf(part, color); if (!family) continue;
       const entry = taste.parts[part] ||= { total: 0, families: {}, colors: {} };
       entry.total += 1; entry.families[family] = (entry.families[family] || 0) + 1;
       entry.colors[color.name] = { hex: color.hex, family, n: (entry.colors[color.name]?.n || 0) + 1 };
@@ -320,7 +324,7 @@
   $('looks-keep').addEventListener('click', () => { const look = looks[selected]; if (look) openKeep(look.state); });
 
   // Moles mark spots on one face, so a saved look keeps the moles of the photo on screen.
-  function onThisPhoto(lookState) { const next = clone(lookState); next.foundation.moles = clone(state.foundation.moles); return next; }
+  function onThisPhoto(lookState) { const next = withDefaults(lookState); next.foundation.moles = clone(state.foundation.moles); return next; }
   function renderLibrary() {
     $('looks-count').textContent = looks.length; $('library-count').textContent = library.length;
     const list = $('library-list'); list.replaceChildren();
@@ -422,8 +426,8 @@
     const session = await getItem('session');
     if (!session) return;
     touched = true;
-    looks = session.looks.map((lookState, i) => ({ id: `r${i}`, state: lookState }));
-    pendingRestore = { state: session.state, tab: session.tab, openLooks: session.looks.length > 1 };
+    looks = session.looks.map((lookState, i) => ({ id: `r${i}`, state: withDefaults(lookState) }));
+    pendingRestore = { state: withDefaults(session.state), tab: session.tab, openLooks: session.looks.length > 1 };
     if (session.hasPhoto) {
       const blob = await getItem('photo');
       if (blob && await usePhotoFile(new File([blob], 'hwasaek-resume.jpg', { type: 'image/jpeg' }))) return;
@@ -475,7 +479,7 @@
       document.addEventListener('DOMContentLoaded', resolve, { once: true }); addEventListener('load', resolve, { once: true });
     });
   scriptsReady.then(() => new Promise(resolve => setTimeout(resolve, 0))).then(async () => {
-    library = (await getItem('library')) || [];
+    library = ((await getItem('library')) || []).map(item => ({ ...item, state: withDefaults(item.state) }));
     taste = (await getItem('taste')) || taste;
     let session = await getItem('session');
     if (session && Date.now() - session.updatedAt > EXPIRE_MS && session.hasPhoto) {
