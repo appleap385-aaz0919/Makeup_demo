@@ -130,6 +130,7 @@
   const BROWS = [[70,63,105,66,107,55,65,52,53,46],[336,296,334,293,300,276,283,282,295,285]];
   const clamp=(n,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
   const smooth=(a,b,n)=>{const t=clamp((n-a)/(b-a));return t*t*(3-2*t);};
+  const HAIR_STYLES=['solid','ombre','root','underneath','split'];
   // Oklab (Björn Ottosson) for bright hair and brow colors.
   const WARM_SHIFT=35*Math.PI/180;
   const toLinear=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);};
@@ -228,21 +229,21 @@
       const r=5,meanI=boxMean(guide,w,h,r),meanP=boxMean(prob,w,h,r),meanII=boxMean(squared,w,h,r),meanIP=boxMean(product,w,h,r),a=new Float32Array(w*h),b=new Float32Array(w*h);
       for(let i=0;i<a.length;i++){a[i]=(meanIP[i]-meanI[i]*meanP[i])/(Math.max(0,meanII[i]-meanI[i]*meanI[i])+.0025);b[i]=meanP[i]-a[i]*meanI[i];}
       const meanA=boxMean(a,w,h,r),meanB=boxMean(b,w,h,r),mask=canvas(width,height),ctx=mask.getContext('2d'),pixels=ctx.createImageData(width,height),source=this.base.getContext('2d').getImageData(0,0,width,height).data;
-      let protectedSkin=0,softPixels=0;
+      let protectedSkin=0,softPixels=0;const rows=new Float32Array(height);
       for(let y=0;y<height;y++)for(let x=0;x<width;x++){
         const i=(y*width+x)*4,gx=(x+.5)*w/width-.5,gy=(y+.5)*h/height-.5,sx=(x+.5)*segmentation.width/width-.5,sy=(y+.5)*segmentation.height/height-.5;
         const I=(source[i]*.2126+source[i+1]*.7152+source[i+2]*.0722)/255,hc=sampleGrid(hair,segmentation.width,segmentation.height,sx,sy),sc=sampleGrid(skin,segmentation.width,segmentation.height,sx,sy);
         let alpha=Math.pow(clamp((sampleGrid(meanA,w,h,gx,gy)*I+sampleGrid(meanB,w,h,gx,gy)-.04)/.92),1.15);
         alpha*=smooth(.015,.18,hc)*(1-smooth(.55,.95,sc)*(1-hc));
         if(sc>.85&&hc<.15){alpha=0;protectedSkin++;}
-        const byte=Math.round(alpha*255);if(byte>0){pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=255;pixels.data[i+3]=byte;if(byte<255)softPixels++;}
+        const byte=Math.round(alpha*255);if(byte>0){pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=255;pixels.data[i+3]=byte;rows[y]+=alpha;if(byte<255)softPixels++;}
       }
-      ctx.putImageData(pixels,0,0);this.masks.hair=mask;
+      ctx.putImageData(pixels,0,0);this.masks.hair=mask;this.measureHair(rows);
       this.hairQuality={mode:segmentation.hairConfidence?'confidence-guided':'category-guided',workingSize:[w,h],protectedSkin,softPixels,milliseconds:Math.round(performance.now()-started)};
     }
-    tintBrightFiber(ctx,name,color,strength){
+    tintBrightFiber(ctx,name,color,strength,key=name){
       if(!strength)return;
-      let layer=this.fiberLayers[name];
+      let layer=this.fiberLayers[key];
       if(layer?.hex!==color.hex){
         const mask=this.masks[name],m=mask.getContext('2d').getImageData(0,0,mask.width,mask.height).data;
         let minX=mask.width,minY=mask.height,maxX=-1,maxY=-1;
@@ -273,7 +274,7 @@
           const k=Math.round(source[j]*.2126+source[j+1]*.7152+source[j+2]*.0722)*3;
           pixels.data[j]=table[k];pixels.data[j+1]=table[k+1];pixels.data[j+2]=table[k+2];pixels.data[j+3]=alpha;
         }
-        paint.putImageData(pixels,0,0);layer={hex:color.hex,image:painted,x:minX,y:minY};this.fiberLayers[name]=layer;
+        paint.putImageData(pixels,0,0);layer={hex:color.hex,image:painted,x:minX,y:minY};this.fiberLayers[key]=layer;
       }
       ctx.save();ctx.globalAlpha=strength;ctx.drawImage(layer.image,layer.x,layer.y);ctx.restore();
     }
@@ -302,6 +303,67 @@
         }
       }
       ctx.putImageData(pixels,0,0);this.browAvailable=coverage>this.unit*this.unit*.0003;
+    }
+    measureHair(rows){
+      // Top and bottom of the hair, ignoring the outer 1% on each side so stray pixels do not count.
+      const total=rows.reduce((sum,value)=>sum+value,0),p=this.points;
+      let top=0,bottom=rows.length-1,acc=0;
+      for(let y=0;y<rows.length;y++){acc+=rows[y];if(acc>total*.01){top=y;break;}}
+      acc=0;for(let y=rows.length-1;y>=0;y--){acc+=rows[y];if(acc>total*.01){bottom=y;break;}}
+      const forehead=p[10].y,chin=p[152].y,eyes=(p[33].y+p[263].y)/2;
+      this.hairExtent={top,bottom,forehead,chin,eyes,total:Math.round(total)};
+      // Gradient and underneath two-tone need hair that falls clearly below the chin.
+      this.hairLong=total>0&&bottom>chin+(chin-forehead)*.3;
+    }
+    hairRegion(style,hair){
+      // Alpha marks where the first color shows; the second color fills the rest of the hair.
+      const {width,height}=this.base,e=this.hairExtent,p=this.points,key=[style,hair.position,hair.blend,width,height].join('/');
+      if(this.regionKey===key)return this.region;
+      const region=this.region&&this.region.width===width&&this.region.height===height?this.region:canvas(width,height),ctx=region.getContext('2d');
+      ctx.clearRect(0,0,width,height);ctx.globalCompositeOperation='source-over';
+      const position=clamp((Number.isFinite(hair.position)?hair.position:45)/100),blend=clamp((Number.isFinite(hair.blend)?hair.blend:60)/100);
+      const length=Math.max(1,e.bottom-e.top),start=e.eyes+(e.bottom-e.eyes)*position;
+      if(style==='ombre'){
+        const end=Math.min(e.bottom+1,start+length*(.05+.55*blend)),g=ctx.createLinearGradient(0,start,0,end);
+        g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,width,height);
+      }else if(style==='root'){
+        // The second color is the root band; position sets how far it reaches.
+        // Grown-out roots fade over a few centimetres, so the band blends rather than stops.
+        const reach=e.top+(e.chin-e.top)*(.1+.5*position),soft=(e.chin-e.top)*.3;
+        const g=ctx.createLinearGradient(0,reach-soft*.6,0,reach+soft*.4);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(0,0,0,.6)');g.addColorStop(1,'#000');ctx.fillStyle=g;ctx.fillRect(0,0,width,height);
+      }else if(style==='underneath'){
+        // A crisp line that waves a little with the strands, so it does not look cut with a ruler.
+        const soft=Math.max(2,length*.035),amp=length*.014,period=Math.max(40,this.unit*1.4),slice=4;
+        for(let x=0;x<width;x+=slice){
+          const y=start+amp*Math.sin(x/period*Math.PI*2)+amp*.5*Math.sin(x/period*Math.PI*5.3+1.7);
+          const g=ctx.createLinearGradient(0,y-soft,0,y+soft);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x,0,slice,height);
+        }
+      }else if(style==='split'){
+        // The line through the brow centre and the chin follows a tilted head.
+        const a=p[168],b=p[152],dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=dy/len,ny=-dx/len,soft=this.unit*.04;
+        const side=nx<0?-1:1,g=ctx.createLinearGradient(a.x-side*nx*soft,a.y-side*ny*soft,a.x+side*nx*soft,a.y+side*ny*soft);
+        g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,width,height);
+      }
+      this.regionKey=key;this.region=region;return region;
+    }
+    paintHair(ctx,color,intensity,key){
+      if(!color)return;const strength=clamp((Number.isFinite(intensity)?intensity:60)/100);
+      if(color.category==='블론드'||hexLightness(color.hex)>.63){this.tintBrightFiber(ctx,'hair',color,strength*.95,key);return;}
+      this.tint(ctx,'hair',color.hex,strength*.8,'color');this.tint(ctx,'hair',color.hex,strength*.23,'source-over');
+    }
+    renderHair(ctx,hair){
+      if(!this.available.hair||!hair)return;
+      const style=HAIR_STYLES.includes(hair.style)?hair.style:'solid',needsLength=style==='ombre'||style==='underneath';
+      const second=style!=='solid'&&hair.color2&&!(needsLength&&!this.hairLong)?hair.color2:null;
+      if(!second){this.paintHair(ctx,hair.color||hair.color2,hair.color?hair.intensity:hair.intensity2,'hair');return;}
+      // Paint the first color on a copy, the second on the target, then lay the copy back through the region.
+      const {width,height}=this.base;
+      const first=this.firstLayer&&this.firstLayer.width===width&&this.firstLayer.height===height?this.firstLayer:canvas(width,height);this.firstLayer=first;
+      const f=first.getContext('2d');f.globalCompositeOperation='copy';f.drawImage(ctx.canvas,0,0);f.globalCompositeOperation='source-over';
+      this.paintHair(f,hair.color,hair.intensity,'hair');
+      this.paintHair(ctx,second,hair.intensity2,'hair2');
+      f.globalCompositeOperation='destination-in';f.drawImage(this.hairRegion(style,hair),0,0);f.globalCompositeOperation='source-over';
+      ctx.drawImage(first,0,0);
     }
     trimBrowByHair(){
       // Hair near the temples is as dark as a brow tail, so the brow shape alone would tint it.
@@ -502,18 +564,17 @@
       if(target.height!==this.base.height)target.height=this.base.height;
       const ctx=target.getContext('2d');ctx.clearRect(0,0,target.width,target.height);ctx.drawImage(this.base,0,0);
       this.updateMasks(state);
-      for(const part of ['foundation','blush','eyes','lip','hair']){
+      for(const part of ['foundation','blush','eyes','lip']){
         const s=state[part];if(!s.color||!this.available[part])continue;
         const strength=part==='foundation'?.5:s.intensity/100;
-        if(part==='hair'&&(s.color.category==='블론드'||hexLightness(s.color.hex)>.63)){this.tintBrightFiber(ctx,'hair',s.color,strength*.95);continue;}
         this.tint(ctx,part,s.color.hex,strength*(part==='foundation'?.28:.8),part==='foundation'?'source-over':'color');
         if(part==='eyes'){
           this.tint(ctx,'eyes',s.color.hex,strength*.48,'source-over');
           if(s.shadowFinish==='gloss')this.tint(ctx,'shadowGloss','#fff6e9',strength*.65,'screen');
         }
-        if(part==='hair')this.tint(ctx,part,s.color.hex,strength*.23,'source-over');
         if(part==='lip'&&s.finish==='gloss')this.tint(ctx,'lip','#fff8ef',strength*.13,'screen');
       }
+      this.renderHair(ctx,state.hair);
       if(this.browAvailable&&state.eyes.browColor){if(state.eyes.browColor.category==='블론드')this.tintBrightFiber(ctx,'brow',state.eyes.browColor,state.eyes.browIntensity/100*.85);else{this.tint(ctx,'brow',state.eyes.browColor.hex,state.eyes.browIntensity/100*.95,'color');this.tint(ctx,'brow',state.eyes.browColor.hex,state.eyes.browIntensity/100*.28,'source-over');}}
       if(this.available.eyes&&state.eyes.liner)this.tint(ctx,'liner',state.eyes.linerColor?.hex||'#09070b',state.eyes.linerIntensity/100*.98,'multiply');
       if(this.available.eyes&&state.eyes.lashes)this.tint(ctx,'lashes','#21191a',state.eyes.lashesIntensity/100*.95,'multiply');

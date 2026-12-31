@@ -12,6 +12,7 @@
     "test": "node --test scripts/face-quality.test.cjs scripts/i18n.test.cjs scripts/native-export.test.cjs",
     "verify:i18n": "node scripts/verify-i18n.mjs",
     "verify:inventory": "node scripts/verify-inventory.mjs",
+    "verify:hair": "node scripts/verify-hair.mjs",
     "verify:fixes": "node scripts/verify-fixes.mjs",
     "verify:info": "node scripts/verify-info.mjs",
     "verify:ui": "node scripts/verify-ui.mjs",
