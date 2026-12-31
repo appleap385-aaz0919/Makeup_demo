@@ -257,7 +257,7 @@
         }
         let median=0,cumulative=0;while(median<255&&(cumulative+=histogram[median])<total*.5)median++;
         const reference=clamp(median/255,.05,.8),channels=[1,3,5].map(offset=>parseInt(color.hex.slice(offset,offset+2),16)),target=(channels[0]*.2126+channels[1]*.7152+channels[2]*.0722)/255;
-        const desired=Math.max(reference,target*.84),floor=name==='brow'?.4:Math.max(.22,.45-target*.25),gamma=clamp(Math.log(desired)/Math.log(reference),floor,1);
+        const desired=Math.max(reference,target*.84),floor=Math.max(.22,.45-target*.25),gamma=clamp(Math.log(desired)/Math.log(reference),floor,1);
         // Paint in Oklab so lightness follows perception: a yellow laid at a low sRGB value reads as
         // olive. Strands darker than the target lean a little towards orange, as real blonde does.
         // The painted color depends only on the source luminance, so one table of 256 covers every pixel.
@@ -371,6 +371,79 @@
       this.paintHair(ctx,hair.color2,hair.intensity2,'hair2');
       f.globalCompositeOperation='destination-in';f.drawImage(this.hairRegion(style,hair),0,0);f.globalCompositeOperation='source-over';
       ctx.drawImage(first,0,0);
+    }
+    // Splits each brow into skin and strands, once per photo: the skin is estimated from around the
+    // brow, and a pixel's darkness against it says how much hair covers it. Recoloring then changes
+    // only the strands, down to the fine ones at the rim, and keeps their texture.
+    browPatches(){
+      if(this.brows)return this.brows;
+      const ctx=this.base.getContext('2d'),reach=this.unit*.05;
+      return this.brows=BROWS.map(indices=>{
+        const p=indices.map(i=>this.points[i]),pad=this.unit*.16,x=Math.max(0,Math.floor(Math.min(...p.map(q=>q.x))-pad)),y=Math.max(0,Math.floor(Math.min(...p.map(q=>q.y))-pad));
+        const w=Math.min(this.base.width,Math.ceil(Math.max(...p.map(q=>q.x))+pad))-x,h=Math.min(this.base.height,Math.ceil(Math.max(...p.map(q=>q.y))+pad*.7))-y;
+        if(w<8||h<8)return null;
+        // The landmark shape, widened to take in the rim, with a soft edge made by averaging.
+        const shape=canvas(w,h),sc=shape.getContext('2d');sc.translate(-x,-y);sc.fillStyle=sc.strokeStyle='#fff';sc.lineJoin='round';sc.lineWidth=reach*2;sc.beginPath();curve(sc,p);sc.fill();sc.stroke();
+        const n=w*h,shapeData=sc.getImageData(0,0,w,h).data,px=ctx.getImageData(x,y,w,h).data,hair=this.masks.hair?this.masks.hair.getContext('2d').getImageData(x,y,w,h).data:null;
+        const L=new Float32Array(n),inside=new Float32Array(n),over=new Float32Array(n);
+        for(let i=0,j=0;i<n;i++,j+=4){L[i]=(px[j]*.2126+px[j+1]*.7152+px[j+2]*.0722)/255;inside[i]=shapeData[j+3]/255;over[i]=hair?hair[j+3]/255:0;}
+        const soft=Math.max(1,Math.round(reach*.6)),edge=boxMean(boxMean(inside,w,h,soft),w,h,soft),near=Math.max(1,Math.round(this.unit*.03)),hairNear=boxMean(over,w,h,near);
+        // Skin color under the brow: a wide average of clear skin around it.
+        const clear=new Float32Array(n);let sum=0,count=0;for(let i=0;i<n;i++)if(inside[i]<.02&&hairNear[i]<.05){sum+=L[i];count++;}
+        if(count<n*.05)return null;const mean=sum/count;for(let i=0;i<n;i++)clear[i]=inside[i]<.02&&hairNear[i]<.05&&L[i]>mean*.82?1:0;
+        const wide=Math.max(2,Math.round(this.unit*.11)),spread=a=>boxMean(boxMean(a,w,h,wide),w,h,wide),weight=spread(clear),skin=[0,1,2].map(k=>{const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=clear[i]*px[i*4+k];const m=spread(a);let total=0;for(let i=0;i<n;i++)if(clear[i])total+=px[i*4+k];const flat=total/count;for(let i=0;i<n;i++)m[i]=(m[i]+flat*.002)/(weight[i]+.002);return m;});
+        const levels=[];for(let i=0;i<n;i++)if(inside[i]>.98&&hairNear[i]<.1)levels.push(L[i]);
+        if(levels.length<30)return null;levels.sort((a,b)=>a-b);const dark=levels[Math.floor(levels.length*.03)];
+        // Shade beside the hair is smooth, strands are not: measure against the brightest skin close by, so shade is not hair.
+        const span=Math.max(2,Math.round(this.unit*.05)),across=new Float32Array(n),bright=new Float32Array(n);
+        for(let j=0;j<h;j++)for(let i=0;i<w;i++){let m=0;for(let k=Math.max(0,i-span);k<=Math.min(w-1,i+span);k++)m=Math.max(m,L[j*w+k]);across[j*w+i]=m;}
+        for(let j=0;j<h;j++)for(let i=0;i<w;i++){let m=0;for(let k=Math.max(0,j-span);k<=Math.min(h-1,j+span);k++)m=Math.max(m,across[k*w+i]);bright[j*w+i]=m;}
+        const ceiling=boxMean(bright,w,h,span),beside=boxMean(over,w,h,Math.round(this.unit*.08));
+        const cover=new Float32Array(n),alpha=new Float32Array(n),fine=boxMean(L,w,h,Math.max(1,Math.round(this.unit*.012))),detail=new Float32Array(n);
+        for(let i=0;i<n;i++){
+          const s=(skin[0][i]*.2126+skin[1][i]*.7152+skin[2][i]*.0722)/255;
+          // Only where hair is close: elsewhere a dense brow has no bare skin in reach.
+          const near=smooth(0,.25,beside[i]),local=s+(Math.min(s,ceiling[i]*.97)-s)*near;
+          cover[i]=clamp((local-L[i])/Math.max(.08,s-dark));detail[i]=L[i]-fine[i];
+          alpha[i]=smooth(.1+.35*near,.85,edge[i])*smooth(.05+.3*near,.24+.35*near,cover[i])*(1-smooth(.06,.3,hairNear[i]));
+        }
+        const strands=[0,0,0];let hairs=0;for(let i=0;i<n;i++)if(cover[i]>.8&&alpha[i]>.8){hairs++;for(let k=0;k<3;k++)strands[k]+=px[i*4+k];}
+        const around=[0,1,2].map(k=>{let t=0;for(let i=0;i<n;i++)if(clear[i])t+=px[i*4+k];return t/count;});
+        return {x,y,w,h,skin,cover,alpha,detail,dark,own:toOklab(hairs?strands.map(v=>v/hairs):[60,45,40]),around:toOklab(around)};
+      }).filter(Boolean);
+    }
+    // Strength moves the strands from their own color to the chosen one, as dye does, instead of
+    // laying a veil over them: half a blonde over dark brown would turn olive.
+    browColor(patch,rgb,strength){
+      const [tL,tA,tB]=toOklab(rgb),hue=Math.atan2(tB,tA),chroma=Math.hypot(tA,tB),warm=hue>.6&&hue<2,cool=hue>2||hue<-.9;
+      // Brows lighter than the skin read as paint, so the skin sets the upper limit.
+      const [oL,oA,oB]=patch.own,L=oL+(Math.min(tL,patch.around[0]*.9)-oL)*strength,ratio=clamp(L/tL);
+      // Grays turn blue beside warm skin; real gray hair picks up some of the skin's warmth.
+      const glow=(cool?.6:.9)*clamp(1-chroma/.08),C=chroma*ratio*(!cool?1:chroma<.05?.4:.85),h=hue-(warm?WARM_SHIFT*.7*clamp((1-ratio)*2.2):0),mix=Math.min(1,strength*1.5);
+      return fromOklab(L,oA+(C*Math.cos(h)+patch.around[1]*glow-oA)*mix,oB+(C*Math.sin(h)+patch.around[2]*glow-oB)*mix);
+    }
+    paintBrows(ctx,color,strength){
+      strength=clamp(strength);if(!strength)return;
+      // Too little clear skin around the brows to tell strands apart: a plain tint.
+      if(!this.browPatches().length){this.tint(ctx,'brow',color.hex,strength*.95,'color');this.tint(ctx,'brow',color.hex,strength*.28,'source-over');return;}
+      const key=`${color.hex}/${strength}`;
+      if(this.browLayer?.key!==key){
+        const rgb=[1,3,5].map(k=>parseInt(color.hex.slice(k,k+2),16));
+        this.browLayer={key,parts:this.browPatches().map(b=>{
+          const image=canvas(b.w,b.h),g=image.getContext('2d'),out=g.createImageData(b.w,b.h),hair=this.browColor(b,rgb,strength),light=(hair[0]*.2126+hair[1]*.7152+hair[2]*.0722)/255;
+          for(let i=0,j=0;i<b.w*b.h;i++,j+=4){
+            if(b.alpha[i]<.004)continue;
+            const a=b.cover[i],s=(b.skin[0][i]*.2126+b.skin[1][i]*.7152+b.skin[2][i]*.0722)/255;
+            // Hair close to the skin's own lightness would lose its strands, so their fine relief is added back.
+            const relief=b.detail[i]*255*(.3+.7*clamp(1-Math.abs(s-light)/Math.max(.08,s-b.dark)));
+            for(let k=0;k<3;k++)out.data[j+k]=clamp(b.skin[k][i]*(1-a)+hair[k]*a+relief,0,255);
+            out.data[j+3]=b.alpha[i]*255;
+          }
+          g.putImageData(out,0,0);return {image,x:b.x,y:b.y};
+        })};
+      }
+      // A faint setting eases in, so the slider starts from the untouched photo.
+      ctx.save();ctx.globalAlpha=smooth(0,.2,strength);for(const part of this.browLayer.parts)ctx.drawImage(part.image,part.x,part.y);ctx.restore();
     }
     trimBrowByHair(){
       // Hair near the temples is as dark as a brow tail, so the brow shape alone would tint it.
@@ -582,7 +655,7 @@
         if(part==='lip'&&s.finish==='gloss')this.tint(ctx,'lip','#fff8ef',strength*.13,'screen');
       }
       this.renderHair(ctx,state.hair);
-      if(this.browAvailable&&state.eyes.browColor){if(state.eyes.browColor.category==='블론드')this.tintBrightFiber(ctx,'brow',state.eyes.browColor,state.eyes.browIntensity/100*.85);else{this.tint(ctx,'brow',state.eyes.browColor.hex,state.eyes.browIntensity/100*.95,'color');this.tint(ctx,'brow',state.eyes.browColor.hex,state.eyes.browIntensity/100*.28,'source-over');}}
+      if(this.browAvailable&&state.eyes.browColor)this.paintBrows(ctx,state.eyes.browColor,state.eyes.browIntensity/100);
       if(this.available.eyes&&state.eyes.liner)this.tint(ctx,'liner',state.eyes.linerColor?.hex||'#09070b',state.eyes.linerIntensity/100*.98,'multiply');
       if(this.available.eyes&&state.eyes.lashes)this.tint(ctx,'lashes','#21191a',state.eyes.lashesIntensity/100*.95,'multiply');
       if(this.available.eyes&&state.eyes.aegyo){this.tint(ctx,'aegyoLight','#ffeed7',state.eyes.aegyoIntensity/100*.4,'screen');this.tint(ctx,'aegyoShadow','#8f685e',state.eyes.aegyoIntensity/100*.35,'multiply');}

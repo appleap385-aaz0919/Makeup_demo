@@ -52,10 +52,17 @@ await browserTask(async({evaluate,navigate})=>{
     // Honey blonde #d6b16a sits near 80° in Oklab. The old olive look kept that hue but sat at L 0.59,
     // so lightness is the measure that tells the two apart.
     assert(blonde.L>.62&&blonde.hue>55&&blonde.hue<90,`${photo}: honey blonde reads golden ${JSON.stringify(blonde)}`);
-    // Brows stay off the hair at the temples.
-    const brow=await evaluate(`(()=>{const W=__r.base.width,H=__r.base.height,b=__r.masks.brow.getContext('2d').getImageData(0,0,W,H).data,h=__r.masks.hair.getContext('2d').getImageData(0,0,W,H).data;let all=0,over=0;for(let i=3;i<b.length;i+=4){all+=b[i];over+=b[i]*h[i]/255;}return {available:__r.browAvailable,share:over/all};})()`);
-    assert(brow.available&&brow.share<.2,`${photo}: brow mask stays off the hair ${JSON.stringify(brow)}`);
-    console.log('✔',photo,JSON.stringify({ombre,root,under,split,blonde}));
+    // Brow dye: none on the hair at the temples, strands still visible under a bright color, and pink stays pink.
+    const brow=await evaluate(`(()=>{const r=__r,W=r.base.width,H=r.base.height,read=c=>c.getContext('2d').getImageData(0,0,W,H).data,base=read(r.base),hair=read(r.masks.hair);
+      const dye=(name,k)=>{const s=structuredClone(initial);s.eyes.browColor=MakeupPalettes.brow.find(c=>c.name===name);s.eyes.browIntensity=k;const c=document.createElement('canvas');r.render(c,s);return read(c);};
+      const lum=(d,i)=>d[i]*.2126+d[i+1]*.7152+d[i+2]*.0722,gold=dye('골든 블론드',100),pink=dye('핑크 베이지',100);let all=0,over=0,before=0,after=0,red=0,n=0;
+      for(let i=0;i<gold.length;i+=4){const c=Math.abs(gold[i]-base[i])+Math.abs(gold[i+1]-base[i+1])+Math.abs(gold[i+2]-base[i+2]);all+=c;if(hair[i+3]>204)over+=c;}
+      for(const b of r.browPatches())for(let y=2;y<b.h-2;y++)for(let x=2;x<b.w-2;x++){const k=y*b.w+x;if(b.alpha[k]<.8||b.cover[k]<.4)continue;const i=((y+b.y)*W+x+b.x)*4,edge=d=>Math.abs(lum(d,i)*2-lum(d,i-8)-lum(d,i+8))+Math.abs(lum(d,i)*2-lum(d,i-W*8)-lum(d,i+W*8));before+=edge(base);after+=edge(gold);red+=pink[i]-(pink[i+1]+pink[i+2])/2;n++;}
+      return {available:r.browAvailable,onHair:over/all,strands:after/before,red:red/n,n};})()`);
+    assert(brow.available&&brow.n>200&&brow.onHair<.03,`${photo}: brow dye stays off the hair ${JSON.stringify(brow)}`);
+    assert(brow.strands>.35,`${photo}: brow strands stay visible ${JSON.stringify(brow)}`);
+    assert(brow.red>8,`${photo}: a pink brow is pink, not gray ${JSON.stringify(brow)}`);
+    console.log('✔',photo,JSON.stringify({ombre,root,under,split,blonde,brow}));
   }
   // First-time visitors try techniques on the default sample, so it must have long, loose hair.
   assert.equal(await evaluate("(async()=>(await __hair.open(SAMPLE_PHOTO)).hairLong)()"),true,'The default sample shows every hair technique');

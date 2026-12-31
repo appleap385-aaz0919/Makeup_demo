@@ -74,7 +74,8 @@ try {
       const linerColors=MakeupPalettes.liner.map(color=>{s.eyes.linerColor=color;livePhoto.render(target,s);return target.toDataURL();});
       s.eyes.liner=false;s.eyes.browColor=MakeupPalettes.brow[3];s.eyes.browIntensity=0;livePhoto.render(target,s);const browZero=delta();
       s.eyes.browIntensity=55;livePhoto.render(target,s);const browDefault=delta();
-      const browMask=livePhoto.masks.brow.getContext('2d').getImageData(0,0,target.width,target.height).data,d=pixels();let browOutside=0;
+      const near=document.createElement('canvas');near.width=target.width;near.height=target.height;const nc=near.getContext('2d');nc.lineWidth=livePhoto.unit*.24;nc.lineJoin='round';for(const shape of [[70,63,105,66,107,55,65,52,53,46],[336,296,334,293,300,276,283,282,295,285]]){nc.beginPath();shape.forEach((id,i)=>{const q=livePhoto.points[id];i?nc.lineTo(q.x,q.y):nc.moveTo(q.x,q.y);});nc.closePath();nc.fill();nc.stroke();}
+      const browMask=nc.getImageData(0,0,target.width,target.height).data,d=pixels();let browOutside=0;
       for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-base[i])+Math.abs(d[i+1]-base[i+1])+Math.abs(d[i+2]-base[i+2])>3&&browMask[i+3]===0)browOutside++;
       const browColors=MakeupPalettes.brow.map(color=>{s.eyes.browColor=color;livePhoto.render(target,s);return target.toDataURL();});
       const p=livePhoto.points,u=livePhoto.unit,x=Math.min(p[70].x,p[300].x,p[33].x,p[263].x)-u*.15,y=Math.min(p[105].y,p[334].y)-u*.12,w=Math.max(p[70].x,p[300].x,p[33].x,p[263].x)-x+u*.15,h=Math.max(p[145].y,p[374].y)-y+u*.13;
@@ -97,7 +98,7 @@ try {
     delete result.sheets;
     assert(result.thick>result.thin*1.5,'Lash thickness increases coverage');assert(result.long>result.short*1.5,'Lash length increases coverage');
     assert.equal(result.eyeSpill,0,'Lashes exclude the eye interior');assert.equal(result.zero,0,'Zero lash intensity is original');assert(result.dark>result.light*2,'Lash intensity visibly changes darkness');assert.equal(result.unavailable,0,'Uncertain/closed eyes disable lashes');
-    assert.equal(result.linerUnique,9,'All nine dark eyeliner colors differ');assert.equal(result.browUnique,23,'All twenty-three brow colors differ');assert(result.browAvailable&&result.browDefault>1000,'Real brow texture changes color');assert.equal(result.browZero,0);assert.equal(result.browOutside,0,'Brow color stays inside its texture mask');
+    assert.equal(result.linerUnique,9,'All nine dark eyeliner colors differ');assert.equal(result.browUnique,23,'All twenty-three brow colors differ');assert(result.browAvailable&&result.browDefault>1000,'Real brow texture changes color');assert.equal(result.browZero,0);assert.equal(result.browOutside,0,'Brow color stays on the brow and the fine hairs at its rim');
     console.log('Eye expansion '+name+':',JSON.stringify(result));return result;
   }
   await send('DOM.enable');
