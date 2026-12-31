@@ -3,3 +3,7 @@ Source: https://storage.googleapis.com/mediapipe-assets/portrait.jpg
 Google MediaPipe public example/test asset. Used only to verify a second portrait and inner-mouth exclusion. Not displayed as the application's default sample.
 
 The default sample in assets/sample-portrait.png was generated for this project with the built-in image generation tool. Its generation prompt is recorded in UI_DESIGN.txt.
+
+hair-long-straight.jpg, hair-long-wavy.jpg, hair-layered-shoulder.jpg
+Generated on 2026-12-30 with ChatGPT image generation (GPT Image) for this project. They show fictional people, not real persons. Used only to test hair techniques (gradient, root, two-tone, split) on hair that falls below the shoulders. Not shown in the app or used in marketing.
+Prompts (summary): photorealistic front-facing portrait of a fictional East Asian woman, plain background, loose hair falling below the shoulders (long straight black / long wavy dark brown / medium-long layered dark hair).

@@ -1,5 +1,120 @@
 # 화색(HWASAEK) 인수인계
 
+2026-12-31 사용자 운영 지침. Product Hunt, AlternativeTo, Reddit 확인이 필요할 때는 필요한 사이트와 목적을 묶어 먼저 지금 PC에서 보안 확인에 동의할 수 있는지 묻는다. 가능하다는 답을 받은 뒤에만 해당 사이트 확인을 진행한다. 불가능하거나 응답이 없으면 세 곳은 미확인으로 남기고 나머지 작업을 계속한다. 자동으로 승인창을 띄우거나 반복 요청하지 않는다.
+
+2026-12-31 전용 Chrome 종료 후 헤드리스 재실행 검증. YouTube 채널 ID 일치(조회 131·75·431, 예약 3건, 기존 초안 1건 별도 처리), Play 화색 앱 및 A/B 조회 ok, AdMob 6132090544 패키지 일치, Google Search Console 화색 속성 메뉴 확인. Google 기본 계정은 권한 없음. 두 번째 계정(u/1 또는 authuser=1) 사용, 순서 변경 시 앱/속성 재확인. 네이버 사이트 및 기존 블로그 관리, TikTok Studio 영상 계정, Instagram 예약 및 Meta aa.h_kx 실적, Threads aazirael, Pinterest 기존 핀 작성자와 내 프로필 경로 일치. Product Hunt·AlternativeTo 보안 확인, Reddit 네트워크 차단으로 계정 미확인. 재로그인 단정 금지. 후속은 3곳 수동 대조 및 Pinterest 외부 클릭 확인. 게시·계정 변경 없음.
+
+2026-12-31 사용자 확인으로 네이버와 Google 검색 콘솔 로그인 완료. 색인 자동화에 report.py naver google 추가. property_visible은 속성 표시만 의미하며 실제 색인 결과와 별도다. 전용 Chrome 실행 중이라 종료 후 7개 서비스 세션 유지 확인 필요. Pinterest 미국 핀 외부 클릭과 AlternativeTo 심사 상태 확인용 로그인 안내함. 두 곳 로그인 여부 미확인.
+
+2026-12-31 사용자 확인으로 전용 Chrome에 YouTube, Play Console, TikTok, Instagram, Meta Business Suite 로그인 완료. 전용 프로세스 1개 실행 중이라 종료 후 백그라운드 검증 필요. 검색 색인 보고용 네이버 서치어드바이저와 Google Search Console 추가 탭 열기는 실행 정책으로 차단됨. 두 서비스 접근 미확인.
+
+2026-12-31 화색 마케팅 전용 Chrome 프로필을 LOCALAPPDATA/HwasaekMarketing/Chrome에 생성하고 사용자 승인으로 .agents/marketing/login.ps1 실행. 개인 Chrome 재연결 및 승인창 자동 호출 금지. report.py public에서 Play HTTP 200, 채널 링크와 쇼츠 조회 131·75·431 확인. 자동화 4건(일일 게시, 주간 설치, A/B, 눈·립·헤어)에 전용 프로필 조회 지침 반영 확인. 로그인 창이 열려 있어 비공개 지표와 실제 예약은 미검증. 사용자가 전용 창을 닫은 뒤 python -B -X utf8 .agents/marketing/report.py youtube play experiment tiktok instagram calendar 실행. 1/2~4 쇼츠는 전날마다 중복·계정 확인 후 진행. 이번 설정 중 업로드 없음.
+
+2026-12-31 09:40대. 공개 YouTube 채널에 Play 링크 확인. TikTok 7724541906750868757은 비로그인 상세 페이지에서 공개 확인, 추천 제한 여부 미확인. Studio 주간 영상·프로필 조회 0, Threads 최근 30일 조회 0. 기존 색상표 영상 첫 1초 변화 미미. hwasaek-reel-20261224/baseline31.jpg 및 closeup/eyes-dec31.mp4(영문 눈 확대 전후 7초)와 eyes-check.jpg 준비, 미게시. 조회 0인 채널 반복 게재보다 YouTube 소량 시험 우선. 사용자는 품질 유지와 토큰 절약 요청. 브라우저 작업은 필요한 값만 일괄 추출하고 결과 검증 유지.
+
+2026-12-31 09:29~09:32 KST. Play 등록정보 상단 12/22~27 방문자 4, 순 사용자 설치 클릭 0. 통계 모든 국가 신규 사용자 획득 12/22~30 데이터 없음(0 단정 금지). 12/29 설치 보유 21명은 테스트 포함 가능. 실험 6899842764418362764 현재/전후 먼저 50:50 실행 중, 양쪽 표본 미표시·더 많은 데이터 필요. 변경 안 함.
+
+YouTube Studio 게시 이후 조회/계속 시청률 12/28 애쉬·로즈 431/11.7%, 29일 립 75/9.2%, 30일 검은 머리 131/13.6%(약 14시간 29분). Instagram 최근 3편 29일 저녁 12, 30일 정오 2·저녁 5, 평균 각 1초. TikTok 공개 5편 모두 0. Threads 네 색 글 답글 없음, Pinterest 미국 립 외부 클릭 미확인. 31일 정오 일본어 및 저녁 한국어 쇼츠 예약 제외. 다음은 첫 1초 비교 화면과 노출 여부를 따로 점검. 기존 예약 유지.
+
+2026-12-31 해외 마케팅은 Android 무료 다운로드만 소개하고 https://play.google.com/store/apps/details?id=app.hwasaek.android 로 연결한다. 웹 체험 문구와 웹 주소는 제외한다. 수정이 막힌 등록처는 그대로 두고 보고한다. 국내 홍보처는 개별 승인 필요.
+
+- Product Hunt 공개 출시 페이지의 Visit website가 Google Play로 연결되고 새 설명 반영 확인. AppVillage 일본어판 비로그인 조회에서 Web版 제거와 Play 링크만 확인. AlternativeTo 심사 대기 화면에서 Android 단독, 공식 주소와 스토어 주소 모두 Play로 변경 확인. 아직 비공개.
+- AppBrain, FindUpApp, TopRankedApps는 웹 체험 주소 없이 Android 등록 유지. Get Indie Apps 기본 버튼은 Play, 별도 개발자 홈페이지 hwasaek-site.vercel.app 남음. 비공개 관리 링크는 사용자 보관, 수정하지 않음. Ignlab 심사 신청은 수정 링크에 접근하지 못해 웹 주소가 남아 있다. 재등록·삭제하지 않음.
+
+2026-12-31 Chrome 연결 복구 후 [AppVillage 일본어 소개](https://www.app-village.jp/apps/a880a52a-fa04-4a39-8cfa-a62b954ebc48-hwasaek) 등록 완료. Submitted 및 now listed 확인. 사진·동영상, Android·Web, 아이콘과 일본어 스토어 이미지 2개. 상세 페이지의 Play·웹 링크 확인. 유입 성과 미확인. 재등록 금지.
+
+2026-12-30 사용자는 모든 국내 홍보처 등록 전 개별 승인을 요청했다. 드림보트와 메이키 모두 보류. Get Indie Apps 관리 링크 사용자 보관 완료. [TopRankedApps](https://toprankedapps.com/cool-apps/1379-hwasaek-makeup-preview) Photo & Video로 공개, 비로그인 HTTP 200 및 다운로드 링크가 Play 화색으로 302 이동 확인. AppVillage Google 로그인과 양식 확인 뒤 연결 중단. [일본어 원고](hwasaek-reel-20261224/closeup/global/appvillage.md) 준비. r/kbeauty 운영진 사전 승인 필요, 미게시.
+
+2026-12-30 Ignlab Launch에 HWASAEK 웹 주소 https://hwasaek.vercel.app/ 무료 심사 제출 완료. 제출 직후 “Thanks! Your tool is in the queue.” 확인. 공개 승인과 실제 목록 노출은 미확인. 재제출하지 말고 추후 공개 여부 확인.
+
+2026-12-30 사용자가 보안 확인 후 [FindUpApp](https://findupapp.com/ko/app/android/app.hwasaek.android) 등록 완료 화면과 앱 상세에서 라이프스타일 > 뷰티, 무료 다운로드 확인. Get Indie Apps도 이미 게시 완료. Ignlab은 별도 확인 문항 미입력으로 아직 미제출. 제출 전 중복 확인.
+
+2026-12-30 해외 무료 홍보처 추가. [Get Indie Apps](https://getindieapps.com/app/hwasaek-makeup-preview) 등록 완료, 비로그인 HTTP 200, four looks 문구와 Play 패키지 확인. 비공개 관리 링크는 사용자에게 별도 보관 요청, 기록 금지. FindUpApp은 보안 확인, Ignlab Launch는 무료 신청서 입력 후 사람 확인 대기. NoSignupTools는 배포 일시 정지. Reddit AsianBeauty와 MakeupAddiction은 영업·자체홍보 제한으로 미게시. 접수 및 기존 등록 여부부터 확인하고 중복 제출 금지.
+
+2026-12-30 18시대 KST 해외 립 실험 시작. Pinterest _PIM_Hwasaek 공개 보드 Virtual Makeup Try-On | HWASAEK 생성, 미국용 https://kr.pinterest.com/pin/270497521366902675/ 재생·설명·Play lip_us_1230 확인. YouTube 화색 https://youtube.com/shorts/qrxI_YKKTNk 일본어판 12/31 12:00 KST 예약 확인창 및 새로고침 후 예약 목록 확인. 실제 공개 미확인. 두 곳 AI 표시 적용. Instagram 자체 예약 목록과 TikTok Studio에는 12/30 정오 일본어 립 공개 및 31일 정오 일본어 예약이 있어 추가하지 않음. 기존 19:15 자동화에 12/31~1/2 두 콘텐츠 성과 확인 추가. 실제 도달 국가 미확인. 기존 Pinterest 헤어 핀 270497521366900561 및 270497521366899031 제목 동일, 중복 여부 확인 전 변경 금지.
+
+2026-12-30 미국·일본·인도네시아·태국·필리핀 Google 자동완성 및 Play 현지 페이지 3앱씩 확인. [영상 5편·게시 문구·Pinterest 링크](hwasaek-reel-20261224/closeup/global/launch.md) 준비, 아직 미게시·미예약. 실제 검색량과 국가별 전환은 미확인. 인도네시아·태국은 화색 제목 한국어, 설명 현지어. 다음은 미국용 Pinterest 한 편으로 외부 클릭 실험 제안.
+
+2026-12-30 저녁 네이버 홈 및 가이드 10개 전부 수집 성공·미색인 확인. 공개 사이트맵 13개 모두 HTTP 200 및 색인 허용. [검색 진단과 경쟁 앱 4개 리뷰 분석](hwasaek-reel-20261224/search-reviews-1230.md). 미색인 원인 미확정, 반복 제출·서비스 수정 없음. 다음 후보는 미국·일본·동남아 검색어 조사와 현지 문구 검증.
+
+2026-12-30 18시대 KST. AppBrain 무료 등록 후 https://www.appbrain.com/app/hwasaek/app.hwasaek.android HTTP 200 및 HWASAEK 제목 확인. AlternativeTo 본인만 보이는 심사 대기. Product Hunt 댓글 1, 미확인 0, 점수 숨김. Play 내 실적 맞춤 12/22~27 방문 4, 순 사용자 설치 클릭 0. 28일 이후 홍보 효과는 미반영. TikTok 29일 2편·30일 정오 1편 상세 조회 0, 트래픽 출처 100회부터, 추천 제한 원인 미확인.
+
+Google 사이트맵 12/28 읽기 성공 13개, 색인 보고서 12/25 기준 1개 색인·12개 발견 미색인. 네이버 12/28 가이드 10개 요청 이력 확인, 홈·lipstick·eyeshadow·color-lens 각각 문서 상태 수집 성공 미색인으로 중복 요청 생략. 진단 수집제한은 12/22 favicon.ico 1건으로 현재 HTTP 200. 다음 작업은 가이드별 검색 의도 및 중복 점검. 사용자 요청에 따라 한 작업 완료 시 다음 작업을 구체적으로 안내하고 진행할지 묻는다.
+
+2026-12-30 18시경 KST. 눈·립·헤어 자동화 활성 확인 후 12/31~1/6 매일 19:15로 변경(마지막 19시 게시물도 48시간 경과 후 집계). 플랫폼 자체 예약 여부는 미확인. hwasaek-reel-20261224/card-trial/{friend,salon}.mp4 각 9초 제작, check.jpg로 영상 3구간 확인. 앱 샘플 사진으로 애쉬·로즈 브라운 첫 3초와 CTA를 맞추고 질문만 변경, 이후 실제 기능 카드 표시. 미게시·미예약. 앞 실험 결과를 보고 동일 채널·시간대에 테스트할지 결정. 첫 3초 시청 유지율로 질문 반응을, 도달 대비 공유·저장과 설치 자료로 후속 행동을 비교. 영상 반응만으로 기능 사용량을 추정하지 않는다.
+
+2026-12-30 후속 실험. 헤어 우위는 검증되지 않았다. hwasaek-reel-20261224/closeup의 eyes.mp4(섀도·라인·속눈썹·렌즈), lip.mp4, hair.mp4 제작. 1080×1920 9초 및 check.jpg에서 자막과 비교 장면 확인. 유튜브 쇼츠 1/2~4 19시 KST에 순서대로 1편씩, 오늘 포함 3일 범위에서 예약하도록 자동화 요청. 플랫폼 실제 예약 미확인. 24·48시간 동일 경과 지표 비교. 사진 포함 친구에게 물어보기(2~4개 룩, 토스 제외)와 미용실 카드(머리색 선택 필요)는 이후 동일한 헤어 소재로 문구만 바꿔 비교한다. 색상만 보내는 룩 링크와 구분한다.
+
+2026-12-30 17:46 KST 기준 Product Hunt Launch Day에서 댓글 1, 미확인 0, 순위·점수 숨김. TikTok Studio에서 12/29 오전 9시·오후 7시와 12/30 정오 게시물 모두 공개, 각각 조회 0. 예약 4편 제외. 탭 종료로 영상별 추천 제한은 미확인. 다음에는 게시물별 분석 알림과 30일 저녁 실적 확인. [비교 앱 10개 및 미용실 카드 영상 초안](hwasaek-reel-20261224/market-1230.md). 추가 예약·가입 없음.
+
+### 2026-12-30 17시대 KST 마케팅 확인
+
+- https://www.producthunt.com/products/hwasaek?launch=hwasaek 로그인 정보 없이 HTTP 200, Launching today와 Beauty·Photography 확인. 공개 완료. 홈 추천 여부와 설치 전환은 미확인.
+- 네이버 비로그인 글 목록 첫 글에서 ‘염색 미리보기용 사진 고르는 법과 헤어 컬러 비교 팁 3가지’ 공개 확인. 예약 발행 목록은 12/31 정오 다크 브라운, 2027/01/01 정오 머리색 4가지 비교 및 미용실 카드(salon_0101) 총 2건 확인. 실제 발행은 각 정오 이후 확인.
+- Pinterest 영어 핀 https://kr.pinterest.com/pin/270497521366899031/ 공개 보드 및 상세 페이지에서 확인. four-pin.png 사용. Google Play 목적지와 pinterest / organic / four_1230 확인. 게시 후 24시간·48시간에 노출, 저장, 외부 클릭을 비교하고 설치 귀속은 별도 확인. 신규 예약은 3일 범위 유지.
+
+## 현재 상태 요약 (앱·배포 담당 Claude, 2026-12-30 마감 기준)
+
+새 세션은 이 요약을 먼저 읽고, 자세한 근거는 아래 날짜별 기록에서 찾는다. 상태가 바뀌면 이 요약도 함께 고친다.
+
+**출시 상태**
+- 웹: v2가 main에 있고 https://hwasaek.vercel.app 에 배포되어 있다. main에 푸시하면 Vercel과 GitHub Pages에 자동 배포되므로, 서비스 코드를 푸시할 때는 사용자 확인을 받는다. v2 worktree와 `v2-redesign` 브랜치는 삭제했고, 이후 작업은 모두 main에서 한다.
+- Android: Play 프로덕션은 1.0.5(versionCode 6)이고 147개 국가에 100% 출시되었다. 비공개 테스트(Alpha) 트랙에는 1.0.4가 남아 있으며 사용자 결정으로 그대로 둔다.
+- 강제 업데이트: 운영 `android-release.json`의 latestVersionCode와 minimumVersionCode가 모두 6이라 강제 업데이트가 켜져 있다. VersionPolicy는 두 값이 같아야 동작한다.
+- 토스: 0.1.3(콘솔 버전 20261230-5)을 출시했다.
+- App Links와 룩 링크: `.well-known/assetlinks.json`에 앱 서명 키 지문 3개가 들어 있다. 카카오톡으로 받은 룩 링크는 앱이 있으면 앱으로 열리고, 앱이 없으면 Play 설치 페이지로 이동한다. 사용자가 실기기에서 두 경우를 모두 확인했다.
+- 마지막 커밋은 `e4f6e53`(HANDOFF)이다. 그 뒤로 Codex가 추가한 마케팅 기록(이 파일 맨 위 항목들)과 `hwasaek-reel-20261224/` 변경은 커밋하지 않은 상태다. 이 변경은 Codex의 작업이다.
+
+**남은 일과 보류 항목**
+- **다음 앱 작업은 헤어 업데이트다(기획 단계, 코드 미착수).** 범위와 기준은 [HAIR_UPDATE_PLAN.md](HAIR_UPDATE_PLAN.md), 화면 시안은 [화색 헤어 업데이트 시안](https://claude.ai/artifact/QjSPVEkjezjAJDwj6KGhbm)에 있다. 범위에는 2단계 UI 통일(탭·드롭다운을 칩으로)도 포함된다. 코드는 사용자가 지시한 뒤 시작한다. 결정이 남은 기획 항목은 없다. **원칙: 기존 기능과 팔레트 색은 하나도 없애지 않는다. 변경 전후 목록을 비교하고, 없애거나 옮길 때는 먼저 승인받는다(AGENTS.md).**
+- 출시 뒤 며칠 동안 Play Console에서 비정상 종료와 ANR을 확인한다. 사용자가 명시적으로 요청한 일은 아니고, Claude가 제안한 후속 작업이다.
+- 보류(사용자 결정): 토스와 Play의 스토어 스크린샷은 v1을 그대로 둔다. v2 이미지는 `toss/registration`에 있다. 토스 스크린샷을 교체하려면 제출할 때 법적 확인 5개를 체크해야 하므로 사용자 확인이 필요하다.
+- 다음 앱 업데이트를 할 때는 `android/app/build.gradle`의 versionCode와 versionName, `toss/package.json`의 version을 올린다.
+
+**작업 방식(사용자 지시)**
+- 모든 답변과 진행 보고는 한국어로 한다.
+- Chrome을 제어할 때 마우스와 화면 제어권을 가져가지 않는다. read_page, find, javascript_tool, form_input, ref 클릭처럼 탭 안에서 동작하는 도구만 쓴다.
+- 역할 분담: 마케팅은 Codex, 앱 버전과 배포는 Claude가 맡는다. `../hwasaek-site`(공식 홈페이지)는 Claude가 관리하는 저장소가 아니다.
+- 키, 비밀번호, signing.properties, ads.properties 값은 기록하거나 복사하지 않는다.
+
+**출시 절차와 주의점**
+- 기본 검사: `npm run check`, `npm test`(22개), `npm run build`, `npm run verify:ui|looks|overlay|share|i18n|info|real|fixes`. 토스는 `cd toss && npm test`(8개)와 `npm run build:web`을 실행한다. `node scripts/verify.mjs`를 돌릴 때는 4174 포트에 dev 서버가 켜져 있어야 한다.
+- `npm run build`는 Android strings.xml을 다시 만든다. 내용 변화 없이 줄바꿈(LF)만 바뀐 diff가 생기면 `git checkout -- android/app/src/main/res`로 되돌린다.
+- i18n: `locales/*.js`의 행은 `ko¦en¦ja¦zh-CN¦es` 형식이다. 화면 문구를 추가하면 5개 언어 행도 함께 추가한다.
+- Android 서명 AAB는 `android/app/build/outputs/bundle/release/app-release.aab`에 만들어진다. AAB(약 33MB)와 토스 `toss/hwasaek.ait`(약 29MB)는 Chrome 확장 업로드 한도(10MB)를 넘으므로 사용자가 직접 업로드한다.
+- Play Console은 관리형 게시가 켜져 있다. 그래서 검토가 승인된 뒤 게시 개요에서 직접 게시해야 사용자에게 출시된다. 스토어에 새 버전이 보인 뒤에 `android-release.json`을 올린다.
+- 토스 콘솔은 QR로 테스트를 먼저 해야 검토 요청을 받는다. 출시 노트를 쓸 때 "AI로 스크린샷 자동 채우기"는 끈다.
+- 에뮬레이터(AVD `pym_phone_360`): `emulator -avd pym_phone_360 -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -no-audio -memory 2048`로 창 없이 켠다. 언어가 en-US로 나오면 `adb root` 뒤 `setprop persist.sys.locale ko-KR`을 실행하고, ANR 창은 `settings put global hide_error_dialogs 1`로 숨긴다. AndroidFlowsTest는 10개 통과, 1개(사진 fixture 없음) 건너뜀이 정상이다.
+
+## 2026-12-31 · 헤어 업데이트 기획과 화면 시안 (코드 미착수)
+
+사용자가 "다음 기능 개선 후보"를 요청해 경쟁 앱을 조사했다(YouCam, Perfect365, L'Oréal Style My Hair, SNOW AI 헤어컨설팅 등). 칭찬받는 기능 중 기기 안에서 가능한 것을 추렸고, 사용자가 "헤어 업데이트"(염색 기법과 미용실 카드 확장)를 고르고 8개 범위를 승인했다: 그라데이션, 뿌리 염색, 좌우 반반, 밑단 투톤(경계 보완), 블론드 색감 보정(필수), 짧은·묶은 머리 감지, 미용실 카드 확장, 눈썹 색 맞추기.
+
+근거: 실제 화색 엔진으로 두 색 렌더를 영역 마스크로 섞는 시험을 했다. 테스트 사진은 ChatGPT로 만든 가상 인물 3장(긴 머리)과 기존 샘플·안내 화면 사진이다. 그라데이션, 뿌리, 반반은 자연스러웠다. 밑단 투톤은 일직선 경계 보완이 필요하고, 얼굴 주변 브릿지는 띠처럼 보여 2차로 미뤘다. 기존 단색 허니 블론드가 겨자·올리브색으로 보이는 품질 문제를 발견했다. 묶은 머리에서는 그라데이션이 머리 전체를 칠해 감지가 필요하다. 시험 이미지는 scratchpad `hair-proto/`에만 있다(임시 폴더).
+
+기록: [HAIR_UPDATE_PLAN.md](HAIR_UPDATE_PLAN.md)(범위, 화면, 데이터 호환, 엔진, 다국어, 검증, 배포, 구현 순서). 화면 시안 캔버스 [화색 헤어 업데이트 시안](https://claude.ai/artifact/QjSPVEkjezjAJDwj6KGhbm)(비공개, 360×640 다섯 화면: 단색, 그라데이션, 색 전체 보기, 묶은 머리, 미용실 카드). 사용자 지시로 앱 코드는 쓰지 않았다.
+
+같은 날 사용자 검토 반영:
+- 결정 4개를 확정했다. 헤어 색 계열 칩은 색 전체 보기로 옮긴다. 위 칸 기본값은 원래 머리다. 긴 머리 테스트 사진 3장을 `scripts/fixtures/`에 저장했다(출처는 SOURCES.txt). 강제 업데이트는 앱 버전을 등록할 때 결정한다.
+- 묶은 머리 시안은 패널 안내 하나로 합쳤다(알럿 제거).
+- 색 전체 보기의 칩을 한 줄 좌우 넘김으로 바꿨다.
+- 사용자가 부위마다 다른 2단계 UI(피부·눈 화장은 밑줄 탭, 립스틱·블러셔·아이섀도는 드롭다운)를 칩으로 통일하라고 요청했다. 시안 2행(피부·립스틱·블러셔·눈 화장 색 전체 보기)과 기획 10절에 반영했다.
+- 사용자 원칙: 기능 개선과 UI 변경 모두 기존 기능과 팔레트 색을 하나도 잃지 않는다. 없애거나 옮겨야 하면 먼저 승인을 받는다. AGENTS.md와 기획 11절(현재 기능·색 목록, 자동 비교 검증 방법)에 기록했다.
+- 눈썹 색 맞추기에 대해 사용자가 좋은 아이디어라고 했다.
+
+다음:
+- 피부 접힌 패널은 (나)로 확정했다: [파운데이션·점] | 톤 4개. 묶은 머리 안내는 패널 문구를 빼고, 흐린 칩을 누르면 토스트를 띄우는 방식으로 바꿨다(시안 ④-1, ④-2).
+- 단계 줄이기 안(아이섀도 질감 이동, 헤어 칸을 색 상자로)은 비교 시안으로 검토한 뒤 사용자 판단으로 채택하지 않았다. 눈 화장과 헤어는 1차 안으로 확정했다(기획 10절). 흐린 칩은 눌러도 외곽선 없이 토스트만 띄운다.
+- 눈썹 맞추기 확정: 섞는 방식(브라운·애쉬·로즈·블론드는 같은 밝기, 선명한 포인트 색은 갈색·회색)으로 하고, 눈썹 팔레트에 9색을 추가한다(14색에서 23색, 기존 색 유지). 최종 대응표는 기획 3절에 있다.
+- 밝은 눈썹에서 눈썹 꼬리 밖에 색 덩어리가 보이는 기존 엔진 문제를 찾았다. 원인은 관자놀이 머리카락이 눈썹 영역으로 잡히는 것이고, 눈썹 영역에서 머리카락 영역을 빼면 해결되는 것을 시험으로 확인했다(캔버스 "눈썹 덩어리 해결 검증"). 구현 1단계에 넣었다.
+- 그 뒤 지시가 있으면 구현 순서대로 진행한다. 0단계는 기능·색 목록 검사 스크립트다.
+
+## 2026-12-30 · 새 SNS 문구와 1월 1일 예약
+
+사용자 지시로 새 영상·SNS 본문은 구체적인 기능 이점과 무료 다운로드 안내에 집중한다. 웹 시연, AI 모델, 가상 색상·실제 발색 차이, 저장 시 광고 가능성 안내는 자막과 본문에서 제외한다. 플랫폼 자체 표시 설정은 별도. 기존 공개·예약본은 유지한다.
+
+hwasaek-reel-20261224/four-clean-ko.mp4, four-clean-en.mp4, four-clean-ja.mp4 제작. 한국어판 2027-01-01 19시 KST 유튜브 https://youtube.com/shorts/KwPGJAuqo24 예약 확인창과 인스타그램 aa.h_kx 예약 완료 및 새로고침 후 달력에서 확인. 영·일판은 미게시. TikTok은 이전 예약 유지. 다음은 공개 후 24·48시간 성과 비교.
+
 ## 2026-12-30 오후 · 네 가지 머리색 비교 영상
 
 운영 웹 샘플 사진으로 다크 브라운, 애쉬 브라운, 로즈 브라운, 허니 블론드를 실제 담고 비교한 10초 무음 영상. hwasaek-reel-20261224/four-ko.mp4, four-en.mp4, four-ja.mp4 및 four-preview.jpg. 영어와 일본어는 미게시. 기존 ja-preview.jpg는 글꼴 수정 전이므로 사용하지 않는다.
