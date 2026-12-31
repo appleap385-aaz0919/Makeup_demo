@@ -190,6 +190,7 @@
           ctx.putImageData(pixels,0,0);return small;
         };
         this.makeHairMask(segmentation);
+        this.trimBrowByHair();
         this.makeMask('foundation',ctx=>{
           ctx.drawImage(categoryMask(3),0,0,base.width,base.height);
           ctx.globalCompositeOperation='destination-out';ctx.beginPath();
@@ -279,6 +280,19 @@
         }
       }
       ctx.putImageData(pixels,0,0);this.browAvailable=coverage>this.unit*this.unit*.0003;
+    }
+    trimBrowByHair(){
+      // Hair near the temples is as dark as a brow tail, so the brow shape alone would tint it.
+      const brow=this.masks.brow,hair=this.masks.hair;if(!brow||!hair)return;
+      const ctx=brow.getContext('2d');ctx.save();ctx.globalCompositeOperation='destination-out';ctx.drawImage(hair,0,0);ctx.restore();
+      // Count only around the brows; the rest of the mask is empty.
+      const points=BROWS.flat().map(i=>this.points[i]),pad=Math.ceil(this.unit*.1);
+      const x=Math.max(0,Math.floor(Math.min(...points.map(p=>p.x))-pad)),y=Math.max(0,Math.floor(Math.min(...points.map(p=>p.y))-pad));
+      const w=Math.min(brow.width,Math.ceil(Math.max(...points.map(p=>p.x))+pad))-x,h=Math.min(brow.height,Math.ceil(Math.max(...points.map(p=>p.y))+pad))-y;
+      if(w<=0||h<=0)return;
+      const data=ctx.getImageData(x,y,w,h).data;let coverage=0;
+      for(let i=3;i<data.length;i+=4)coverage+=data[i]/255;
+      this.browAvailable=coverage>this.unit*this.unit*.0003;
     }
     makeLashMask(eyes){
       this.makeMask('lashes',ctx=>{
