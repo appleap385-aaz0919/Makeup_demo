@@ -346,6 +346,12 @@
       }
       this.regionKey=key;this.region=region;return region;
     }
+    hairLineY(style,hair){
+      const e=this.hairExtent;if(!e)return null;const position=clamp((Number.isFinite(hair.position)?hair.position:45)/100);
+      if(style==='root')return e.top+(e.chin-e.top)*(.1+.5*position);
+      if(style==='ombre'||style==='underneath')return e.eyes+(e.bottom-e.eyes)*position;
+      return null;
+    }
     paintHair(ctx,color,intensity,key){
       if(!color)return;const strength=clamp((Number.isFinite(intensity)?intensity:60)/100);
       if(color.category==='블론드'||hexLightness(color.hex)>.63){this.tintBrightFiber(ctx,'hair',color,strength*.95,key);return;}
@@ -354,14 +360,15 @@
     renderHair(ctx,hair){
       if(!this.available.hair||!hair)return;
       const style=HAIR_STYLES.includes(hair.style)?hair.style:'solid',needsLength=style==='ombre'||style==='underneath';
-      const second=style!=='solid'&&hair.color2&&!(needsLength&&!this.hairLong)?hair.color2:null;
-      if(!second){this.paintHair(ctx,hair.color||hair.color2,hair.color?hair.intensity:hair.intensity2,'hair');return;}
+      // One color for solid, and for techniques this photo's hair cannot show; an empty slot keeps the natural hair.
+      if(style==='solid'||(needsLength&&!this.hairLong)){this.paintHair(ctx,hair.color||hair.color2,hair.color?hair.intensity:hair.intensity2,'hair');return;}
+      if(!hair.color&&!hair.color2)return;
       // Paint the first color on a copy, the second on the target, then lay the copy back through the region.
       const {width,height}=this.base;
       const first=this.firstLayer&&this.firstLayer.width===width&&this.firstLayer.height===height?this.firstLayer:canvas(width,height);this.firstLayer=first;
       const f=first.getContext('2d');f.globalCompositeOperation='copy';f.drawImage(ctx.canvas,0,0);f.globalCompositeOperation='source-over';
       this.paintHair(f,hair.color,hair.intensity,'hair');
-      this.paintHair(ctx,second,hair.intensity2,'hair2');
+      this.paintHair(ctx,hair.color2,hair.intensity2,'hair2');
       f.globalCompositeOperation='destination-in';f.drawImage(this.hairRegion(style,hair),0,0);f.globalCompositeOperation='source-over';
       ctx.drawImage(first,0,0);
     }

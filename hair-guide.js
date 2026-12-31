@@ -35,7 +35,8 @@
   document.addEventListener('hwasaek:languagechange', () => { shownFor = ''; sync(); });
   function sync() {
     const box = $('hair-guide'); if (!box) return;
-    const color = activeTab === 'hair' ? state.hair.color : null, row = color && guide[color.name];
+    // With a two-color technique the guide follows the slot being chosen.
+    const color = activeTab !== 'hair' ? null : hairTwoColor() ? state.hair[hairSlot] : state.hair.color, row = color && guide[color.name];
     box.hidden = !row;
     if (!row || shownFor === color.name) return;
     shownFor = color.name;

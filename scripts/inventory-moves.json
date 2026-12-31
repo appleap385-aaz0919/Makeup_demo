@@ -1,4 +1,41 @@
 {
   "about": "Approved moves and renames for verify-inventory. Each entry names one baseline item (as the check prints it) that may be missing, with the owner's approval date and where the feature went. Never add an entry without the owner's approval.",
-  "moves": []
+  "moves": [
+    {
+      "from": "views > hair > folded > choices :: 내추럴",
+      "to": "views > hair > sheet > choices (색 전체 보기 안 색 계열 칩, 그대로 있음)",
+      "approved": "2026-12-31",
+      "note": "헤어 접힌 패널 첫 줄을 염색 방법 칩으로 바꾸고 색 계열 칩은 색 전체 보기로 옮긴다(기획 결정 1)."
+    },
+    {
+      "from": "views > hair > folded > choices :: 브라운",
+      "to": "views > hair > sheet > choices (색 전체 보기 안 색 계열 칩, 그대로 있음)",
+      "approved": "2026-12-31",
+      "note": "헤어 접힌 패널 첫 줄을 염색 방법 칩으로 바꾸고 색 계열 칩은 색 전체 보기로 옮긴다(기획 결정 1)."
+    },
+    {
+      "from": "views > hair > folded > choices :: 블론드",
+      "to": "views > hair > sheet > choices (색 전체 보기 안 색 계열 칩, 그대로 있음)",
+      "approved": "2026-12-31",
+      "note": "헤어 접힌 패널 첫 줄을 염색 방법 칩으로 바꾸고 색 계열 칩은 색 전체 보기로 옮긴다(기획 결정 1)."
+    },
+    {
+      "from": "views > hair > folded > choices :: 애쉬",
+      "to": "views > hair > sheet > choices (색 전체 보기 안 색 계열 칩, 그대로 있음)",
+      "approved": "2026-12-31",
+      "note": "헤어 접힌 패널 첫 줄을 염색 방법 칩으로 바꾸고 색 계열 칩은 색 전체 보기로 옮긴다(기획 결정 1)."
+    },
+    {
+      "from": "views > hair > folded > choices :: 전체",
+      "to": "views > hair > sheet > choices (색 전체 보기 안 색 계열 칩, 그대로 있음)",
+      "approved": "2026-12-31",
+      "note": "헤어 접힌 패널 첫 줄을 염색 방법 칩으로 바꾸고 색 계열 칩은 색 전체 보기로 옮긴다(기획 결정 1)."
+    },
+    {
+      "from": "views > hair > folded > choices :: 포인트",
+      "to": "views > hair > sheet > choices (색 전체 보기 안 색 계열 칩, 그대로 있음)",
+      "approved": "2026-12-31",
+      "note": "헤어 접힌 패널 첫 줄을 염색 방법 칩으로 바꾸고 색 계열 칩은 색 전체 보기로 옮긴다(기획 결정 1)."
+    }
+  ]
 }
