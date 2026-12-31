@@ -58,7 +58,10 @@
   function lookName(s) {
     // Two-color hair is named by its technique, or looks that differ only in that would read the same.
     const hair = s.hair, style = hair?.style !== 'solid' && hairStyles[hair?.style];
-    if (style && (hair.color || hair.color2)) return `${style.name} · ${hair.color?.name || '원래 머리'} → ${hair.color2?.name || '원래 머리'}`;
+    if (style && (hair.color || hair.color2)) {
+      const other = lookColors(s).find(color => color.part !== 'hair')?.name;
+      return `${style.name} · ${hair.color?.name || '원래 머리'} → ${hair.color2?.name || '원래 머리'}${other ? ` · ${other}` : ''}`;
+    }
     const names = lookColors(s).map(color => color.name); return names.length ? names.slice(0, 2).join(' · ') : '내 룩';
   }
   function dateText(time) { try { return new Date(time).toLocaleDateString(window.HwasaekI18n?.language || document.documentElement.lang || 'ko', { month: 'long', day: 'numeric' }); } catch { return ''; } }
@@ -381,6 +384,9 @@
   }
   $('keep-cancel').addEventListener('click', () => $('keep-dialog').close());
   $('keep-confirm').addEventListener('click', async () => {
+    if (!keepTarget || $('keep-confirm').disabled) return;
+    $('keep-confirm').disabled = true;
+    try { await livePhoto?.settled?.(); } finally { $('keep-confirm').disabled = false; }
     if (!keepTarget) return;
     recordTaste(keepTarget);
     const withThumb = sampleMode || keepPhoto() === true;

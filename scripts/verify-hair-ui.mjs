@@ -36,6 +36,26 @@ try{await browserTask(async({send,evaluate,navigate,errors})=>{
     assert(line===true||line==='hidden',`Guide line inside the photo at zoom ${zoom}`);if(zoom===1)assert.equal(line,true,'Guide line shows');
   }
 
+  // Pressing a part glides the photo to it: from any panel height, after a pinch or a button zoom, and while comparing.
+  await evaluate(`window.glide=async tab=>{const width=()=>document.getElementById('rendered-photo').getBoundingClientRect().width,a=width(),seen=[];document.getElementById('tab-'+tab).click();const t=performance.now();while(performance.now()-t<520){await new Promise(requestAnimationFrame);seen.push(width());}
+    const z=seen.at(-1),far=Math.abs(z-a);return {ratio:z/a,smooth:seen.filter(v=>Math.abs(v-a)>far*.05&&Math.abs(v-z)>far*.05).length>=3};};0`);
+  const usual="state=clone(initial);if(comparisonMode)document.getElementById('compare-view').click();setEditorView('normal');selectTab('foundation');";
+  for(const [name,setup] of Object.entries({plain:'','after + button':"document.getElementById('photo-zoom-in').click()",comparing:"document.getElementById('compare-view').click()",'two-color hair':"state.hair.style='split';state.hair.color2=H('실버');render()",'color sheet':"setEditorView('colors')"})){
+    await evaluate(usual+setup);await pause(500);const heights=new Set();
+    for(const [tab,closer] of [['lip',true],['blush',false],['eyes',true],['hair',false]]){
+      const move=await evaluate(`glide('${tab}')`);assert(move.smooth,`${name}: the photo glides to ${tab}`);assert(closer?move.ratio>1.1:move.ratio<.9,`${name}: ${tab} view ${move.ratio}`);
+      if(name==='plain')heights.add(await evaluate("document.querySelector('.preview-section .portrait-viewport').clientHeight"));
+    }
+    if(name==='plain')assert.equal(heights.size,1,'Tabs keep the photo area the same size');
+  }
+  // A view set by hand stays while the same part is edited.
+  await evaluate(usual+"selectTab('lip')");await pause(450);await evaluate("document.getElementById('photo-zoom-out').click()");await pause(450);
+  assert.equal(await evaluate("(()=>{const a=photoZoom.scale;chooseColor(palettes.lip[2]);setEditorView('colors');setEditorView('normal');return Math.abs(photoZoom.scale-a)<.01;})()"),true,'Editing keeps a hand-set view');
+  // Comparing a gradient keeps the ends in view.
+  await evaluate(usual+"state.hair.style='ombre';state.hair.color2=H('실버');selectTab('hair')");await pause(450);
+  assert.equal(await evaluate("(()=>{const a=photoZoom.scale;document.getElementById('compare-view').click();const same=Math.abs(photoZoom.scale-a)<.01;document.getElementById('compare-view').click();return same;})()"),true,'Comparing keeps the hair ends in view');
+  await evaluate(usual+"state.hair.style='ombre';selectTab('hair')");
+
   // Slot names read as places on the hair, not as directions.
   const slots={ko:['위','아래'],en:['Top','Ends'],ja:['上','下'],'zh-CN':['上','下'],es:['Arriba','Puntas'],};
   for(const [language,names] of [...Object.entries(slots),['ko',slots.ko]]){
@@ -43,6 +63,7 @@ try{await browserTask(async({send,evaluate,navigate,errors})=>{
     assert.deepEqual(await evaluate("[...document.querySelectorAll('#quick-slots .slot-label')].map(n=>n.textContent)"),names,'Slot names in '+language);
   }
   assert.equal(await evaluate("HwasaekLooks.lookName({...clone(initial),hair:{...clone(initial.hair),style:'ombre',color2:H('애쉬 베이지')}})"),'그라데이션 · 원래 머리 → 애쉬 베이지');
+  assert.equal(await evaluate("HwasaekLooks.lookName({...clone(initial),lip:{...clone(initial.lip),color:palettes.lip[0]},hair:{...clone(initial.hair),style:'ombre',color2:H('애쉬 베이지')}})"),await evaluate("'그라데이션 · 원래 머리 → 애쉬 베이지 · '+palettes.lip[0].name"),'Looks that differ in the lips read differently');
 
   // A gradient carried to a tied-hair photo shows one color; that color is the one being edited.
   await evaluate("state=clone(initial);Object.assign(state.hair,{style:'ombre',color:H('초콜릿'),intensity:80,color2:H('라벤더'),intensity2:80});render();photo('scripts/fixtures/tied-portrait.png')");

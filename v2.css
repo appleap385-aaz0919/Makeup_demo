@@ -428,7 +428,7 @@ dialog:focus,dialog[tabindex]:focus-visible{outline:none}
 @media(max-width:800px){
   .tool-menu,.eye-menu,#tone-filters{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
   .tool-menu::-webkit-scrollbar,.eye-menu::-webkit-scrollbar,#tone-filters::-webkit-scrollbar{display:none}
-  .quick-chips{align-items:center}
+  .quick-chips{align-items:center;height:42px} /* one height for every tab, so the photo above never shifts */
   .quick-chips .tool-chip{margin:-4px;padding:0 11px}
 }
 .hair-style{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}

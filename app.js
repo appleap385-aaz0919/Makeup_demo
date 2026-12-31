@@ -43,7 +43,7 @@ const hairTwoSlots = () => hairTwoColor() && !hairLocked(hairStyle());
 const hairEditSlot = () => hairTwoSlots() ? hairSlot : hairTwoColor() && !state.hair.color && state.hair.color2 ? 'color2' : 'color';
 const hairIntensityKey = (slot = hairEditSlot()) => slot === 'color' ? 'intensity' : 'intensity2';
 const hairOneColorMessage = '머리를 묶었거나 짧은 사진이라 한 가지 색으로 보여 드려요. 머리를 풀고 어깨 아래까지 보이게 찍은 사진에서 써 보세요.';
-const hairShownInOneColor = () => Boolean(livePhoto && photoAssessment?.available?.hair && hairTwoColor() && hairLocked(hairStyle()));
+const hairShownInOneColor = () => Boolean(livePhoto && photoAssessment?.available?.hair && hairTwoColor() && hairLocked(hairStyle()) && (state.hair.color || state.hair.color2));
 // Applying a whole look says what happened; when its technique cannot show here, saying why matters more.
 const notifyApplied = message => notify(hairShownInOneColor() ? hairOneColorMessage : message);
 // Some short labels also mean something else elsewhere (up, down, vivid), so other languages look them up by a longer key.
@@ -158,6 +158,7 @@ function mutate(callback, shouldRemember = true) {
 }
 function chooseColor(color) { mutate(() => { if(activeTab==='eyes'&&eyeTool==='lens')state.eyes.lensColor=color;else if(activeTab==='hair'){state.hair[hairEditSlot()]=color;if(!color&&!hairTwoSlots())state.hair.color=state.hair.color2=null;}else state[activeTab].color = color; }); }
 function selectHairStyle(style) {
+  if (!canEdit()) return;
   if (hairLocked(style)) { notify(hairLockedMessage); return; }
   if (style === hairStyle()) return;
   mutate(() => {
@@ -398,7 +399,7 @@ function render() {
   if (activeTab === 'hair') renderHairStyle(); else $('hair-settings').hidden = true;
   renderBrowMatch();
   // A look with a technique this photo cannot show is drawn in one color; say so once per photo.
-  if (hairShownInOneColor() && hairLockNotice !== livePhoto) { hairLockNotice = livePhoto; notify(hairOneColorMessage); }
+  if (hairShownInOneColor() && hairLockNotice !== photoSequence) { hairLockNotice = photoSequence; notify(hairOneColorMessage); }
   const moleView=activeTab==='foundation'&&skinTool==='moles';
   const lensView=activeTab==='eyes'&&eyeTool==='lens';
   if(lensView)$('reset-part').title='컬러 렌즈 초기화';
@@ -674,7 +675,10 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&editorView=
 // On phones the photo rests filling its frame around the face (no empty bands),
 // and the lip and eye tabs zoom further to those small areas.
 // A zoom the user set by hand is never replaced.
-const zoomRegions={lip:[61,291,0,17,13,14],eyes:[33,133,159,145,263,362,386,374,70,300]};
+const zoomLimits={lip:2.6,blush:1.8,eyes:2.2};
+// A gradient or underneath color sits at the ends, which the usual view would leave out.
+const hairEndsView=()=>activeTab==='hair'&&hairTwoSlots()&&Boolean(hairStyles[hairStyle()].long&&livePhoto?.hairExtent);
+const zoomRegions={lip:[61,291,0,17,13,14],blush:[50,280,117,346,205,425,234,454],eyes:[33,133,159,145,263,362,386,374,70,300]};
 let autoZoomed=false;
 function clearAutoZoom(){if(autoZoomed||(photoZoom.atHome&&!photoZoom.userZoomed)){autoZoomed=false;photoZoom.reset();}}
 function restingView(){
@@ -695,14 +699,15 @@ function restingView(){
   }
   return {nx,ny,scale};
 }
-function autoZoom(){
+// Pressing a part always brings it into view; other changes leave a view the person set by hand.
+function autoZoom(chosen=false){
   if(!phoneLayout.matches){clearAutoZoom();return;}
-  if(!livePhoto?.points||comparisonMode||originalMode||moleEditing()||photoZoom.userZoomed)return;
+  if(!livePhoto?.points||moleEditing())return;
+  if(chosen){photoZoom.release();autoZoomed=true;}else if(comparisonMode||originalMode||photoZoom.userZoomed)return;
   const frame=$('portrait-frame'),w=livePhoto.base.width,h=livePhoto.base.height;
   const ratio=Math.min(frame.clientWidth/w,frame.clientHeight/h);
-  // A gradient or underneath color sits at the ends, which the panel would hide: show the hair top to bottom.
-  const extent=livePhoto.hairExtent;
-  if(activeTab==='hair'&&hairStyles[hairStyle()].long&&!hairLocked(hairStyle())&&extent){
+  if(hairEndsView()){
+    const extent=livePhoto.hairExtent;
     const top=Math.max(0,extent.top-h*.02),bottom=Math.min(h,extent.bottom+h*.02),xs=livePhoto.points.map(p=>p.x/w);
     autoZoomed=true;photoZoom.focus((Math.min(...xs)+Math.max(...xs))/2,(top+bottom)/2/h,Math.min(restingView()?.scale||1,frame.clientHeight/((bottom-top)*ratio)));return;
   }
@@ -713,7 +718,7 @@ function autoZoom(){
     const xs=points.map(p=>p.x/w),ys=points.map(p=>p.y/h);
     const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
     const regionW=Math.max(.01,maxX-minX)*w*ratio,regionH=Math.max(.01,maxY-minY)*h*ratio;
-    const target=Math.max(restingView()?.scale||1,Math.min(activeTab==='lip'?2.6:2.2,frame.clientWidth*.75/regionW,frame.clientHeight*.55/regionH));
+    const target=Math.max(restingView()?.scale||1,Math.min(zoomLimits[activeTab],frame.clientWidth*.75/regionW,frame.clientHeight*.55/regionH));
     autoZoomed=true;photoZoom.focus((minX+maxX)/2,(minY+maxY)/2,target);return;
   }
   clearAutoZoom();
@@ -726,7 +731,7 @@ function selectTab(tab, focus = false) {
   $('editor-panel').scrollTop = 0;
   if(tab==='eyes')revealEyeTool();
   if (focus) $(`tab-${tab}`).focus();
-  autoZoom();
+  autoZoom(true);
 }
 document.querySelectorAll('[data-tab]').forEach(button => {
   button.addEventListener('click', () => selectTab(button.dataset.tab));
@@ -822,14 +827,14 @@ document.querySelectorAll('[data-mole-move]').forEach(button=>button.addEventLis
 function setComparison(value) {
   comparisonMode = value;
   originalMode = false;
-  if(value&&autoZoomed){autoZoomed=false;photoZoom.reset();}
+  if(value&&autoZoomed&&!hairEndsView()){autoZoomed=false;photoZoom.reset();}
   $('original-button').setAttribute('aria-pressed', 'false');
   $('original-button').querySelector('span').textContent = '원본만 보기';
   $('compare-view').classList.toggle('selected', value);
   $('compare-view').setAttribute('aria-pressed', String(value));
   renderEffects();
 }
-$('compare-view').addEventListener('click', () => setComparison(!comparisonMode));
+$('compare-view').addEventListener('click', () => { setComparison(!comparisonMode); autoZoom(); });
 $('split-slider').addEventListener('input', renderEffects);
 $('original-button').addEventListener('click', () => {
   const showOriginal = !originalMode;

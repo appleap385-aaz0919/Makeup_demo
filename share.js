@@ -192,7 +192,9 @@
     const { canvas, ctx } = cardFrame('어떤 게 더 어울려?', '마음에 드는 걸 골라서 답장해 줘');
     const n = looks.length, gap = 24, left = 64, top = 290, width = 952, height = 900;
     const cols = 2, rows = n > 2 ? 2 : 1, tw = (width - gap) / cols, th = (height - gap * (rows - 1)) / rows;
-    const box = faceBox(1.9, 1.75, .12);
+    // Looks that differ at the ends of the hair need the ends on the card.
+    const ends = looks.some(({ state: { hair } }) => hairStyles[hair?.style]?.long && !hairLocked(hair.style) && (hair.color || hair.color2));
+    const box = ends ? hairBox(tw / th) : faceBox(1.9, 1.75, .12);
     looks.forEach((look, i) => {
       const row = Math.floor(i / cols); let col = i % cols;
       let x = left + col * (tw + gap); const y = top + row * (th + gap);
