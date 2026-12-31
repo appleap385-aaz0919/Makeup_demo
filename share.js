@@ -20,11 +20,11 @@
   // Colors are found by value, not by position, so reordering a palette keeps old links working.
   const colorFields = {
     'foundation.color': () => palettes.foundation, 'lip.color': () => palettes.lip, 'blush.color': () => palettes.blush,
-    'hair.color': () => palettes.hair, 'eyes.color': () => palettes.eyes, 'eyes.linerColor': () => MakeupPalettes.liner,
+    'hair.color': () => palettes.hair, 'hair.color2': () => palettes.hair, 'eyes.color': () => palettes.eyes, 'eyes.linerColor': () => MakeupPalettes.liner,
     'eyes.browColor': () => MakeupPalettes.brow, 'eyes.lensColor': () => MakeupPalettes.lens,
   };
   const ranges = { linerAngle: [-35, 45], aegyoPosition: [-100, 100] };
-  const choices = { finish: ['matte', 'gloss'], shadowFinish: ['matte', 'gloss'] };
+  const choices = { finish: ['matte', 'gloss'], shadowFinish: ['matte', 'gloss'], style: ['solid', 'ombre', 'root', 'underneath', 'split'] };
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
   function nearest(list, hex, finish) {
     if (!/^#[0-9a-f]{6}$/i.test(hex)) return null;
@@ -107,7 +107,7 @@
     const parts = ['hair', 'lip', 'eyes', 'blush', 'foundation'].filter(part => JSON.stringify(look[part]) !== JSON.stringify(initial[part]));
     if (parts[0] && parts[0] !== activeTab) selectTab(parts[0]);
     const message = sampleMode ? '받은 룩을 입혔어요. 사진 바꾸기로 내 사진에도 입혀 보세요.' : '받은 룩을 입혔어요. 되돌리기로 돌아갈 수 있어요.';
-    (window.HwasaekLooks?.introDone || Promise.resolve()).then(() => notify(message));
+    (window.HwasaekLooks?.introDone || Promise.resolve()).then(() => notifyApplied(message));
   }
   // On Android a look link belongs in the app: it opens there with the same look when installed,
   // and the Play Store page otherwise. Messengers such as KakaoTalk open links in their own browser,
@@ -155,6 +155,11 @@
   }
   function rounded(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
   function fitText(ctx, text, maxWidth) { if (ctx.measureText(text).width <= maxWidth) return text; let t = text; while (t.length > 1 && ctx.measureText(t + '…').width > maxWidth) t = t.slice(0, -1); return t + '…'; }
+  // Advice for the hairdresser must not lose its end: a long line gets smaller type before it is cut.
+  function drawFitted(ctx, text, x, y, maxWidth, weight, size) {
+    let s = size; ctx.font = font(weight, s); while (s > size * .7 && ctx.measureText(text).width > maxWidth) ctx.font = font(weight, --s);
+    ctx.fillText(fitText(ctx, text, maxWidth), x, y);
+  }
   // Wraps at spaces, and inside a word when it is too long (Japanese and Chinese have no spaces).
   function wrap(ctx, text, maxWidth) {
     const lines = []; let line = '';
@@ -187,7 +192,9 @@
     const { canvas, ctx } = cardFrame('어떤 게 더 어울려?', '마음에 드는 걸 골라서 답장해 줘');
     const n = looks.length, gap = 24, left = 64, top = 290, width = 952, height = 900;
     const cols = 2, rows = n > 2 ? 2 : 1, tw = (width - gap) / cols, th = (height - gap * (rows - 1)) / rows;
-    const box = faceBox(1.9, 1.75, .12);
+    // Looks that differ at the ends of the hair need the ends on the card.
+    const ends = looks.some(({ state: { hair } }) => hairStyles[hair?.style]?.long && !hairLocked(hair.style) && (hair.color || hair.color2));
+    const box = ends ? hairBox(tw / th) : faceBox(1.9, 1.75, .12);
     looks.forEach((look, i) => {
       const row = Math.floor(i / cols); let col = i % cols;
       let x = left + col * (tw + gap); const y = top + row * (th + gap);
@@ -198,27 +205,67 @@
       ctx.restore();
       ctx.fillStyle = '#5b21b6'; ctx.beginPath(); ctx.arc(x + 48, y + 48, 30, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = font(800, 32); ctx.textAlign = 'center'; ctx.fillText('ABCD'[i], x + 48, y + 59); ctx.textAlign = 'left';
-      ctx.font = font(700, 30); ctx.fillText(fitText(ctx, window.HwasaekLooks.lookName(look.state).split(' · ').map(tr).join(' · '), tw - 48), x + 24, y + th - 30);
+      drawFitted(ctx, window.HwasaekLooks.lookName(look.state).split(' · ').map(tr).join(' · '), x + 24, y + th - 30, tw - 48, 700, 30);
     });
     footer(ctx, '화색으로 만든 가상 메이크업이에요. 실제 제품 색과 다를 수 있어요.');
     return canvas;
   }
-  function salonCard(hair = state.hair) {
-    const color = hair.color;
-    const { canvas, ctx } = cardFrame('이 머리색으로 해 주세요', '화색에서 미리 입혀 본 머리색이에요');
-    const box = faceBox(2.3, 2.3, .3), top = 290, tw = 464, th = 600;
-    [[livePhoto.base, '지금'], [null, '원하는 색']].forEach(([source, label], i) => {
-      source ||= rendered({ ...clone(initial), hair: clone(hair) });
+  // The photo decides what shows: short or tied hair draws a gradient as one color, and the card says the same.
+  function shownHair(hair) {
+    const style = hairStyles[hair.style] ? hair.style : 'solid';
+    if (style === 'solid') return { ...hair, style, color2: null };
+    if (!hairLocked(style)) return { ...hair, style };
+    return { ...hair, style: 'solid', color: hair.color || hair.color2, intensity: hair.color ? hair.intensity : hair.intensity2, color2: null };
+  }
+  function hairSentence(hair) {
+    if (hair.style === 'ombre') return { '귀': '귀 높이부터 색이 바뀌어요', '턱선': '턱선부터 색이 바뀌어요', '어깨': '어깨부터 색이 바뀌어요', '가슴': '가슴부터 색이 바뀌어요' }[hairPlace(hair)];
+    if (hair.style === 'underneath') return { '귀': '귀 아래쪽 머리만 색이 달라요', '턱선': '턱선 아래쪽 머리만 색이 달라요', '어깨': '어깨 아래쪽 머리만 색이 달라요', '가슴': '가슴 아래쪽 머리만 색이 달라요' }[hairPlace(hair)];
+    if (hair.style === 'root') return hair.position < 34 ? '정수리 가까이만 색이 달라요' : hair.position < 67 ? '이마 높이까지 색이 달라요' : '눈높이까지 색이 달라요';
+    return '사진에 보이는 왼쪽과 오른쪽이에요';
+  }
+  // Hair from the crown down, so the ends of a gradient are on the card.
+  function hairBox(ratio) {
+    const e = livePhoto.hairExtent, w = livePhoto.base.width, h = livePhoto.base.height, xs = livePhoto.points.map(p => p.x);
+    const top = Math.max(0, e.top - h * .02), bottom = Math.min(h, e.bottom + h * .02), bw = Math.min(w, (bottom - top) * ratio), bh = Math.min(h - top, bw / ratio);
+    return { x: Math.max(0, Math.min(w - bw, (Math.min(...xs) + Math.max(...xs)) / 2 - bw / 2)), y: top, w: bw, h: bh };
+  }
+  const guideLines = color => { const found = window.HwasaekHairGuide?.guide[color.name]; return found ? [`${tr('밝기(레벨)')} ${tr(found[0])}`, `${tr('검은 머리에서 탈색')}: ${tr(found[1])}`] : []; };
+  function hairDot(ctx, color, x, y, r) {
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    if (color) ctx.fillStyle = color.hex; else { const g = ctx.createLinearGradient(x - r, y - r, x + r, y + r); g.addColorStop(.5, '#3a2a24'); g.addColorStop(.5, '#5a463d'); ctx.fillStyle = g; }
+    ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke();
+  }
+  function salonCard(source = state.hair) {
+    const hair = shownHair(source), two = hair.style !== 'solid', info = hairStyles[hair.style];
+    const { canvas, ctx } = two ? cardFrame('이 머리로 해 주세요', '화색에서 미리 입혀 본 머리예요') : cardFrame('이 머리색으로 해 주세요', '화색에서 미리 입혀 본 머리색이에요');
+    const top = 290, tw = 464, th = two ? 520 : 600, box = two && info.long ? hairBox(tw / th) : faceBox(2.3, 2.3, .3);
+    [[livePhoto.base, '지금'], [null, two ? '원하는 머리' : '원하는 색']].forEach(([image, label], i) => {
+      image ||= rendered({ ...clone(initial), hair: clone(hair) });
       const x = 64 + i * (tw + 24);
-      ctx.save(); rounded(ctx, x, top, tw, th, 28); ctx.clip(); drawCover(ctx, source, box, x, top, tw, th); ctx.restore();
+      ctx.save(); rounded(ctx, x, top, tw, th, 28); ctx.clip(); drawCover(ctx, image, box, x, top, tw, th); ctx.restore();
       ctx.fillStyle = i ? '#5b21b6' : '#29252699';
       ctx.font = font(700, 28); const w = ctx.measureText(tr(label)).width + 40; rounded(ctx, x + 20, top + 20, w, 52, 26); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.fillText(tr(label), x + 40, top + 56);
     });
-    const y = top + th + 70;
-    ctx.fillStyle = color.hex; ctx.beginPath(); ctx.arc(120, y + 50, 56, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6; ctx.stroke();
-    ctx.fillStyle = '#221c29'; ctx.font = font(800, 52); ctx.fillText(fitText(ctx, tr(color.name), 780), 204, y + 40);
-    ctx.fillStyle = '#5c5657'; ctx.font = font(500, 32); ctx.fillText(`${tr(color.category || '')}  ·  ${color.hex.toUpperCase()}  ·  ${tr('진하기')} ${hair.intensity}%`, 204, y + 92);
+    if (two) {
+      // Technique and where it sits, then what each slot takes.
+      const y = top + th + 30; ctx.font = font(700, 28); const name = tr(info.name), w = ctx.measureText(name).width + 44;
+      ctx.fillStyle = '#ece1f9'; rounded(ctx, 64, y, w, 52, 26); ctx.fill(); ctx.fillStyle = '#5b21b6'; ctx.fillText(name, 86, y + 36);
+      ctx.fillStyle = '#221c29'; drawFitted(ctx, tr(hairSentence(hair)), 64 + w + 20, y + 37, 952 - w - 20, 600, 30);
+      [['color', 'intensity'], ['color2', 'intensity2']].forEach(([key, strength], i) => {
+        const color = hair[key], ry = y + 78 + i * 140; hairDot(ctx, color, 104, ry + 50, 38);
+        ctx.fillStyle = '#5b21b6'; ctx.font = font(700, 30); const tag = hairSlotLabel(info.slots[i]); ctx.fillText(tag, 172, ry + 38); const lead = ctx.measureText(tag).width + 18;
+        ctx.fillStyle = '#221c29'; ctx.font = font(800, 38); ctx.fillText(fitText(ctx, tr(color ? color.name : '원래 머리'), 844 - lead), 172 + lead, ry + 39);
+        ctx.fillStyle = '#5c5657';
+        const guide = color ? guideLines(color) : [], lines = color ? [[color.hex.toUpperCase(), `${tr('진하기')} ${hair[strength]}%`, ...guide.slice(0, 1)].join('  ·  '), ...guide.slice(1)] : [tr('시술하지 않아요')];
+        lines.forEach((line, n) => drawFitted(ctx, line, 172, ry + 78 + n * 36, 844, 500, 27));
+      });
+    } else {
+      const color = hair.color, y = top + th + 50; hairDot(ctx, color, 120, y + 56, 56);
+      ctx.fillStyle = '#221c29'; ctx.font = font(800, 52); ctx.fillText(fitText(ctx, tr(color.name), 780), 204, y + 46);
+      ctx.fillStyle = '#5c5657'; ctx.font = font(500, 32); ctx.fillText([tr(color.category || ''), color.hex.toUpperCase(), `${tr('진하기')} ${hair.intensity}%`].filter(Boolean).join('  ·  '), 204, y + 98);
+      guideLines(color).forEach((line, n) => drawFitted(ctx, line, 204, y + 146 + n * 40, 812, 500, 29));
+    }
     footer(ctx, '화면 속 가상 색상이에요. 실제 결과는 모발 상태와 시술 방법에 따라 달라질 수 있어요.');
     return canvas;
   }
@@ -287,8 +334,10 @@
   function hairChoices() {
     const seen = new Set(), list = [];
     for (const hair of [state.hair, ...(window.HwasaekLooks?.looks || []).map(look => look.state.hair)]) {
-      if (!hair?.color || seen.has(hair.color.hex + hair.intensity)) continue;
-      seen.add(hair.color.hex + hair.intensity); list.push(clone(hair));
+      if (!hair) continue; const shown = shownHair(hair);
+      const key = JSON.stringify(shown.style === 'solid' ? [shown.color?.hex, shown.intensity] : [shown.style, shown.color?.hex, shown.intensity, shown.color2?.hex, shown.intensity2, shown.position, shown.blend]);
+      if ((!shown.color && !shown.color2) || seen.has(key)) continue;
+      seen.add(key); list.push(clone(shown));
     }
     return list;
   }
@@ -317,9 +366,11 @@
       choices.forEach((hair, i) => {
         const button = document.createElement('button');
         button.type = 'button'; button.className = 'card-pick-option'; button.setAttribute('aria-pressed', String(i === pick.hair));
-        const dot = document.createElement('i'); dot.style.background = hair.color.hex; dot.setAttribute('aria-hidden', 'true');
-        const name = document.createElement('span'); name.textContent = hair.color.name;
-        button.append(dot, name);
+        const natural = '#3a2a24', dot = document.createElement('i'); dot.style.background = hair.style === 'solid' ? hair.color.hex : `linear-gradient(${hair.style === 'split' ? '90deg' : '180deg'},${(hair.style === 'root' ? hair.color2 : hair.color)?.hex || natural} 50%,${(hair.style === 'root' ? hair.color : hair.color2)?.hex || natural} 50%)`; dot.setAttribute('aria-hidden', 'true');
+        const name = document.createElement('span'); name.textContent = (hair.color2 || hair.color).name;
+        button.append(dot);
+        if (hair.style !== 'solid') { button.classList.add('two-color'); const style = document.createElement('span'); style.className = 'card-pick-style'; style.textContent = hairStyles[hair.style].name; button.append(style); }
+        button.append(name);
         button.addEventListener('click', () => { if (pick.hair !== i) { pick.hair = i; renderCard().catch(() => notify('이미지를 만들지 못했어요. 다시 시도해 주세요.')); } });
         box.append(button);
       });
@@ -329,6 +380,7 @@
   let renderJob = 0;
   async function renderCard() {
     const kind = pick.kind, job = ++renderJob;
+    await livePhoto.settled?.(); if (!pick || !livePhoto || job !== renderJob) return;
     let canvas;
     try {
       canvas = kind === 'vote' ? voteCard(window.HwasaekLooks.looks.slice(0, 4).filter((_, i) => pick.vote.has(i))) : salonCard(pick.hairs[pick.hair]);

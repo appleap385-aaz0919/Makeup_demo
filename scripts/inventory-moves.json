@@ -1,4 +1,516 @@
 {
-  "about": "Approved moves and renames for verify-inventory. Each entry names one baseline item (as the check prints it) that may be missing, with the owner's approval date and where the feature went. Never add an entry without the owner's approval.",
-  "moves": []
+ "about": "Approved moves and renames for verify-inventory. Each entry names one baseline item (as the check prints it), where the feature is now (every item in \"to\" must exist, or the move does not count), and the owner's approval date. Never add an entry without the owner's approval.",
+ "moves": [
+  {
+   "from": "views > hair > folded > choices :: 내추럴",
+   "to": [
+    "views > hair > sheet > choices :: 내추럴"
+   ],
+   "approved": "2026-12-31",
+   "note": "헤어 접힌 패널 첫 줄을 염색 방법 칩으로 바꾸고 색 계열 칩은 색 전체 보기로 옮긴다(기획 결정 1)."
+  },
+  {
+   "from": "views > hair > folded > choices :: 브라운",
+   "to": [
+    "views > hair > sheet > choices :: 브라운"
+   ],
+   "approved": "2026-12-31",
+   "note": "헤어 접힌 패널 첫 줄을 염색 방법 칩으로 바꾸고 색 계열 칩은 색 전체 보기로 옮긴다(기획 결정 1)."
+  },
+  {
+   "from": "views > hair > folded > choices :: 블론드",
+   "to": [
+    "views > hair > sheet > choices :: 블론드"
+   ],
+   "approved": "2026-12-31",
+   "note": "헤어 접힌 패널 첫 줄을 염색 방법 칩으로 바꾸고 색 계열 칩은 색 전체 보기로 옮긴다(기획 결정 1)."
+  },
+  {
+   "from": "views > hair > folded > choices :: 애쉬",
+   "to": [
+    "views > hair > sheet > choices :: 애쉬"
+   ],
+   "approved": "2026-12-31",
+   "note": "헤어 접힌 패널 첫 줄을 염색 방법 칩으로 바꾸고 색 계열 칩은 색 전체 보기로 옮긴다(기획 결정 1)."
+  },
+  {
+   "from": "views > hair > folded > choices :: 전체",
+   "to": [
+    "views > hair > sheet > choices :: 전체"
+   ],
+   "approved": "2026-12-31",
+   "note": "헤어 접힌 패널 첫 줄을 염색 방법 칩으로 바꾸고 색 계열 칩은 색 전체 보기로 옮긴다(기획 결정 1)."
+  },
+  {
+   "from": "views > hair > folded > choices :: 포인트",
+   "to": [
+    "views > hair > sheet > choices :: 포인트"
+   ],
+   "approved": "2026-12-31",
+   "note": "헤어 접힌 패널 첫 줄을 염색 방법 칩으로 바꾸고 색 계열 칩은 색 전체 보기로 옮긴다(기획 결정 1)."
+  },
+  {
+   "from": "views > lip > sheet > options :: 전체",
+   "to": [
+    "views > lip > sheet > choices :: 전체"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > lip > sheet > options :: 레드",
+   "to": [
+    "views > lip > sheet > choices :: 레드"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > lip > sheet > options :: 핑크",
+   "to": [
+    "views > lip > sheet > choices :: 핑크"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > lip > sheet > options :: 코랄",
+   "to": [
+    "views > lip > sheet > choices :: 코랄"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > lip > sheet > options :: 오렌지",
+   "to": [
+    "views > lip > sheet > choices :: 오렌지"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > lip > sheet > options :: 브라운/누드",
+   "to": [
+    "views > lip > sheet > choices :: 브라운/누드"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > lip > sheet > options :: 플럼/버건디",
+   "to": [
+    "views > lip > sheet > choices :: 플럼/버건디"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > blush > sheet > options :: 전체",
+   "to": [
+    "views > blush > sheet > choices :: 전체"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > blush > sheet > options :: 레드",
+   "to": [
+    "views > blush > sheet > choices :: 레드"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > blush > sheet > options :: 핑크",
+   "to": [
+    "views > blush > sheet > choices :: 핑크"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > blush > sheet > options :: 코랄",
+   "to": [
+    "views > blush > sheet > choices :: 코랄"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > blush > sheet > options :: 오렌지",
+   "to": [
+    "views > blush > sheet > choices :: 오렌지"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > blush > sheet > options :: 브라운/누드",
+   "to": [
+    "views > blush > sheet > choices :: 브라운/누드"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > blush > sheet > options :: 플럼/버건디",
+   "to": [
+    "views > blush > sheet > choices :: 플럼/버건디"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > eyes:shadow > sheet > options :: 전체",
+   "to": [
+    "views > eyes:shadow > sheet > choices :: 전체"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > eyes:shadow > sheet > options :: 레드",
+   "to": [
+    "views > eyes:shadow > sheet > choices :: 레드"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > eyes:shadow > sheet > options :: 핑크",
+   "to": [
+    "views > eyes:shadow > sheet > choices :: 핑크"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > eyes:shadow > sheet > options :: 코랄",
+   "to": [
+    "views > eyes:shadow > sheet > choices :: 코랄"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > eyes:shadow > sheet > options :: 오렌지",
+   "to": [
+    "views > eyes:shadow > sheet > choices :: 오렌지"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > eyes:shadow > sheet > options :: 브라운/누드",
+   "to": [
+    "views > eyes:shadow > sheet > choices :: 브라운/누드"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > eyes:shadow > sheet > options :: 플럼/버건디",
+   "to": [
+    "views > eyes:shadow > sheet > choices :: 플럼/버건디"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > eyes:shadow > sheet > options :: 블루/그레이",
+   "to": [
+    "views > eyes:shadow > sheet > choices :: 블루/그레이"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > eyes:shadow > sheet > options :: 그린/골드",
+   "to": [
+    "views > eyes:shadow > sheet > choices :: 그린/골드"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > eyes:shadow > sheet > options :: 매트",
+   "to": [
+    "views > eyes:shadow > sheet > choices :: 매트"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > eyes:shadow > sheet > options :: 글로시",
+   "to": [
+    "views > eyes:shadow > sheet > choices :: 글로시"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "controls :: select#family-filter",
+   "to": [
+    "views > lip > sheet > choices :: 전체",
+    "views > lip > sheet > choices :: 레드",
+    "views > lip > sheet > choices :: 핑크",
+    "views > lip > sheet > choices :: 코랄",
+    "views > lip > sheet > choices :: 오렌지",
+    "views > lip > sheet > choices :: 브라운/누드",
+    "views > lip > sheet > choices :: 플럼/버건디",
+    "views > blush > sheet > choices :: 전체",
+    "views > blush > sheet > choices :: 레드",
+    "views > blush > sheet > choices :: 핑크",
+    "views > blush > sheet > choices :: 코랄",
+    "views > blush > sheet > choices :: 오렌지",
+    "views > blush > sheet > choices :: 브라운/누드",
+    "views > blush > sheet > choices :: 플럼/버건디",
+    "views > eyes:shadow > sheet > choices :: 전체",
+    "views > eyes:shadow > sheet > choices :: 레드",
+    "views > eyes:shadow > sheet > choices :: 핑크",
+    "views > eyes:shadow > sheet > choices :: 코랄",
+    "views > eyes:shadow > sheet > choices :: 오렌지",
+    "views > eyes:shadow > sheet > choices :: 브라운/누드",
+    "views > eyes:shadow > sheet > choices :: 플럼/버건디",
+    "views > eyes:shadow > sheet > choices :: 블루/그레이",
+    "views > eyes:shadow > sheet > choices :: 그린/골드"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "controls :: select#shadow-finish-select",
+   "to": [
+    "views > eyes:shadow > sheet > choices :: 매트",
+    "views > eyes:shadow > sheet > choices :: 글로시"
+   ],
+   "approved": "2026-12-31",
+   "note": "드롭다운을 칩으로 통일(기획 10절, 1차 안). 선택지는 모두 그대로."
+  },
+  {
+   "from": "views > eyes:shadow > folded > choices :: 섀도",
+   "to": [
+    "views > eyes:shadow > folded > choices :: 아이섀도"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:shadow > folded > choices :: 라이너",
+   "to": [
+    "views > eyes:shadow > folded > choices :: 아이라이너"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:shadow > folded > choices :: 렌즈",
+   "to": [
+    "views > eyes:shadow > folded > choices :: 컬러 렌즈"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:shadow > sheet > choices :: 렌즈",
+   "to": [
+    "views > eyes:shadow > sheet > choices :: 컬러 렌즈"
+   ],
+   "approved": "2026-12-31",
+   "note": "도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:liner > folded > choices :: 섀도",
+   "to": [
+    "views > eyes:liner > folded > choices :: 아이섀도"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:liner > folded > choices :: 라이너",
+   "to": [
+    "views > eyes:liner > folded > choices :: 아이라이너"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:liner > folded > choices :: 렌즈",
+   "to": [
+    "views > eyes:liner > folded > choices :: 컬러 렌즈"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:liner > sheet > choices :: 렌즈",
+   "to": [
+    "views > eyes:liner > sheet > choices :: 컬러 렌즈"
+   ],
+   "approved": "2026-12-31",
+   "note": "도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:brow > folded > choices :: 섀도",
+   "to": [
+    "views > eyes:brow > folded > choices :: 아이섀도"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:brow > folded > choices :: 라이너",
+   "to": [
+    "views > eyes:brow > folded > choices :: 아이라이너"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:brow > folded > choices :: 렌즈",
+   "to": [
+    "views > eyes:brow > folded > choices :: 컬러 렌즈"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:brow > sheet > choices :: 렌즈",
+   "to": [
+    "views > eyes:brow > sheet > choices :: 컬러 렌즈"
+   ],
+   "approved": "2026-12-31",
+   "note": "도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:lashes > folded > choices :: 섀도",
+   "to": [
+    "views > eyes:lashes > folded > choices :: 아이섀도"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:lashes > folded > choices :: 라이너",
+   "to": [
+    "views > eyes:lashes > folded > choices :: 아이라이너"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:lashes > folded > choices :: 렌즈",
+   "to": [
+    "views > eyes:lashes > folded > choices :: 컬러 렌즈"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:lashes > sheet > choices :: 렌즈",
+   "to": [
+    "views > eyes:lashes > sheet > choices :: 컬러 렌즈"
+   ],
+   "approved": "2026-12-31",
+   "note": "도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:aegyo > folded > choices :: 섀도",
+   "to": [
+    "views > eyes:aegyo > folded > choices :: 아이섀도"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:aegyo > folded > choices :: 라이너",
+   "to": [
+    "views > eyes:aegyo > folded > choices :: 아이라이너"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:aegyo > folded > choices :: 렌즈",
+   "to": [
+    "views > eyes:aegyo > folded > choices :: 컬러 렌즈"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:aegyo > sheet > choices :: 렌즈",
+   "to": [
+    "views > eyes:aegyo > sheet > choices :: 컬러 렌즈"
+   ],
+   "approved": "2026-12-31",
+   "note": "도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:lens > folded > choices :: 섀도",
+   "to": [
+    "views > eyes:lens > folded > choices :: 아이섀도"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:lens > folded > choices :: 라이너",
+   "to": [
+    "views > eyes:lens > folded > choices :: 아이라이너"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:lens > folded > choices :: 렌즈",
+   "to": [
+    "views > eyes:lens > folded > choices :: 컬러 렌즈"
+   ],
+   "approved": "2026-12-31",
+   "note": "접힌 패널의 짧은 도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:lens > sheet > choices :: 렌즈",
+   "to": [
+    "views > eyes:lens > sheet > choices :: 컬러 렌즈"
+   ],
+   "approved": "2026-12-31",
+   "note": "도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "controls :: button:렌즈",
+   "to": [
+    "controls :: button:컬러 렌즈"
+   ],
+   "approved": "2026-12-31",
+   "note": "도구 이름을 전체 이름으로 맞춤(기획 10절)."
+  },
+  {
+   "from": "views > eyes:brow > sheet > choices :: 이전 눈 화장 메뉴 보기",
+   "to": [
+    "controls :: button:이전 눈 화장 메뉴 보기"
+   ],
+   "approved": "2026-12-31",
+   "note": "도구 순서를 접힌 패널과 맞추면서(기획 10절) 이 도구를 골랐을 때 줄이 밀리는 위치만 달라짐. 화살표 버튼은 그대로 있고, 가려진 도구가 있을 때 나타남."
+  },
+  {
+   "from": "views > eyes:lashes > sheet > choices :: 이전 눈 화장 메뉴 보기",
+   "to": [
+    "controls :: button:이전 눈 화장 메뉴 보기"
+   ],
+   "approved": "2026-12-31",
+   "note": "도구 순서를 접힌 패널과 맞추면서(기획 10절) 이 도구를 골랐을 때 줄이 밀리는 위치만 달라짐. 화살표 버튼은 그대로 있고, 가려진 도구가 있을 때 나타남."
+  },
+  {
+   "from": "views > eyes:aegyo > sheet > choices :: 다음 눈 화장 메뉴 보기",
+   "to": [
+    "controls :: button:다음 눈 화장 메뉴 보기"
+   ],
+   "approved": "2026-12-31",
+   "note": "도구 순서를 접힌 패널과 맞추면서(기획 10절) 이 도구를 골랐을 때 줄이 밀리는 위치만 달라짐. 화살표 버튼은 그대로 있고, 가려진 도구가 있을 때 나타남."
+  }
+ ]
 }

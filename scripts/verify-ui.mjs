@@ -3,12 +3,13 @@ import { mkdir, writeFile, mkdtemp, readdir, stat, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+const cdpPort=process.env.HWASAEK_CDP_PORT||9226; // verify-all gives each check its own browser
 const siteUrl=new URL(process.env.HWASAEK_URL || 'http://127.0.0.1:4173/').href;
 
 const profile = await mkdtemp(path.join(tmpdir(), 'hwasaek-ui-'));
 const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', [
   '--headless=new', '--disable-gpu', '--in-process-gpu', '--no-sandbox', '--no-first-run', '--no-default-browser-check',
-  '--disable-background-networking', '--remote-debugging-port=9226', `--user-data-dir=${profile}`, 'about:blank',
+  '--disable-background-networking', `--remote-debugging-port=${cdpPort}`, `--user-data-dir=${profile}`, 'about:blank',
 ], { windowsHide: true, stdio: ['ignore','ignore','pipe'] });
 let browserLog = '';
 chrome.stderr.on('data', chunk => { browserLog = (browserLog + chunk).slice(-5000); });
@@ -16,7 +17,7 @@ let socket;
 try {
   let target;
   for (let i = 0; i < 40; i++) {
-    try { target = (await (await fetch('http://127.0.0.1:9226/json')).json()).find(t => t.type === 'page'); if (target) break; } catch {}
+    try { target = (await (await fetch(`http://127.0.0.1:${cdpPort}/json`)).json()).find(t => t.type === 'page'); if (target) break; } catch {}
     await new Promise(r => setTimeout(r, 250));
   }
   assert(target, 'Headless Chrome did not start');
@@ -138,7 +139,7 @@ try {
     await send('Emulation.setDeviceMetricsOverride',{width,height:width>800?1100:844,deviceScaleFactor:1,mobile:width<=800});
     await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
     assert.equal(await evaluate("(()=>{const a=document.querySelector('.brand-area').getBoundingClientRect(),b=document.getElementById('header-actions').getBoundingClientRect();return a.right<=b.left+1&&b.right<=innerWidth})()"),true,'Logo help and header actions do not overlap');
-    if(width>800)assert.equal(await evaluate("new Set(Array.from(document.querySelectorAll('[data-eye-tool]')).map(b=>Math.round(b.getBoundingClientRect().top))).size"),2,'PC keeps the existing two-row eye menu');
+    if(width>800)assert.equal(await evaluate("(()=>{const m=document.querySelector('.eye-menu').getBoundingClientRect();return Array.from(document.querySelectorAll('[data-eye-tool]')).every(b=>{const r=b.getBoundingClientRect();return r.left>=m.left-1&&r.right<=m.right+1})})()"),true,'PC shows all six eye tools without scrolling');
   }
   await evaluate("setEditorView('normal');document.getElementById('tab-foundation').click()");
   await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1100,deviceScaleFactor:1,mobile:false});
@@ -375,13 +376,14 @@ try {
   for(const part of ['lip','blush','eyes']){
     await evaluate(`document.getElementById('tab-${part}').click();if(activeTab==='eyes')document.querySelector('[data-eye-tool=shadow]').click()`);
     for(const family of ['레드','핑크','코랄','오렌지','브라운/누드','플럼/버건디']){
-      await evaluate(`document.getElementById('family-filter').value=${JSON.stringify(family)};document.getElementById('family-filter').dispatchEvent(new Event('change'));document.querySelectorAll('.swatch')[1].click()`);
+      await evaluate(`[...document.querySelectorAll('#tone-filters button')].find(b=>b.textContent===${JSON.stringify(family)}).click();document.querySelectorAll('.swatch')[1].click()`);
+      assert.equal(await evaluate("[...document.querySelectorAll('#tone-filters [aria-label=\"색상 계열\"] button[aria-pressed=true]')].map(b=>b.textContent).join()"),family,'One color family chip is on');
       assert.equal(await evaluate('state[activeTab].color.family'),family);
       assert.equal(await evaluate('document.documentElement.scrollWidth <= window.innerWidth'),true,'Palette filters fit the screen');
     }
-    await evaluate("document.getElementById('family-filter').selectedIndex=0;document.getElementById('family-filter').dispatchEvent(new Event('change'))");
+    await evaluate("[...document.querySelectorAll('#tone-filters button')].find(b=>b.textContent==='전체').click()");
   }
-  await evaluate("document.getElementById('shadow-finish-select').value='gloss';document.getElementById('shadow-finish-select').dispatchEvent(new Event('change'));document.querySelectorAll('.swatch')[5].click()");
+  await evaluate("[...document.querySelectorAll('#tone-filters button')].find(b=>b.textContent==='글로시').click();document.querySelectorAll('.swatch')[5].click()");
   assert.equal(await evaluate("state.eyes.shadowFinish==='gloss' && state.eyes.color.finish==='gloss' && document.querySelectorAll('#swatch-grid .gloss-swatch').length===48"),true);
   await screenshot('mobile-gloss-palette');
   await evaluate("document.querySelector('[data-eye-tool=liner]').click()");
@@ -452,7 +454,7 @@ try {
     assert.equal(await evaluate("Array.from(document.querySelectorAll('#swatch-grid .swatch')).every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44&&parseFloat(getComputedStyle(b).fontSize)>=11})"),true,'Blonde swatches retain readable labels and touch targets');
     await screenshot(`blonde-hair-${width}`);
     await evaluate("document.getElementById('tab-eyes').click();document.querySelector('[data-eye-tool=brow]').click()");
-    assert.equal(await evaluate("document.querySelectorAll('#brow-palette button').length"),15,'Fourteen brow colors and none are available');
+    assert.equal(await evaluate("document.querySelectorAll('#brow-palette button').length"),24,'Twenty-three brow colors and none are available');
     await evaluate("Array.from(document.querySelectorAll('#brow-palette button')).find(b=>b.getAttribute('aria-label')==='눈썹 골든 블론드').click()");
     await evaluate("document.querySelector('#brow-palette button[aria-pressed=true]').scrollIntoView({block:'nearest'})");
     await screenshot(`blonde-brow-${width}`);
@@ -466,7 +468,7 @@ try {
   const doc = await send('DOM.getDocument');
   const fileInput = await send('DOM.querySelector', { nodeId:doc.root.nodeId, selector:'#photo-input' });
   await evaluate('window.qaOriginalAnalyze=window.HwasaekPhotoEngine.analyze; window.HwasaekPhotoEngine.analyze=()=>new Promise(()=>{})');
-  await send('DOM.setFileInputFiles', {nodeId:fileInput.nodeId,files:[path.resolve('assets/sample-portrait.png')]});
+  await send('DOM.setFileInputFiles', {nodeId:fileInput.nodeId,files:[path.resolve('scripts/fixtures/tied-portrait.png')]});
   for (let i=0;i<30;i++) { if(await evaluate("document.getElementById('portrait-frame').classList.contains('photo-mode')")) break; await new Promise(r=>setTimeout(r,100)); }
   assert.equal(await evaluate("document.getElementById('rendered-photo').hidden"), true);
   assert.equal(await evaluate('state.foundation.moles.length===0 && history.every(snapshot=>snapshot.foundation.moles.length===0)'),true,'New photos clear mark positions and their old undo snapshots');
@@ -484,7 +486,7 @@ try {
   await waitFor("!savingImage && document.getElementById('toast').textContent.includes('저장했어요')",30);
   assert.equal(await evaluate("document.getElementById('toast').textContent"), '이미지를 저장했어요.');
   let exported;
-  for (let i=0;i<50;i++) {
+  for (let i=0;i<200;i++) { // the file lands a little after the toast, later still when checks run together
     for (const name of await readdir('screenshots')) {
       if (!/^hwasaek-\d+\.png$/.test(name)) continue;
       const info = await stat(path.join('screenshots',name));
@@ -497,7 +499,7 @@ try {
   // Test application recovery with controlled analysis results, not a claim of model accuracy.
   const unavailable={foundation:false,lip:false,blush:false,eyes:false,hair:false};
   async function uploadAgain() {
-    await send('DOM.setFileInputFiles',{nodeId:fileInput.nodeId,files:[path.resolve('assets/sample-portrait.png')]});
+    await send('DOM.setFileInputFiles',{nodeId:fileInput.nodeId,files:[path.resolve('scripts/fixtures/tied-portrait.png')]});
   }
   function innerHeightOf(height){return height;}
   async function waitFor(expression,seconds=3) {
@@ -544,7 +546,7 @@ try {
   await waitFor("typeof window.qaResolveAnalysis === 'function' && photoAssessment?.status === 'loading'");
   await evaluate(`window.HwasaekPhotoEngine.analyze=window.qaOriginalAnalyze; document.getElementById('use-sample-photo').click(); window.qaResolveAnalysis({assessment:${JSON.stringify({status:'blocked',code:'no-face',message:'STALE RESULT',available:unavailable})}})`);
   await waitFor("sampleMode && Boolean(livePhoto) && document.getElementById('photo-status').hidden");
-  assert.equal(await evaluate("document.getElementById('portrait').getAttribute('src')"),'assets/sample-portrait.png');
+  assert.equal(await evaluate("document.getElementById('portrait').getAttribute('src')"),'assets/sample-long-hair.jpg');
   const brokenImage=path.join(profile,'broken.png');
   await writeFile(brokenImage,Buffer.from('not an image'));
   await send('DOM.setFileInputFiles',{nodeId:fileInput.nodeId,files:[brokenImage]});

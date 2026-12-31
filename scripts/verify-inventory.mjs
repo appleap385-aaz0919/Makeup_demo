@@ -92,7 +92,9 @@ async function collect({evaluate,send,navigate}){
 }
 
 function diff(base,now,moves){
-  const approved=new Set(moves.map(m=>m.from));const missing=[],added=[];
+  // An approved move counts only while the feature is really at its destination.
+  const has=key=>{const [trail,item]=key.split(' :: ');const list=trail.split(' > ').reduce((node,k)=>node?.[k],now);return Array.isArray(list)&&list.includes(item);};
+  const approved=new Set(moves.filter(m=>m.to.every(has)).map(m=>m.from));const missing=[],added=[];
   const walk=(a,b,trail)=>{
     if(Array.isArray(a)){const bs=new Set(b||[]);for(const x of a){const key=trail+' :: '+x;if(!bs.has(x)&&!approved.has(key))missing.push(key);}
       const as=new Set(a);for(const x of b||[])if(!as.has(x))added.push(trail+' :: '+x);return;}

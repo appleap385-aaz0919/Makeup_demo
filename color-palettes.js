@@ -34,5 +34,8 @@ const MakeupPalettes=(()=>{
   const brow=[['소프트 블랙','#302c2c'],['다크 브라운','#4b352d'],['초콜릿','#674a39'],['내추럴 브라운','#806044'],['애쉬 브라운','#6b6257'],['토프','#84766a'],['로즈 브라운','#78534f'],['차콜','#4b4b50']].map(([name,hex],i)=>({name,hex,code:`B${i+1}`}));
   const blondes=[['허니 블론드','#d6b16a'],['골든 블론드','#e5bf62'],['베이지 블론드','#d5c3a1'],['애쉬 블론드','#bcb6a6'],['샴페인 블론드','#e4d3b1'],['플래티넘 블론드','#e7e2d8']].map(([name,hex])=>({name,hex,category:'블론드'}));
   brow.push(...blondes.map((color,i)=>({...color,code:`B${i+9}`})));
+  // Brows that match a hair color at the same lightness (hair update, 2026-12-31). Appended so
+  // B1–B14 keep their codes; values equal the hair palette's.
+  brow.push(...[['체스트넛','#805340'],['밀크 브라운','#a47d59'],['허니 브라운','#b28a55'],['애쉬 그레이','#92949d'],['애쉬 베이지','#b4a291'],['코퍼','#b26c47'],['실버','#bcbcc0'],['밀크티','#bfa68c'],['핑크 베이지','#c19da1']].map(([name,hex],i)=>({name,hex,code:`B${i+15}`})));
   return {lip,blush,eyes:[...matte,...glossy],lens,liner,brow,blondes};
 })();

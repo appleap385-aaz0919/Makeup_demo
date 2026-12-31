@@ -3,12 +3,13 @@ import { mkdir, writeFile, mkdtemp, readdir, stat, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+const cdpPort=process.env.HWASAEK_CDP_PORT||9226; // verify-all gives each check its own browser
 const siteUrl = new URL(process.env.HWASAEK_URL || 'http://127.0.0.1:4173/').href;
 
 const profile = await mkdtemp(path.join(tmpdir(), 'hwasaek-ui-'));
 const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', [
   '--headless=new', '--disable-gpu', '--in-process-gpu', '--no-sandbox', '--no-first-run', '--no-default-browser-check',
-  '--disable-background-networking', '--remote-debugging-port=9226', `--user-data-dir=${profile}`, 'about:blank',
+  '--disable-background-networking', `--remote-debugging-port=${cdpPort}`, `--user-data-dir=${profile}`, 'about:blank',
 ], { windowsHide: true, stdio: ['ignore','ignore','pipe'] });
 let browserLog = '';
 chrome.stderr.on('data', chunk => { browserLog = (browserLog + chunk).slice(-5000); });
@@ -16,7 +17,7 @@ let socket;
 try {
   let target;
   for (let i = 0; i < 40; i++) {
-    try { target = (await (await fetch('http://127.0.0.1:9226/json')).json()).find(t => t.type === 'page'); if (target) break; } catch {}
+    try { target = (await (await fetch(`http://127.0.0.1:${cdpPort}/json`)).json()).find(t => t.type === 'page'); if (target) break; } catch {}
     await new Promise(r => setTimeout(r, 250));
   }
   assert(target, 'Headless Chrome did not start');
@@ -73,7 +74,8 @@ try {
       const linerColors=MakeupPalettes.liner.map(color=>{s.eyes.linerColor=color;livePhoto.render(target,s);return target.toDataURL();});
       s.eyes.liner=false;s.eyes.browColor=MakeupPalettes.brow[3];s.eyes.browIntensity=0;livePhoto.render(target,s);const browZero=delta();
       s.eyes.browIntensity=55;livePhoto.render(target,s);const browDefault=delta();
-      const browMask=livePhoto.masks.brow.getContext('2d').getImageData(0,0,target.width,target.height).data,d=pixels();let browOutside=0;
+      const near=document.createElement('canvas');near.width=target.width;near.height=target.height;const nc=near.getContext('2d');nc.lineWidth=livePhoto.unit*.24;nc.lineJoin='round';for(const shape of [[70,63,105,66,107,55,65,52,53,46],[336,296,334,293,300,276,283,282,295,285]]){nc.beginPath();shape.forEach((id,i)=>{const q=livePhoto.points[id];i?nc.lineTo(q.x,q.y):nc.moveTo(q.x,q.y);});nc.closePath();nc.fill();nc.stroke();}
+      const browMask=nc.getImageData(0,0,target.width,target.height).data,d=pixels();let browOutside=0;
       for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-base[i])+Math.abs(d[i+1]-base[i+1])+Math.abs(d[i+2]-base[i+2])>3&&browMask[i+3]===0)browOutside++;
       const browColors=MakeupPalettes.brow.map(color=>{s.eyes.browColor=color;livePhoto.render(target,s);return target.toDataURL();});
       const p=livePhoto.points,u=livePhoto.unit,x=Math.min(p[70].x,p[300].x,p[33].x,p[263].x)-u*.15,y=Math.min(p[105].y,p[334].y)-u*.12,w=Math.max(p[70].x,p[300].x,p[33].x,p[263].x)-x+u*.15,h=Math.max(p[145].y,p[374].y)-y+u*.13;
@@ -96,13 +98,13 @@ try {
     delete result.sheets;
     assert(result.thick>result.thin*1.5,'Lash thickness increases coverage');assert(result.long>result.short*1.5,'Lash length increases coverage');
     assert.equal(result.eyeSpill,0,'Lashes exclude the eye interior');assert.equal(result.zero,0,'Zero lash intensity is original');assert(result.dark>result.light*2,'Lash intensity visibly changes darkness');assert.equal(result.unavailable,0,'Uncertain/closed eyes disable lashes');
-    assert.equal(result.linerUnique,9,'All nine dark eyeliner colors differ');assert.equal(result.browUnique,14,'All fourteen brow colors differ');assert(result.browAvailable&&result.browDefault>1000,'Real brow texture changes color');assert.equal(result.browZero,0);assert.equal(result.browOutside,0,'Brow color stays inside its texture mask');
+    assert.equal(result.linerUnique,9,'All nine dark eyeliner colors differ');assert.equal(result.browUnique,23,'All twenty-three brow colors differ');assert(result.browAvailable&&result.browDefault>1000,'Real brow texture changes color');assert.equal(result.browZero,0);assert.equal(result.browOutside,0,'Brow color stays on the brow and the fine hairs at its rim');
     console.log('Eye expansion '+name+':',JSON.stringify(result));return result;
   }
   await send('DOM.enable');
   const doc=await send('DOM.getDocument');
   const input=await send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'#photo-input'});
-  await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[path.resolve('assets/sample-portrait.png')]});
+  await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[path.resolve('scripts/fixtures/tied-portrait.png')]});
   await waitFor("photoAssessment && photoAssessment.status !== 'loading'");
   const assessment=await evaluate('photoAssessment');
   console.log('Actual portrait analysis:',JSON.stringify(assessment));
@@ -255,7 +257,7 @@ try {
   await evaluate("setEditorView('photo');document.getElementById('compare-view').click()");
   await screenshot('real-compare-expanded');
   await evaluate("setComparison(false);setEditorView('normal')");
-  async function fixture(kind){await evaluate(`(async()=>{const image=new Image();image.src='assets/sample-portrait.png';await image.decode();const c=document.createElement('canvas');c.width=1200;c.height=800;const ctx=c.getContext('2d');ctx.fillStyle='#e2e3e6';ctx.fillRect(0,0,c.width,c.height);const kind=${JSON.stringify(kind)};if(kind==='multiple'){ctx.drawImage(image,0,100,600,600);ctx.drawImage(image,600,100,600,600);}if(kind==='small')ctx.drawImage(image,550,350,100,100);if(kind==='cropped')ctx.drawImage(image,300,300,650,700,0,0,1200,800);if(kind==='tilted'){ctx.save();ctx.translate(600,400);ctx.rotate(Math.PI/12);ctx.drawImage(image,-350,-350,700,700);ctx.restore();}const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));const transfer=new DataTransfer();transfer.items.add(new File([blob],kind+'.png',{type:'image/png'}));const input=document.getElementById('photo-input');input.files=transfer.files;window.qaBeforeSequence=photoSequence;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);await waitFor("photoSequence > window.qaBeforeSequence && photoAssessment && photoAssessment.status !== 'loading'");return evaluate('photoAssessment');}
+  async function fixture(kind){await evaluate(`(async()=>{const image=new Image();image.src='scripts/fixtures/tied-portrait.png';await image.decode();const c=document.createElement('canvas');c.width=1200;c.height=800;const ctx=c.getContext('2d');ctx.fillStyle='#e2e3e6';ctx.fillRect(0,0,c.width,c.height);const kind=${JSON.stringify(kind)};if(kind==='multiple'){ctx.drawImage(image,0,100,600,600);ctx.drawImage(image,600,100,600,600);}if(kind==='small')ctx.drawImage(image,550,350,100,100);if(kind==='cropped')ctx.drawImage(image,300,300,650,700,0,0,1200,800);if(kind==='tilted'){ctx.save();ctx.translate(600,400);ctx.rotate(Math.PI/12);ctx.drawImage(image,-350,-350,700,700);ctx.restore();}const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));const transfer=new DataTransfer();transfer.items.add(new File([blob],kind+'.png',{type:'image/png'}));const input=document.getElementById('photo-input');input.files=transfer.files;window.qaBeforeSequence=photoSequence;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);await waitFor("photoSequence > window.qaBeforeSequence && photoAssessment && photoAssessment.status !== 'loading'");return evaluate('photoAssessment');}
   const noFace=await fixture('empty');console.log('Actual empty image:',JSON.stringify(noFace));assert.equal(noFace.code,'no-face');await screenshot('real-no-face');
   const multiple=await fixture('multiple');console.log('Actual two portraits:',JSON.stringify(multiple));assert.equal(multiple.code,'multiple-faces');
   const small=await fixture('small');console.log('Actual small portrait:',JSON.stringify(small));assert.equal(small.status,'blocked');

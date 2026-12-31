@@ -270,6 +270,27 @@ public class AndroidFlowsTest {
             scenario.onActivity(a->{try{assertNull(field(a,"popup"));}catch(Exception e){throw new RuntimeException(e);}});
         }
     }
+    @Test public void hairTechniquesPaintAndMakeSalonCard()throws Exception{
+        context.getSharedPreferences("MainActivity",Context.MODE_PRIVATE).edit().putBoolean("privacyNoticeSeen",true).commit();
+        Intent intent=new Intent(context,MainActivity.class).putExtra("qa_no_ad",true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try(ActivityScenario<MainActivity> scenario=ActivityScenario.launch(intent)){
+            beginIntro();waitJs(scenario,"Boolean(window.HwasaekApp&&window.HwasaekTour)",45);
+            js(scenario,"HwasaekApp.whenStarted.then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{document.getElementById('onboarding-dialog').close();resolve()}))))");
+            waitJs(scenario,"Boolean(livePhoto)&&photoAssessment?.status==='ready'",180);
+            assertEquals("The bundled sample has long hair","true",js(scenario,"livePhoto.hairLong"));
+            // Average change near the crown and near the ends, read back from the WebView's own canvas.
+            js(scenario,"window.qaHair=()=>{const c=document.getElementById('rendered-photo'),W=c.width,e=livePhoto.hairExtent,d=c.getContext('2d').getImageData(0,0,W,c.height).data,b=livePhoto.base.getContext('2d').getImageData(0,0,W,c.height).data,m=livePhoto.masks.hair.getContext('2d').getImageData(0,0,W,c.height).data;const at=(a,z)=>{let s=0,n=0;for(let y=Math.round(a);y<z;y+=3)for(let x=0;x<W;x+=3){const i=(y*W+x)*4;if(m[i+3]>200){s+=Math.abs(d[i]-b[i]);n++;}}return n?s/n:0;};const h=e.bottom-e.top;return {top:at(e.top,e.top+h*.2),ends:at(e.bottom-h*.15,e.bottom)};};0");
+            js(scenario,"selectTab('hair');chooseColor(hairs.find(c=>c.name==='애쉬 베이지'));[...document.querySelectorAll('#quick-chips button')].find(b=>b.textContent==='그라데이션').click()");
+            waitJs(scenario,"state.hair.style==='ombre'&&state.hair.color===null&&qaHair().top<2&&qaHair().ends>10",15);
+            capture(scenario,"android-hair-gradient");
+            js(scenario,"selectHairStyle('root')");waitJs(scenario,"qaHair().top>10&&qaHair().ends<2",15);
+            js(scenario,"selectHairStyle('ombre');document.getElementById('save-open').click()");
+            assertEquals("A gradient over natural hair makes a card","false",js(scenario,"document.getElementById('sheet-salon').disabled"));
+            js(scenario,"document.getElementById('sheet-salon').click()");
+            waitJs(scenario,"document.getElementById('card-dialog').open&&document.getElementById('card-preview').naturalWidth===1080",60);
+            capture(scenario,"android-salon-card");
+        }
+    }
     @Test public void galleryPickerReadsRotatedCameraPhoto()throws Exception{
         Assume.assumeTrue("Optional local camera-photo fixture",java.util.Arrays.asList(InstrumentationRegistry.getInstrumentation().getContext().getAssets().list("")).contains("import-original.jpg"));
         android.net.Uri selected=null;

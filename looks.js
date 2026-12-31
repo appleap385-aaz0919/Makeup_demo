@@ -48,11 +48,22 @@
   function hasEdits(s) { return Object.keys(initial).some(part => JSON.stringify(s[part]) !== JSON.stringify(initial[part])); }
   function lookColors(s) {
     const colors = [];
-    for (const part of ['hair', 'lip', 'eyes', 'blush', 'foundation']) if (s[part]?.color) colors.push({ part, name: s[part].color.name, hex: s[part].color.hex });
+    for (const part of ['hair', 'lip', 'eyes', 'blush', 'foundation']) {
+      if (s[part]?.color) colors.push({ part, name: s[part].color.name, hex: s[part].color.hex });
+      if (part === 'hair' && s.hair?.style && s.hair.style !== 'solid' && s.hair.color2) colors.push({ part, name: s.hair.color2.name, hex: s.hair.color2.hex });
+    }
     if (s.eyes?.liner) colors.push({ part: 'eyes', name: s.eyes.linerColor?.name, hex: s.eyes.linerColor?.hex });
     return colors;
   }
-  function lookName(s) { const names = lookColors(s).map(color => color.name); return names.length ? names.slice(0, 2).join(' · ') : '내 룩'; }
+  function lookName(s) {
+    // Two-color hair is named by its technique, or looks that differ only in that would read the same.
+    const hair = s.hair, style = hair?.style !== 'solid' && hairStyles[hair?.style];
+    if (style && (hair.color || hair.color2)) {
+      const other = lookColors(s).find(color => color.part !== 'hair')?.name;
+      return `${style.name} · ${hair.color?.name || '원래 머리'} → ${hair.color2?.name || '원래 머리'}${other ? ` · ${other}` : ''}`;
+    }
+    const names = lookColors(s).map(color => color.name); return names.length ? names.slice(0, 2).join(' · ') : '내 룩';
+  }
   function dateText(time) { try { return new Date(time).toLocaleDateString(window.HwasaekI18n?.language || document.documentElement.lang || 'ko', { month: 'long', day: 'numeric' }); } catch { return ''; } }
   function swatchRow(container, s) {
     container.replaceChildren();
@@ -177,11 +188,12 @@
   const toneNames = { N: '뉴트럴', C: '쿨', W: '웜' };
   function familyOf(part, color) { return part === 'hair' ? color.category : part === 'foundation' ? toneNames[color.tone] : color.family; }
   async function recordTaste(s) {
-    const key = JSON.stringify(tasteParts.map(part => s[part]?.color?.hex || ''));
+    const colorsOf = part => [s[part]?.color, part === 'hair' && s.hair?.style && s.hair.style !== 'solid' ? s.hair.color2 : null].filter(Boolean);
+    const key = JSON.stringify(tasteParts.map(part => colorsOf(part).map(color => color.hex).join('+')));
     if (!s || key === JSON.stringify(tasteParts.map(() => '')) || taste.keys.includes(key)) return;
     taste.keys = [...taste.keys, key].slice(-200); taste.count += 1;
-    for (const part of tasteParts) {
-      const color = s[part]?.color, family = color && familyOf(part, color); if (!family) continue;
+    for (const part of tasteParts) for (const color of colorsOf(part)) {
+      const family = familyOf(part, color); if (!family) continue;
       const entry = taste.parts[part] ||= { total: 0, families: {}, colors: {} };
       entry.total += 1; entry.families[family] = (entry.families[family] || 0) + 1;
       entry.colors[color.name] = { hex: color.hex, family, n: (entry.colors[color.name]?.n || 0) + 1 };
@@ -315,12 +327,12 @@
   $('looks-apply').addEventListener('click', () => {
     const look = looks[selected]; if (!look || !livePhoto) return;
     remember(); state = onThisPhoto(look.state); render();
-    $('looks-screen').close(); notify('이 룩으로 바꿨어요. 되돌리기로 돌아갈 수 있어요.');
+    $('looks-screen').close(); notifyApplied('이 룩으로 바꿨어요. 되돌리기로 돌아갈 수 있어요.');
   });
   $('looks-keep').addEventListener('click', () => { const look = looks[selected]; if (look) openKeep(look.state); });
 
   // Moles mark spots on one face, so a saved look keeps the moles of the photo on screen.
-  function onThisPhoto(lookState) { const next = clone(lookState); next.foundation.moles = clone(state.foundation.moles); return next; }
+  function onThisPhoto(lookState) { const next = withDefaults(lookState); next.foundation.moles = clone(state.foundation.moles); return next; }
   function renderLibrary() {
     $('looks-count').textContent = looks.length; $('library-count').textContent = library.length;
     const list = $('library-list'); list.replaceChildren();
@@ -334,7 +346,7 @@
       const meta = document.createElement('span'); meta.textContent = `${dateText(item.createdAt)} · ${item.thumb ? '사진 포함' : '색 조합만'}`;
       text.append(name, meta);
       const apply = document.createElement('button'); apply.className = 'text-button library-apply'; apply.textContent = '지금 사진에 입히기';
-      apply.addEventListener('click', () => { if (!livePhoto) { notify('사진을 확인하고 있어요. 잠시 기다려주세요.'); return; } remember(); state = onThisPhoto(item.state); render(); $('looks-screen').close(); notify('보관한 룩을 입혔어요. 되돌리기로 돌아갈 수 있어요.'); });
+      apply.addEventListener('click', () => { if (!livePhoto) { notify('사진을 확인하고 있어요. 잠시 기다려주세요.'); return; } remember(); state = onThisPhoto(item.state); render(); $('looks-screen').close(); notifyApplied('보관한 룩을 입혔어요. 되돌리기로 돌아갈 수 있어요.'); });
       const remove = document.createElement('button'); remove.className = 'look-remove library-remove'; remove.setAttribute('aria-label', `${item.name} 지우기`);
       remove.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
       remove.addEventListener('click', async () => { library = library.filter(entry => entry.id !== item.id); await setItem('library', library); renderLibrary(); renderLooksChip(); });
@@ -372,6 +384,9 @@
   }
   $('keep-cancel').addEventListener('click', () => $('keep-dialog').close());
   $('keep-confirm').addEventListener('click', async () => {
+    if (!keepTarget || $('keep-confirm').disabled) return;
+    $('keep-confirm').disabled = true;
+    try { await livePhoto?.settled?.(); } finally { $('keep-confirm').disabled = false; }
     if (!keepTarget) return;
     recordTaste(keepTarget);
     const withThumb = sampleMode || keepPhoto() === true;
@@ -422,8 +437,8 @@
     const session = await getItem('session');
     if (!session) return;
     touched = true;
-    looks = session.looks.map((lookState, i) => ({ id: `r${i}`, state: lookState }));
-    pendingRestore = { state: session.state, tab: session.tab, openLooks: session.looks.length > 1 };
+    looks = session.looks.map((lookState, i) => ({ id: `r${i}`, state: withDefaults(lookState) }));
+    pendingRestore = { state: withDefaults(session.state), tab: session.tab, openLooks: session.looks.length > 1 };
     if (session.hasPhoto) {
       const blob = await getItem('photo');
       if (blob && await usePhotoFile(new File([blob], 'hwasaek-resume.jpg', { type: 'image/jpeg' }))) return;
@@ -445,6 +460,11 @@
     thumbCache.clear(); lastPersistKey = '';
     if (!event.detail.ready) return;
     if (pendingRestore) applyPending(); else renderLooksChip();
+  });
+  // Previews drawn before the hair edge was ready are drawn again.
+  document.addEventListener('hwasaek:edge', () => {
+    thumbCache.clear(); lastPersistKey = ''; schedulePersist(); renderLooksChip();
+    if ($('looks-screen').open && !$('looks-current').hidden) showLooksTab('current');
   });
   $('resume-button').addEventListener('click', resume);
   $('resume-dismiss').addEventListener('click', () => { $('resume-prompt').hidden = true; });
@@ -475,7 +495,7 @@
       document.addEventListener('DOMContentLoaded', resolve, { once: true }); addEventListener('load', resolve, { once: true });
     });
   scriptsReady.then(() => new Promise(resolve => setTimeout(resolve, 0))).then(async () => {
-    library = (await getItem('library')) || [];
+    library = ((await getItem('library')) || []).map(item => ({ ...item, state: withDefaults(item.state) }));
     taste = (await getItem('taste')) || taste;
     let session = await getItem('session');
     if (session && Date.now() - session.updatedAt > EXPIRE_MS && session.hasPhoto) {

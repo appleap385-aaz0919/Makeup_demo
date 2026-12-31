@@ -85,7 +85,7 @@ try {
   await page.locator('#upload-button').click();await page.waitForFunction(() => !$('upload-button').disabled);assert.equal(await page.evaluate(() => photoUrl),oldPhoto);
   assert.equal(await page.evaluate(()=>__tossPreview.permissionRequests),2,'Denied access can be explicitly requested again');
   await page.evaluate(()=>{__tossPreview.permissionResult='allowed';});
-  await page.evaluate(async () => { const bytes=new Uint8Array(await (await fetch('assets/sample-portrait.png')).arrayBuffer());let raw='';for(let i=0;i<bytes.length;i+=16384)raw+=String.fromCharCode(...bytes.subarray(i,i+16384));__tossPreview.picks.push({type:'PHOTO',dataUri:btoa(raw)}); });
+  await page.evaluate(async () => { const bytes=new Uint8Array(await (await fetch('assets/sample-long-hair.jpg')).arrayBuffer());let raw='';for(let i=0;i<bytes.length;i+=16384)raw+=String.fromCharCode(...bytes.subarray(i,i+16384));__tossPreview.picks.push({type:'PHOTO',dataUri:btoa(raw)}); });
   await page.locator('#upload-button').click();
   await page.waitForFunction(() => !sampleMode && photoAssessment?.status==='ready' && Boolean(livePhoto),null,{timeout:180000});
   await page.screenshot({ path:path.join(artifacts,'selected-photo.png') });

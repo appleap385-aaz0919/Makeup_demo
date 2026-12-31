@@ -261,7 +261,7 @@
   .overlay-top-right{flex-direction:column;align-items:center;gap:6px;right:4px;top:8px}
   .overlay-top-right #upload-button,.overlay-top-right #compare-view,.overlay-top-right #photo-big-button{flex-direction:column;gap:3px;width:64px;height:auto;min-height:44px;padding:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font-size:11px;font-weight:600;line-height:1.2;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 9px #fff}
   .overlay-top-right button svg{box-sizing:border-box;width:40px;height:40px;padding:10px;border-radius:50%;background:#fffffff0;box-shadow:0 1px 5px #29252633;color:var(--ink);stroke-width:1.9}
-  .overlay-top-right button span{max-width:64px;text-align:center;word-break:keep-all}
+  .overlay-top-right button span{max-width:64px;text-align:center;word-break:keep-all;white-space:normal}
   .overlay-top-right #compare-view[aria-pressed=true],.overlay-top-right #photo-big-button[aria-pressed=true]{background:none;color:var(--accent);font-weight:700}
   .overlay-top-right button[aria-pressed=true] svg{background:var(--accent);color:#fff}
   .overlay-top-left{top:12px;left:12px}
@@ -404,3 +404,65 @@ dialog:focus,dialog[tabindex]:focus-visible{outline:none}
 .app-open-text{flex:1;min-width:0;font-size:13.5px;line-height:1.4;color:var(--ink);word-break:keep-all}
 .app-open-link{min-height:40px;padding:0 14px;display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none}
 #app-open-close{min-height:40px;padding:0 6px;white-space:nowrap}
+
+/* Hair techniques (2026-12-31): pill chips choose what to change, square chips filter colors. */
+.tool-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}
+.tool-chips::-webkit-scrollbar{display:none}
+.tool-chip,.quick-chip.tool-chip,.tool-menu button,.eye-menu button,html:not([lang="ko"]) .eye-menu button[data-eye-tool]{position:relative;flex:0 0 auto;min-width:44px;min-height:44px;height:44px;margin:-4px;padding:0 14px;border:4px solid transparent;border-radius:22px;background:#f3f1ef padding-box;color:#4a4245;font-size:13px;font-weight:400;line-height:1.2;white-space:nowrap;cursor:pointer}
+.tool-chip[aria-pressed=true],.quick-chip.tool-chip[aria-pressed=true],.tool-menu button[aria-pressed=true],.eye-menu button[aria-pressed=true]{background:var(--accent) padding-box;border-color:transparent;color:#fff;font-weight:700}
+.tool-chip[aria-disabled=true],.quick-chip.tool-chip[aria-disabled=true]{background:#faf9f7 padding-box;color:#8f868a;outline:1px dashed #cfc7c5;outline-offset:-5px}
+.tool-menu,.eye-menu{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:4px;margin:0 -4px 12px}
+.eye-menu .tool-dot{top:7px;right:7px}
+.eye-menu button[aria-pressed=true] .tool-dot{background:#fff}
+.tool-chip .quick-dot{top:4px;right:6px;border:0;width:6px;height:6px}
+.tool-chip[aria-pressed=true] .quick-dot{background:#fff}
+.chip-divider{flex:0 0 1px;align-self:center;height:20px;margin:0 2px;background:#ddd6d3}
+/* Square chips filter colors: 36px to look at, 44px to press. */
+#tone-filters{display:flex;flex-wrap:wrap;gap:8px 6px;padding:4px 0;margin-bottom:12px}
+.filter-group{display:contents}
+.filter-group+.filter-group::before{content:'';flex:0 0 1px;align-self:center;height:20px;margin:0 4px;background:#ddd6d3}
+#tone-filters button,#lip-finish .segmented button{position:relative;flex:none;min-width:36px;min-height:36px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#5c5657;font-size:12px;font-weight:400;white-space:nowrap;box-shadow:none}
+#tone-filters button::after,#lip-finish .segmented button::after{content:'';position:absolute;inset:-4px -3px}
+#tone-filters button[aria-pressed=true],#lip-finish .segmented button[aria-pressed=true]{border-color:var(--accent);background:var(--tint);color:var(--accent);font-weight:700}
+#lip-finish .segmented{background:none;padding:0;gap:6px}
+@media(max-width:800px){
+  .tool-menu,.eye-menu,#tone-filters{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+  .tool-menu::-webkit-scrollbar,.eye-menu::-webkit-scrollbar,#tone-filters::-webkit-scrollbar{display:none}
+  .quick-chips{align-items:center;height:42px} /* one height for every tab, so the photo above never shifts */
+  .quick-chips .tool-chip{margin:-4px;padding:0 11px}
+}
+.hair-style{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.hair-style-desc{margin:0;font-size:12px;color:#6b6366;line-height:1.6}
+.hair-slots,.quick-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.quick-slots{padding:6px 12px 0}
+.quick-slots[hidden],.hair-slots[hidden]{display:none}
+.hair-slot,.quick-slot{letter-spacing:-.02em}
+.hair-slot,.quick-slot{display:flex;align-items:center;gap:6px;min-width:0;height:40px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#4a4245;font-size:13px;cursor:pointer}
+.hair-slot[aria-pressed=true],.quick-slot[aria-pressed=true]{border:1.5px solid var(--accent);background:var(--tint);color:var(--accent)}
+.hair-slot strong,.quick-slot strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.slot-label{flex-shrink:0;color:#777172}
+.hair-slot[aria-pressed=true] .slot-label,.quick-slot[aria-pressed=true] .slot-label{color:var(--accent)}
+.slot-dot{flex:0 0 18px;width:18px;height:18px;border-radius:50%;border:1px solid #0000000f}
+.slot-dot.natural,.swatch.natural-color .swatch-circle,.quick-swatch.natural-color{background:linear-gradient(135deg,#3a2a24 50%,#5a463d 50%)!important}
+.swatch.natural-color .swatch-circle:before,.swatch.natural-color .swatch-circle:after,.quick-swatch.natural-color:before,.quick-swatch.natural-color:after{display:none!important}
+.quick-mode{flex-shrink:0;display:flex;padding:3px;border-radius:9px;background:#efedeb}
+.quick-mode button{height:30px;padding:0 10px;border:0;border-radius:7px;background:none;color:#777172;font-size:12px}
+.quick-mode button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px #30252b1f}
+.hair-line-box{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}
+#hair-line{position:absolute;height:0;border-top:2px dashed #ffffffe6;pointer-events:none;filter:drop-shadow(0 1px 2px #0006)}
+#hair-line span{position:absolute;left:12px;top:-28px;padding:3px 10px;border-radius:12px;background:#292526cc;color:#fff;font-size:12px;white-space:nowrap}
+#hair-line.below span{top:6px}
+.toast{word-break:keep-all}
+.overlay-top-left .sample-badge{background:#29252680;border-radius:12px;padding:4px 9px;margin-top:6px;opacity:1}
+.brow-match{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:0 0 16px;padding:8px 14px;border:1px solid var(--accent);border-radius:12px;background:#fff;color:var(--accent);font-size:13px;font-weight:600;word-break:keep-all}
+.brow-match[hidden]{display:none}
+.brow-match:disabled{border-color:var(--line);background:#faf8f7;color:#5c5657;opacity:1}
+.hair-guide-slots[hidden],.hair-guide dl[hidden]{display:none}
+.hair-guide h5{display:flex;align-items:center;gap:8px;margin:12px 0 6px;font-size:13.5px;font-weight:500;color:#6b6064}
+.hair-guide h5:first-child{margin-top:0}
+.hair-guide h5 strong{color:var(--ink)}
+.hair-guide .hair-guide-natural{margin:0 0 0 26px;font-size:13px;color:#5c5657}
+.hair-guide-slots dl{margin-left:26px}
+.card-pick-option.two-color{max-width:none}
+.card-pick-option .card-pick-style{flex:none;max-width:none;color:var(--accent);font-weight:700}
+.card-pick-option .card-pick-style+span{flex:none;max-width:11em}

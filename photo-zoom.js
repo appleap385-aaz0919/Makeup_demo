@@ -9,6 +9,8 @@ function createPhotoZoom({viewport, frame, isComparing, compare, allowGesture=()
   const MIN=.5,MAX=4;
   let scale=1,x=0,y=0,gesture=null,lastTap=null,moved=false,userZoomed=false;
   let rest={scale:1,x:0,y:0},atHome=true,settleTimer=0;
+  // Where focus() last aimed, and until when a glide runs: a panel that changes height mid-glide must not cut it short.
+  let aim=null,glideUntil=0;
   const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
   // Percentages, steps and limits count from the resting view (100%).
   const lo=()=>MIN*rest.scale,hi=()=>MAX*rest.scale;
@@ -35,6 +37,7 @@ function createPhotoZoom({viewport, frame, isComparing, compare, allowGesture=()
     const resting=Math.abs(scale-rest.scale)<.001&&Math.abs(x-rest.x)<.5&&Math.abs(y-rest.y)<.5;
     // Programmatic moves (tab changes, buttons, double tap) glide; fingers move the photo directly.
     const transition=animate&&!reducedMotion.matches?'transform .34s cubic-bezier(.22,.8,.25,1)':'none';
+    glideUntil=transition==='none'?0:performance.now()+340;
     for(const layer of layers){layer.style.transition=transition;if(identity)layer.style.removeProperty('transform');else layer.style.transform=`translate(${x}px, ${y}px) scale(${scale})`;}
     // The original-image clip and divider live in the unscaled frame. Extend
     // them to the viewport as well as the image, including after a vertical pan.
@@ -51,12 +54,12 @@ function createPhotoZoom({viewport, frame, isComparing, compare, allowGesture=()
   function zoom(value,anchor={x:0,y:0},animate=false){
     const next=clamp(value,lo(),hi()),ratio=next/scale;
     x=anchor.x-(anchor.x-x)*ratio;y=anchor.y-(anchor.y-y)*ratio;
-    scale=next;atHome=false;draw(animate);
+    scale=next;atHome=false;aim=null;draw(animate);
   }
   function computeRest(){const target=home();rest=target?place(target.nx,target.ny,target.scale):{scale:1,x:0,y:0};}
-  function reset(animate=true){computeRest();({scale,x,y}=rest);atHome=true;userZoomed=false;pointers.clear();gesture=null;draw(animate);}
+  function reset(animate=true){computeRest();({scale,x,y}=rest);atHome=true;aim=null;userZoomed=false;pointers.clear();gesture=null;draw(animate);}
   // Center a normalized image point (0..1) at the given scale.
-  function focus(nx,ny,target){({scale,x,y}=place(nx,ny,target));atHome=false;userZoomed=false;draw(true);}
+  function focus(nx,ny,target){aim=[nx,ny,target];({scale,x,y}=place(nx,ny,target));atHome=false;userZoomed=false;draw(true);}
   function begin(){
     const points=[...pointers.values()];
     if(points.length>=2){
@@ -84,10 +87,10 @@ function createPhotoZoom({viewport, frame, isComparing, compare, allowGesture=()
       scale=clamp(gesture.scale*Math.hypot(a.x-b.x,a.y-b.y)/gesture.distance,lo(),hi());
       const ratio=scale/gesture.scale;
       x=(a.x+b.x)/2-rect.left-rect.width/2-(gesture.center.x-gesture.x)*ratio;
-      y=(a.y+b.y)/2-rect.top-rect.height/2-(gesture.center.y-gesture.y)*ratio;userZoomed=true;atHome=false;draw();
+      y=(a.y+b.y)/2-rect.top-rect.height/2-(gesture.center.y-gesture.y)*ratio;userZoomed=true;atHome=false;aim=null;draw();
     }else if(gesture?.kind==='compare'){
       const rect=frame.getBoundingClientRect();compare(clamp((event.clientX-rect.left)/rect.width*100,0,100));
-    }else if(gesture&&moved){x=gesture.x+event.clientX-gesture.point.x;y=gesture.y+event.clientY-gesture.point.y;atHome=false;draw();}
+    }else if(gesture&&moved){x=gesture.x+event.clientX-gesture.point.x;y=gesture.y+event.clientY-gesture.point.y;atHome=false;aim=null;draw();}
   });
   for(const name of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(name,event=>{
     const point=pointers.get(event.pointerId);
@@ -105,6 +108,11 @@ function createPhotoZoom({viewport, frame, isComparing, compare, allowGesture=()
   minus.addEventListener('click',()=>{zoom(scale-.25*rest.scale,undefined,true);userZoomed=true;});
   document.getElementById('photo-zoom-reset').addEventListener('click',()=>reset());
   // A resting photo stays filled when the frame changes size (panel open, rotation).
-  new ResizeObserver(()=>{pointers.clear();gesture=null;if(atHome)reset(false);else draw();}).observe(viewport);
-  return {reset,focus,get scale(){return scale;},get userZoomed(){return userZoomed;},get atHome(){return atHome;}};
+  new ResizeObserver(()=>{
+    pointers.clear();gesture=null;const gliding=performance.now()<glideUntil;
+    if(atHome)reset(gliding);else{if(aim)({scale,x,y}=place(...aim));draw(gliding);}
+  }).observe(viewport);
+  // Choosing another part is a new request, so an earlier pinch no longer holds the view.
+  const release=()=>{userZoomed=false;};
+  return {reset,focus,release,get scale(){return scale;},get userZoomed(){return userZoomed;},get atHome(){return atHome;}};
 }

@@ -283,6 +283,63 @@ JPG, PNG, WebP 사진을 선택해주세요.¦Choose a JPG, PNG or WebP photo.¦
 선택 및 이동¦Select and move¦選択して移動¦选择并移动¦Seleccionar y mover
 개¦ marks¦個¦颗¦ lunares
 가지¦ shades¦色¦色¦ tonos
+단색¦Single color¦単色¦单色¦Un color
+그라데이션¦Gradient¦グラデーション¦渐变¦Degradado
+뿌리 염색¦Root color¦根元カラー¦发根染色¦Raíces
+밑단 투톤¦Two-tone ends¦裾ツートーン¦发尾双色¦Bicolor en puntas
+좌우 반반¦Split¦左右ツートーン¦左右双色¦Dividido
+위에서 아래로 두 색이 자연스럽게 이어져요.¦Two colors blend from top to ends.¦上から下へ2色が自然につながります。¦两种颜色从上到下自然过渡。¦Dos colores se funden de arriba a las puntas.
+정수리 쪽만 다른 색이에요.¦Only the roots take a different color.¦根元だけ色が変わります。¦只有发根是不同的颜色。¦Solo las raíces cambian de color.
+아래쪽 머리만 다른 색이에요.¦Only the ends take a different color.¦下のほうの髪だけ色が変わります。¦只有下半部分头发是不同的颜色。¦Solo el cabello de abajo cambia de color.
+가르마를 기준으로 좌우 색이 달라요.¦Each side of the part takes its own color.¦分け目を境に左右で色が変わります。¦以发缝为界，左右颜色不同。¦Cada lado de la raya lleva su color.
+기장¦Lengths¦毛先まで¦发身¦Largo
+뿌리¦Roots¦根元¦发根¦Raíces
+위 (머리)¦Top¦上¦上¦Arriba
+아래 (머리)¦Ends¦下¦下¦Puntas
+선명하게 (경계)¦Sharp¦くっきり¦清晰¦Definido
+밑단¦Ends¦裾¦发尾¦Puntas
+왼쪽¦Left¦左¦左侧¦Izquierda
+오른쪽¦Right¦右¦右侧¦Derecha
+원래 머리¦Natural hair¦元の髪¦原发色¦Cabello natural
+바뀌기 시작하는 위치¦Where it starts to change¦変わり始める位置¦开始变化的位置¦Dónde empieza el cambio
+뿌리 길이¦Root length¦根元の長さ¦发根长度¦Largo de raíz
+밑단 시작 위치¦Where the ends start¦裾の始まる位置¦发尾开始的位置¦Dónde empiezan las puntas
+귀¦Ears¦耳¦耳朵¦Orejas
+가슴¦Chest¦胸¦胸口¦Pecho
+짧게¦Short¦短く¦短¦Corto
+길게¦Long¦長く¦长¦Largo
+턱선¦Jawline¦あごのライン¦下颌线¦Mandíbula
+어깨¦Shoulders¦肩¦肩膀¦Hombros
+번지는 정도¦Blend¦ぼかし具合¦过渡程度¦Difuminado
+부드럽게¦Soft¦なめらかに¦柔和¦Suave
+머리를 묶었거나 짧은 사진이라 쓸 수 없어요. 머리를 풀고 어깨 아래까지 보이게 찍은 사진에서 써 보세요.¦Not available for tied-back or short hair. Try a photo with loose hair below the shoulders.¦髪を結んでいるか短い写真では使えません。髪をおろし、肩より下まで写った写真でお試しください。¦头发扎起或较短的照片无法使用。请换一张头发散开、长过肩膀的照片试试。¦No disponible con el pelo recogido o corto. Prueba una foto con el pelo suelto por debajo de los hombros.
+머리를 묶었거나 짧은 사진이라 한 가지 색으로 보여 드려요. 머리를 풀고 어깨 아래까지 보이게 찍은 사진에서 써 보세요.¦Tied-back or short hair shows one color here. Try a photo with loose hair below the shoulders.¦髪を結んでいるか短い写真なので、1色で表示します。髪をおろし、肩より下まで写った写真でお試しください。¦头发扎起或较短，因此以单色显示。请换一张头发散开、长过肩膀的照片试试。¦Con el pelo recogido o corto se muestra un solo color. Prueba una foto con el pelo suelto por debajo de los hombros.
+여기부터 바뀌어요¦Changes from here¦ここから変わります¦从这里开始变化¦Cambia desde aquí
+여기까지 뿌리 색이에요¦Root color up to here¦ここまで根元の色です¦发根颜色到这里¦Color de raíz hasta aquí
+위치¦Position¦位置¦位置¦Posición
+조절 항목¦Adjust¦調整項目¦调节项目¦Ajuste
+염색 방법¦Dye technique¦カラーの方法¦染发方式¦Técnica
+바꿀 칸¦Slot to change¦変える部分¦要更改的部分¦Parte a cambiar
+눈썹도 머리색에 맞추기¦Match brows to hair¦眉も髪色に合わせる¦眉色也配合发色¦Igualar cejas al cabello
+눈썹을 머리색에 맞췄어요¦Brows match your hair¦眉を髪色に合わせました¦眉色已配合发色¦Cejas a juego con el cabello
+눈썹을 머리색에 맞췄어요. 되돌리기로 돌아갈 수 있어요.¦Brows now match your hair. Tap Undo to go back.¦眉を髪色に合わせました。「元に戻す」で戻せます。¦眉色已配合发色。可点撤销恢复。¦Cejas a juego con el cabello. Puedes deshacerlo.
+이 조합으로 염색하려면¦To get this combination¦この組み合わせに染めるには¦想染成这个组合¦Para lograr esta combinación
+시술하지 않아요¦No dye here¦ここは染めません¦此处不染¦Aquí no se tiñe
+이 머리로 해 주세요¦I'd like this hair, please¦この髪にしてください¦请帮我做成这样的头发¦Quiero este cabello, por favor
+화색에서 미리 입혀 본 머리예요¦Previewed in HWASAEK¦HWASAEKで試した髪です¦这是在 HWASAEK 预览的头发¦Vista previa hecha en HWASAEK
+원하는 머리¦The hair I want¦なりたい髪¦想要的头发¦El cabello que quiero
+사진에 보이는 왼쪽과 오른쪽이에요¦Left and right as seen in the photo¦写真で見た左右です¦以照片中看到的左右为准¦Izquierda y derecha tal como se ven en la foto
+귀 높이부터 색이 바뀌어요¦Changes from ear level¦耳の高さから色が変わります¦从耳朵高度开始变色¦Cambia desde las orejas
+턱선부터 색이 바뀌어요¦Changes from the jawline¦あごのラインから色が変わります¦从下颌线开始变色¦Cambia desde la mandíbula
+어깨부터 색이 바뀌어요¦Changes from the shoulders¦肩から色が変わります¦从肩膀开始变色¦Cambia desde los hombros
+가슴부터 색이 바뀌어요¦Changes from the chest¦胸から色が変わります¦从胸口开始变色¦Cambia desde el pecho
+귀 아래쪽 머리만 색이 달라요¦Different color below the ears¦耳より下だけ色が違います¦仅耳朵以下颜色不同¦Otro color por debajo de las orejas
+턱선 아래쪽 머리만 색이 달라요¦Different color below the jawline¦あごより下だけ色が違います¦仅下颌线以下颜色不同¦Otro color por debajo de la mandíbula
+어깨 아래쪽 머리만 색이 달라요¦Different color below the shoulders¦肩より下だけ色が違います¦仅肩膀以下颜色不同¦Otro color por debajo de los hombros
+가슴 아래쪽 머리만 색이 달라요¦Different color below the chest¦胸より下だけ色が違います¦仅胸口以下颜色不同¦Otro color por debajo del pecho
+정수리 가까이만 색이 달라요¦Different color close to the scalp¦頭頂部の近くだけ色が違います¦仅靠近头顶处颜色不同¦Otro color solo cerca de la raíz
+이마 높이까지 색이 달라요¦Different color down to the forehead¦額の高さまで色が違います¦到额头高度为止颜色不同¦Otro color hasta la frente
+눈높이까지 색이 달라요¦Different color down to eye level¦目の高さまで色が違います¦到眼睛高度为止颜色不同¦Otro color hasta los ojos
 `.trim().split('\n')){const [source,...values]=row.split('¦').map(s=>s.replaceAll('\\n','\n'));if(values.length!==4)throw new Error('Invalid translation: '+source);window.HwasaekMessages[source]=values;}
 // Keep significant suffix spacing outside the trimmed message table.
 window.HwasaekMessages['호 ']=[' ',' ','号 ',' '];
