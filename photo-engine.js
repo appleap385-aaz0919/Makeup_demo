@@ -124,6 +124,8 @@
 
   const LIP_OUT = [61,185,40,39,37,0,267,269,270,409,291,375,321,405,314,17,84,181,91,146];
   const LIP_IN = [78,191,80,81,82,13,312,311,310,415,308,324,318,402,317,14,87,178,88,95];
+  // Hair at the face is darker, as roots are: how far the photo's strands drop, how much the dye itself dims, and how thin the finest hairs get.
+  const EDGE_SHADE=.85,EDGE_DIM=.2,EDGE_THIN=.35;
   const EYES = [[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246],[362,382,381,380,374,373,390,249,263,466,388,387,386,385,384,398]];
   const UPPER = [[33,246,161,160,159,158,157,173,133],[263,466,388,387,386,385,384,398,362]];
   const LOWER = [[33,7,163,144,145,153,154,155,133],[263,249,390,373,374,380,381,382,362]];
@@ -263,9 +265,6 @@
       // The whole face counts as skin beside hair, brows and eyes included, so the edge does not break next to them.
       const oval=canvas(w,h),og=oval.getContext('2d');og.scale(k,k);og.beginPath();curve(og,root.FacePhotoQuality.OVAL.map(i=>this.points[i]));og.fill();
       const face=og.getImageData(0,0,w,h).data;
-      // Brows and lashes are as dark as hair but are not the hair being dyed.
-      const own=canvas(w,h),wg=own.getContext('2d');wg.scale(k,k);wg.lineJoin='round';wg.lineWidth=this.unit*.06;for(const shape of [...BROWS,...EYES]){wg.beginPath();curve(wg,shape.map(i=>this.points[i]));wg.fill();wg.stroke();}
-      const ownPx=wg.getImageData(0,0,w,h).data,other=new Float32Array(n);for(let i=0;i<n;i++)other[i]=ownPx[i*4+3]/255;
       const open=new Float32Array(n);for(let i=0;i<n;i++)open[i]=close[i]<.05&&(clear[i]||face[i*4+3]>127)?1:0;
       const reach=twice(open,.17);
       // Below the eyes hair lies in the shadow of the face: a bright pixel on that line is skin mixed in, not a lit strand.
@@ -274,10 +273,21 @@
       const span=r(.03),row=new Float32Array(n),top=new Float32Array(n);
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=0;for(let q=Math.max(0,x-span);q<=Math.min(w-1,x+span);q++)m=Math.max(m,L[y*w+q]);row[y*w+x]=m;}
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=0;for(let q=Math.max(0,y-span);q<=Math.min(h-1,y+span);q++)m=Math.max(m,row[q*w+x]);top[y*w+x]=m;}
+      // The darkest spot close by: skin glimpsed between strands belongs to the lock, not to the forehead.
+      const step=Math.max(1,Math.round(u*.012)),line=new Float32Array(n),least=new Float32Array(n);
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=1;for(let q=Math.max(0,x-step);q<=Math.min(w-1,x+step);q++)v=Math.min(v,L[y*w+q]);line[y*w+x]=v;}
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=1;for(let q=Math.max(0,y-step);q<=Math.min(h-1,y+step);q++)v=Math.min(v,line[q*w+x]);least[y*w+x]=v;}
       // Local lightness of the hair alone, without the skin between strands.
       const hairy=new Float32Array(n);for(let i=0;i<n;i++){const bareL=(skin[0][i]*.2126+skin[1][i]*.7152+skin[2][i]*.0722)/255,part=clamp((bareL-L[i])/Math.max(.05,bareL-dark[i]));hairy[i]=Math.max(hair[i]>.97?1:0,part*part*part)*smooth(.02,.16,outer[i]);}
       const strands=spread(i=>L[i],hairy,.02,darkCount?darkSum/darkCount:.15);
-      return this.edgeMaps={w,h,k,skin,dark,reach,low,outer,inner,other:boxMean(other,w,h,r(.02)),ceiling:boxMean(top,w,h,span),mean:strands};
+      // Where hair crosses the corner of an eye, lashes and strands cannot be told apart: fade to the plain soft mask there. Tied-back hair that stays clear of the eye keeps its edge.
+      const eye=new Float32Array(n),corners=[33,263].map(i=>{
+        const q=this.points[i],cx=q.x*k,cy=q.y*k,span=u*.12;let touch=0;
+        for(let y=Math.max(0,Math.floor(cy-span));y<=Math.min(h-1,cy+span);y++)for(let x=Math.max(0,Math.floor(cx-span));x<=Math.min(w-1,cx+span);x++)touch=Math.max(touch,hair[y*w+x]);
+        return {x:q.x,y:q.y,touch:smooth(.2,.7,touch)};
+      });
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){let near=0;for(const q of corners)if(q.touch)near=Math.max(near,q.touch*(1-smooth(.14,.46,Math.hypot(x/k-q.x,y/k-q.y)/this.unit)));eye[y*w+x]=near;}
+      return this.edgeMaps={w,h,k,eye,skin,dark,reach,low,depth:twice(hair,.075),soft:boxMean(least,w,h,1),outer,inner,ceiling:boxMean(top,w,h,span),mean:strands};
     }
     // What each pixel near the edge is made of. None of it depends on the chosen color, so it is worked out once per photo.
     edgePixels(edge,m,maskWidth,minX,minY,width,height,source){
@@ -289,19 +299,22 @@
         for(let x=0;x<width;x++){
           const ex=clamp((x+minX+.5)*k-.5,0,w-1),x0=Math.floor(ex),x1=Math.min(w-1,x0+1),fx=ex-x0;
           i00=y0*w+x0;if(edge.reach[i00]<.001)continue;i10=y0*w+x1;i01=y1*w+x0;i11=y1*w+x1;a=(1-fx)*(1-fy);b=fx*(1-fy);c=(1-fx)*fy;d=fx*fy;
-          const band=smooth(.002,.05,at(edge.reach));if(!band)continue;
+          const band=smooth(.002,.05,at(edge.reach))*(1-.9*at(edge.eye));if(!band)continue;
           const p=y*width+x,j=p*4,alpha=m[((y+minY)*maskWidth+x+minX)*4+3]/255,near=smooth(.03,.3,at(edge.outer));if(!alpha&&near<.01)continue;
           const level=source[j]*.2126+source[j+1]*.7152+source[j+2]*.0722,skin=[at(edge.skin[0]),at(edge.skin[1]),at(edge.skin[2])],bare=skin[0]*.2126+skin[1]*.7152+skin[2]*.0722,dark=Math.max(6,Math.min(at(edge.dark)*255,bare-25));
           // The soft mask fades well inside the hair, which leaves real strands half dyed: a blurred band. A pixel in the
           // mask that is clearly darker than the skin is hair, so it gets the full dye from its own lightness, exactly
-          // like the hair further in. Beside a brow or an eye darkness proves nothing and the mask alone decides.
-          const other=at(edge.other),darker=smooth(.06,.4,1-level/bare),trust=Math.max(smooth(.6,.95,alpha),smooth(.08+.12*other,.42+.2*other,alpha)*(darker+(1-darker)*other));
+          // like the hair further in. That includes hair falling in front of an eye or a brow.
+          // A lit strand drops out of the pixel-exact mask, so the mask around it speaks for it.
+          const held=Math.max(alpha,at(edge.inner)*.9),rim=1-smooth(.4,.97,at(edge.depth)),darker=smooth(.06,.4+EDGE_THIN*rim,1-Math.min(level,at(edge.soft)*255)/bare),mask=at(edge.low),firm=Math.max(smooth(.6,.95,alpha)*(1-rim*(1-darker)),smooth(.08,.42,held)*darker,smooth(.12,.45,held)*.9*smooth(.1,.36,1-at(edge.soft)*255/bare));
+          // By the cheeks and jaw the soft mask already falls off the way the face's shadow does.
+          const trust=firm+(alpha-firm)*mask;
           // Finer hairs past the mask are a mix of hair and skin. Smooth shade stays shade: they are judged against the brightest skin close by.
-          const shade=Math.max(dark+20,bare*.3+Math.min(bare,at(edge.ceiling)*255)*.7),tone=shade/bare,fine=clamp((shade-level)/(shade-dark))*(1-other)*near,cover=Math.max(trust,fine);
+          const shade=Math.max(dark+20,bare*.3+Math.min(bare,at(edge.ceiling)*255)*.7),tone=shade/bare,fine=clamp((shade-level)/(shade-dark))*near*(1-mask),cover=Math.max(trust,fine);
           // Lightening flattens dark hair, so strands in the shaded edge get some of their contrast back.
           const around=Math.max(6,at(edge.mean)*255),own=level*Math.pow(clamp(level/around,.6,1.6),.6),lit=Math.min(own,Math.min(around,dark*1.3)*(1.1-.2*at(edge.low))+255*smooth(.55,1,alpha));
-          const strand=clamp(dark+(lit-dark)*trust,dark*.4,255),shown=Math.max(trust,smooth(.04,.6,fine));
-          spot.push(p);info.push(band,cover,strand,(alpha*(1-band)+shown*band)*255,skin[0]*tone,skin[1]*tone,skin[2]*tone);
+          const strand=clamp(dark+(lit-dark)*trust,dark*.4,255)*(1-EDGE_SHADE*rim),shown=Math.max(trust,smooth(.04,.6,fine));
+          spot.push(p);info.push(band,cover,strand,(alpha*(1-band)+shown*band)*255,skin[0]*tone,skin[1]*tone,skin[2]*tone,EDGE_DIM*rim);
         }
       }
       return this.edgeList={spot:Int32Array.from(spot),info:Float32Array.from(info)};
@@ -344,9 +357,9 @@
         if(edge){
           // Dye only the share of each edge pixel that is hair; the rest stays the skin under it.
           const {spot,info}=this.edgePixels(edge,m,mask.width,minX,minY,width,height,source);
-          for(let i=0,q=0;i<spot.length;i++,q+=7){
+          for(let i=0,q=0;i<spot.length;i++,q+=8){
             const j=spot[i]*4,k=Math.round(source[j]*.2126+source[j+1]*.7152+source[j+2]*.0722)*3,band=info[q],cover=info[q+1],strand=info[q+2],low=Math.floor(strand),part=strand-low,t=low*3,u=Math.min(255,low+1)*3;
-            for(let c=0;c<3;c++)pixels.data[j+c]=table[k+c]*(1-band)+(info[q+4+c]*(1-cover)+(table[t+c]*(1-part)+table[u+c]*part)*cover)*band;
+            for(let c=0;c<3;c++)pixels.data[j+c]=table[k+c]*(1-band)+(info[q+4+c]*(1-cover)+(table[t+c]*(1-part)+table[u+c]*part)*(1-info[q+7]*(.88+.14*c))*cover)*band;
             pixels.data[j+3]=info[q+3];
           }
         }
