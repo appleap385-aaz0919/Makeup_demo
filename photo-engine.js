@@ -130,6 +130,19 @@
   const BROWS = [[70,63,105,66,107,55,65,52,53,46],[336,296,334,293,300,276,283,282,295,285]];
   const clamp=(n,lo=0,hi=1)=>Math.max(lo,Math.min(hi,n));
   const smooth=(a,b,n)=>{const t=clamp((n-a)/(b-a));return t*t*(3-2*t);};
+  // Oklab (Björn Ottosson) for bright hair and brow colors.
+  const WARM_SHIFT=35*Math.PI/180;
+  const toLinear=c=>{c/=255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);};
+  const toSrgb=c=>clamp(c<=.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-.055)*255;
+  const toOklab=([red,green,blue])=>{
+    const r=toLinear(red),g=toLinear(green),b=toLinear(blue);
+    const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+    return [.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s];
+  };
+  const fromOklab=(L,a,b)=>{
+    const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
+    return [toSrgb(4.0767416621*l-3.3077115913*m+.2309699292*s),toSrgb(-1.2684380046*l+2.6097574011*m-.3413193965*s),toSrgb(-.0041960863*l-.7034186147*m+1.707614701*s)];
+  };
   const hexLightness=hex=>{const value=parseInt(hex.slice(1),16);return (((value>>16)&255)*.2126+((value>>8)&255)*.7152+(value&255)*.0722)/255;};
   function sampleGrid(data,w,h,x,y){
     x=clamp(x,0,w-1);y=clamp(y,0,h-1);const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,nx=Math.min(w-1,ix+1),ny=Math.min(h-1,iy+1);
@@ -244,12 +257,21 @@
         let median=0,cumulative=0;while(median<255&&(cumulative+=histogram[median])<total*.5)median++;
         const reference=clamp(median/255,.05,.8),channels=[1,3,5].map(offset=>parseInt(color.hex.slice(offset,offset+2),16)),target=(channels[0]*.2126+channels[1]*.7152+channels[2]*.0722)/255;
         const desired=Math.max(reference,target*.84),floor=name==='brow'?.4:Math.max(.22,.45-target*.25),gamma=clamp(Math.log(desired)/Math.log(reference),floor,1);
+        // Paint in Oklab so lightness follows perception: a yellow laid at a low sRGB value reads as
+        // olive. Strands darker than the target lean a little towards orange, as real blonde does.
+        // The painted color depends only on the source luminance, so one table of 256 covers every pixel.
+        const [targetL,targetA,targetB]=toOklab(channels),targetC=Math.hypot(targetA,targetB),targetH=Math.atan2(targetB,targetA);
+        const table=new Uint8ClampedArray(256*3);
+        for(let level=0;level<256;level++){
+          const lightness=Math.cbrt(Math.pow(level/255,gamma)),ratio=lightness/targetL;
+          const chroma=targetC*Math.min(1,ratio)*(ratio>1?clamp((1-lightness)/Math.max(.01,1-targetL)):1),hue=targetH-WARM_SHIFT*clamp(1-ratio);
+          table.set(fromOklab(lightness,chroma*Math.cos(hue),chroma*Math.sin(hue)),level*3);
+        }
         const painted=canvas(width,height),paint=painted.getContext('2d'),pixels=paint.createImageData(width,height);
         for(let y=0;y<height;y++)for(let x=0;x<width;x++){
           const j=(y*width+x)*4,alpha=m[((y+minY)*mask.width+x+minX)*4+3];if(!alpha)continue;
-          const l=(source[j]*.2126+source[j+1]*.7152+source[j+2]*.0722)/255,raised=Math.pow(l,gamma),chroma=Math.min(1,raised/Math.max(.01,target))*Math.min(1,(1-raised)/Math.max(.01,1-target));
-          for(let channel=0;channel<3;channel++)pixels.data[j+channel]=clamp(raised*255+(channels[channel]-target*255)*chroma,0,255);
-          pixels.data[j+3]=alpha;
+          const k=Math.round(source[j]*.2126+source[j+1]*.7152+source[j+2]*.0722)*3;
+          pixels.data[j]=table[k];pixels.data[j+1]=table[k+1];pixels.data[j+2]=table[k+2];pixels.data[j+3]=alpha;
         }
         paint.putImageData(pixels,0,0);layer={hex:color.hex,image:painted,x:minX,y:minY};this.fiberLayers[name]=layer;
       }

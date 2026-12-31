@@ -452,7 +452,7 @@ try {
     assert.equal(await evaluate("Array.from(document.querySelectorAll('#swatch-grid .swatch')).every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44&&parseFloat(getComputedStyle(b).fontSize)>=11})"),true,'Blonde swatches retain readable labels and touch targets');
     await screenshot(`blonde-hair-${width}`);
     await evaluate("document.getElementById('tab-eyes').click();document.querySelector('[data-eye-tool=brow]').click()");
-    assert.equal(await evaluate("document.querySelectorAll('#brow-palette button').length"),15,'Fourteen brow colors and none are available');
+    assert.equal(await evaluate("document.querySelectorAll('#brow-palette button').length"),24,'Twenty-three brow colors and none are available');
     await evaluate("Array.from(document.querySelectorAll('#brow-palette button')).find(b=>b.getAttribute('aria-label')==='눈썹 골든 블론드').click()");
     await evaluate("document.querySelector('#brow-palette button[aria-pressed=true]').scrollIntoView({block:'nearest'})");
     await screenshot(`blonde-brow-${width}`);
