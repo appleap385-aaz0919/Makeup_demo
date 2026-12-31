@@ -467,6 +467,60 @@
   <string name="msg_9c08970fce75" formatted="false">"선택 및 이동"</string>
   <string name="msg_a57ab05712bf" formatted="false">"개"</string>
   <string name="msg_b16bec1ce2b9" formatted="false">"가지"</string>
+  <string name="msg_91d86bbd6e15" formatted="false">"단색"</string>
+  <string name="msg_dd5d868d4075" formatted="false">"그라데이션"</string>
+  <string name="msg_a649e72191e3" formatted="false">"뿌리 염색"</string>
+  <string name="msg_d9f42ad5472c" formatted="false">"밑단 투톤"</string>
+  <string name="msg_d22402f5b916" formatted="false">"좌우 반반"</string>
+  <string name="msg_f225f52c1c22" formatted="false">"위에서 아래로 두 색이 자연스럽게 이어져요."</string>
+  <string name="msg_f07e46cacfe0" formatted="false">"정수리 쪽만 다른 색이에요."</string>
+  <string name="msg_2985b0e7e2e1" formatted="false">"아래쪽 머리만 다른 색이에요."</string>
+  <string name="msg_f245f9a5bf99" formatted="false">"가르마를 기준으로 좌우 색이 달라요."</string>
+  <string name="msg_fd231737a8da" formatted="false">"기장"</string>
+  <string name="msg_450c8a414b68" formatted="false">"뿌리"</string>
+  <string name="msg_dc0cf742d11b" formatted="false">"밑단"</string>
+  <string name="msg_dc0103c11a2b" formatted="false">"왼쪽"</string>
+  <string name="msg_f594aa6a15b9" formatted="false">"오른쪽"</string>
+  <string name="msg_b80d59f3a653" formatted="false">"원래 머리"</string>
+  <string name="msg_4a1715dcccda" formatted="false">"바뀌기 시작하는 위치"</string>
+  <string name="msg_edb35eec6aeb" formatted="false">"뿌리 길이"</string>
+  <string name="msg_478ab55523a7" formatted="false">"밑단 시작 위치"</string>
+  <string name="msg_001e793a4472" formatted="false">"귀"</string>
+  <string name="msg_1bfa2a79f54c" formatted="false">"가슴"</string>
+  <string name="msg_d68f30912311" formatted="false">"짧게"</string>
+  <string name="msg_e186972cde6d" formatted="false">"길게"</string>
+  <string name="msg_a0082a825e41" formatted="false">"턱선"</string>
+  <string name="msg_7881b57e7d18" formatted="false">"어깨"</string>
+  <string name="msg_3b3b573fb2ab" formatted="false">"번지는 정도"</string>
+  <string name="msg_423a6520d29f" formatted="false">"부드럽게"</string>
+  <string name="msg_8861b131f4c7" formatted="false">"머리를 묶었거나 짧은 사진이라 쓸 수 없어요. 머리를 풀고 어깨 아래까지 보이게 찍은 사진에서 써 보세요."</string>
+  <string name="msg_8191b84f163e" formatted="false">"머리를 묶었거나 짧은 사진이라 한 가지 색으로 보여 드려요. 머리를 풀고 어깨 아래까지 보이게 찍은 사진에서 써 보세요."</string>
+  <string name="msg_4fa6ef116f92" formatted="false">"여기부터 바뀌어요"</string>
+  <string name="msg_30858191854b" formatted="false">"여기까지 뿌리 색이에요"</string>
+  <string name="msg_6c0b9dd710ab" formatted="false">"위치"</string>
+  <string name="msg_12b30842de2a" formatted="false">"조절 항목"</string>
+  <string name="msg_ab143d6adced" formatted="false">"염색 방법"</string>
+  <string name="msg_261a1cb1051f" formatted="false">"바꿀 칸"</string>
+  <string name="msg_8b986fc3aabd" formatted="false">"눈썹도 머리색에 맞추기"</string>
+  <string name="msg_95550e8d78d1" formatted="false">"눈썹을 머리색에 맞췄어요"</string>
+  <string name="msg_968230afa05f" formatted="false">"눈썹을 머리색에 맞췄어요. 되돌리기로 돌아갈 수 있어요."</string>
+  <string name="msg_cfbb34255bd1" formatted="false">"이 조합으로 염색하려면"</string>
+  <string name="msg_177c88347815" formatted="false">"시술하지 않아요"</string>
+  <string name="msg_0a7ca1824391" formatted="false">"이 머리로 해 주세요"</string>
+  <string name="msg_3e9b639bc091" formatted="false">"화색에서 미리 입혀 본 머리예요"</string>
+  <string name="msg_47a0213aa0b0" formatted="false">"원하는 머리"</string>
+  <string name="msg_7f1157eb3295" formatted="false">"사진에 보이는 왼쪽과 오른쪽이에요"</string>
+  <string name="msg_739cc34a6f50" formatted="false">"귀 높이부터 색이 바뀌어요"</string>
+  <string name="msg_ba74620b5c71" formatted="false">"턱선부터 색이 바뀌어요"</string>
+  <string name="msg_b1bfaf251725" formatted="false">"어깨부터 색이 바뀌어요"</string>
+  <string name="msg_6130c671f755" formatted="false">"가슴부터 색이 바뀌어요"</string>
+  <string name="msg_e4b48445811e" formatted="false">"귀 아래쪽 머리만 색이 달라요"</string>
+  <string name="msg_b21737d726a6" formatted="false">"턱선 아래쪽 머리만 색이 달라요"</string>
+  <string name="msg_06cbb4cbea4c" formatted="false">"어깨 아래쪽 머리만 색이 달라요"</string>
+  <string name="msg_04247ecd2b65" formatted="false">"가슴 아래쪽 머리만 색이 달라요"</string>
+  <string name="msg_4a0fda206280" formatted="false">"정수리 가까이만 색이 달라요"</string>
+  <string name="msg_64d79053a9e3" formatted="false">"이마 높이까지 색이 달라요"</string>
+  <string name="msg_c799f605f94a" formatted="false">"눈높이까지 색이 달라요"</string>
   <string name="msg_282bfca6a801" formatted="false">"호 "</string>
   <string name="msg_e7af17107cce" formatted="false">"레드"</string>
   <string name="msg_5c94888b2e8d" formatted="false">"핑크"</string>

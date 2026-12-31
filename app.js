@@ -39,7 +39,31 @@ const hairTwoColor = () => hairStyle() !== 'solid';
 // Gradient and underneath need hair that falls below the chin; the engine reports it per photo.
 const hairLocked = style => Boolean(hairStyles[style]?.long && livePhoto && !livePhoto.hairLong);
 const hairIntensityKey = (slot = hairSlot) => slot === 'color' ? 'intensity' : 'intensity2';
-const hairPositionText = value => hairStyle() === 'root' ? `${value}%` : value < 20 ? '귀' : value < 45 ? '턱선' : value < 70 ? '어깨' : '가슴';
+// Named by where the line falls on this photo, since hair length changes what a slider value means.
+function hairPlace(hair = state.hair) {
+  const y = livePhoto?.hairLineY?.(hair.style, hair), e = livePhoto?.hairExtent;
+  if (y == null || !e) return '어깨';
+  const face = e.chin - e.forehead;
+  return y < (e.eyes + e.chin) / 2 ? '귀' : y < e.chin + face * .2 ? '턱선' : y < e.chin + face * .7 ? '어깨' : '가슴';
+}
+const hairPositionText = value => hairStyle() === 'root' ? `${value}%` : hairPlace();
+// Brows take the hair's own color, except beside vivid colors, where a neutral brow looks natural (owner's choice, 2026-12-31).
+const browMatches = { '와인 레드': '로즈 브라운', '라벤더': '토프', '딥 블루': '차콜', '딥 그린': '차콜' };
+function browMatch() {
+  if (!livePhoto?.browAvailable || !photoAssessment?.available?.hair) return null;
+  // The hair around the face decides: the top of a gradient, the roots of a root dye. A split has no single answer.
+  const style = hairStyle(), basis = style === 'split' ? null : style === 'root' ? state.hair.color2 : style !== 'solid' && hairLocked(style) ? state.hair.color || state.hair.color2 : state.hair.color;
+  return basis ? MakeupPalettes.brow.find(color => color.name === (browMatches[basis.name] || basis.name)) || null : null;
+}
+function renderBrowMatch() {
+  const button = $('brow-match'), color = activeTab === 'hair' ? browMatch() : null;
+  button.hidden = !color; if (!color) return;
+  const done = state.eyes.browColor?.code === color.code && state.eyes.browIntensity > 0;
+  button.disabled = done;
+  $('brow-match-dot').style.background = color.hex;
+  $('brow-match-text').textContent = done ? '눈썹을 머리색에 맞췄어요' : '눈썹도 머리색에 맞추기';
+  $('brow-match-name').textContent = color.name;
+}
 let history = [];
 let sampleMode = true;
 let comparisonMode = false;
@@ -349,6 +373,7 @@ function render() {
   $('eye-controls').hidden = activeTab !== 'eyes';
   $('hair-style').hidden = activeTab !== 'hair';
   if (activeTab === 'hair') renderHairStyle(); else $('hair-settings').hidden = true;
+  renderBrowMatch();
   // A look with a technique this photo cannot show is drawn in one color; say so once per photo.
   if (livePhoto && hairTwoColor() && hairLocked(hairStyle()) && hairLockNotice !== livePhoto) { hairLockNotice = livePhoto; notify('머리를 묶었거나 짧은 사진이라 한 가지 색으로 보여 드려요. 머리를 풀고 어깨 아래까지 보이게 찍은 사진에서 써 보세요.'); }
   const moleView=activeTab==='foundation'&&skinTool==='moles';
@@ -543,6 +568,11 @@ function renderQuick(){
   $('quick-detail').hidden=!model.detail;$('quick-detail').disabled=!available;
   document.querySelector('.quick-row').classList.toggle('no-strength',!model.strength);
 }
+$('brow-match').addEventListener('click', () => {
+  const color = browMatch(); if (!color) return;
+  mutate(() => { if (!state.eyes.browColor && state.eyes.browIntensity === initial.eyes.browIntensity) state.eyes.browIntensity = 60; state.eyes.browColor = color; });
+  notify('눈썹을 머리색에 맞췄어요. 되돌리기로 돌아갈 수 있어요.');
+});
 $('quick-switch').addEventListener('click',()=>quickModel().toggle?.run());
 for(const button of document.querySelectorAll('[data-quick-mode]'))button.addEventListener('click',()=>{quickHairMode=button.dataset.quickMode;render();});
 {

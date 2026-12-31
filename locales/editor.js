@@ -317,6 +317,26 @@ JPG, PNG, WebP 사진을 선택해주세요.¦Choose a JPG, PNG or WebP photo.¦
 조절 항목¦Adjust¦調整項目¦调节项目¦Ajuste
 염색 방법¦Dye technique¦カラーの方法¦染发方式¦Técnica
 바꿀 칸¦Slot to change¦変える部分¦要更改的部分¦Parte a cambiar
+눈썹도 머리색에 맞추기¦Match brows to hair¦眉も髪色に合わせる¦眉色也配合发色¦Igualar cejas al cabello
+눈썹을 머리색에 맞췄어요¦Brows match your hair¦眉を髪色に合わせました¦眉色已配合发色¦Cejas a juego con el cabello
+눈썹을 머리색에 맞췄어요. 되돌리기로 돌아갈 수 있어요.¦Brows now match your hair. Tap Undo to go back.¦眉を髪色に合わせました。「元に戻す」で戻せます。¦眉色已配合发色。可点撤销恢复。¦Cejas a juego con el cabello. Puedes deshacerlo.
+이 조합으로 염색하려면¦To get this combination¦この組み合わせに染めるには¦想染成这个组合¦Para lograr esta combinación
+시술하지 않아요¦No dye here¦ここは染めません¦此处不染¦Aquí no se tiñe
+이 머리로 해 주세요¦I'd like this hair, please¦この髪にしてください¦请帮我做成这样的头发¦Quiero este cabello, por favor
+화색에서 미리 입혀 본 머리예요¦Previewed in HWASAEK¦HWASAEKで試した髪です¦这是在 HWASAEK 预览的头发¦Vista previa hecha en HWASAEK
+원하는 머리¦The hair I want¦なりたい髪¦想要的头发¦El cabello que quiero
+사진에 보이는 왼쪽과 오른쪽이에요¦Left and right as seen in the photo¦写真で見た左右です¦以照片中看到的左右为准¦Izquierda y derecha tal como se ven en la foto
+귀 높이부터 색이 바뀌어요¦Changes from ear level¦耳の高さから色が変わります¦从耳朵高度开始变色¦Cambia desde las orejas
+턱선부터 색이 바뀌어요¦Changes from the jawline¦あごのラインから色が変わります¦从下颌线开始变色¦Cambia desde la mandíbula
+어깨부터 색이 바뀌어요¦Changes from the shoulders¦肩から色が変わります¦从肩膀开始变色¦Cambia desde los hombros
+가슴부터 색이 바뀌어요¦Changes from the chest¦胸から色が変わります¦从胸口开始变色¦Cambia desde el pecho
+귀 아래쪽 머리만 색이 달라요¦Different color below the ears¦耳より下だけ色が違います¦仅耳朵以下颜色不同¦Otro color por debajo de las orejas
+턱선 아래쪽 머리만 색이 달라요¦Different color below the jawline¦あごより下だけ色が違います¦仅下颌线以下颜色不同¦Otro color por debajo de la mandíbula
+어깨 아래쪽 머리만 색이 달라요¦Different color below the shoulders¦肩より下だけ色が違います¦仅肩膀以下颜色不同¦Otro color por debajo de los hombros
+가슴 아래쪽 머리만 색이 달라요¦Different color below the chest¦胸より下だけ色が違います¦仅胸口以下颜色不同¦Otro color por debajo del pecho
+정수리 가까이만 색이 달라요¦Different color close to the scalp¦頭頂部の近くだけ色が違います¦仅靠近头顶处颜色不同¦Otro color solo cerca de la raíz
+이마 높이까지 색이 달라요¦Different color down to the forehead¦額の高さまで色が違います¦到额头高度为止颜色不同¦Otro color hasta la frente
+눈높이까지 색이 달라요¦Different color down to eye level¦目の高さまで色が違います¦到眼睛高度为止颜色不同¦Otro color hasta los ojos
 `.trim().split('\n')){const [source,...values]=row.split('¦').map(s=>s.replaceAll('\\n','\n'));if(values.length!==4)throw new Error('Invalid translation: '+source);window.HwasaekMessages[source]=values;}
 // Keep significant suffix spacing outside the trimmed message table.
 window.HwasaekMessages['호 ']=[' ',' ','号 ',' '];

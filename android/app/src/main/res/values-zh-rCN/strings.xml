@@ -467,6 +467,60 @@
   <string name="msg_9c08970fce75" formatted="false">"选择并移动"</string>
   <string name="msg_a57ab05712bf" formatted="false">"颗"</string>
   <string name="msg_b16bec1ce2b9" formatted="false">"色"</string>
+  <string name="msg_91d86bbd6e15" formatted="false">"单色"</string>
+  <string name="msg_dd5d868d4075" formatted="false">"渐变"</string>
+  <string name="msg_a649e72191e3" formatted="false">"发根染色"</string>
+  <string name="msg_d9f42ad5472c" formatted="false">"发尾双色"</string>
+  <string name="msg_d22402f5b916" formatted="false">"左右双色"</string>
+  <string name="msg_f225f52c1c22" formatted="false">"两种颜色从上到下自然过渡。"</string>
+  <string name="msg_f07e46cacfe0" formatted="false">"只有发根是不同的颜色。"</string>
+  <string name="msg_2985b0e7e2e1" formatted="false">"只有下半部分头发是不同的颜色。"</string>
+  <string name="msg_f245f9a5bf99" formatted="false">"以发缝为界，左右颜色不同。"</string>
+  <string name="msg_fd231737a8da" formatted="false">"发身"</string>
+  <string name="msg_450c8a414b68" formatted="false">"发根"</string>
+  <string name="msg_dc0cf742d11b" formatted="false">"发尾"</string>
+  <string name="msg_dc0103c11a2b" formatted="false">"左侧"</string>
+  <string name="msg_f594aa6a15b9" formatted="false">"右侧"</string>
+  <string name="msg_b80d59f3a653" formatted="false">"原发色"</string>
+  <string name="msg_4a1715dcccda" formatted="false">"开始变化的位置"</string>
+  <string name="msg_edb35eec6aeb" formatted="false">"发根长度"</string>
+  <string name="msg_478ab55523a7" formatted="false">"发尾开始的位置"</string>
+  <string name="msg_001e793a4472" formatted="false">"耳朵"</string>
+  <string name="msg_1bfa2a79f54c" formatted="false">"胸口"</string>
+  <string name="msg_d68f30912311" formatted="false">"短"</string>
+  <string name="msg_e186972cde6d" formatted="false">"长"</string>
+  <string name="msg_a0082a825e41" formatted="false">"下颌线"</string>
+  <string name="msg_7881b57e7d18" formatted="false">"肩膀"</string>
+  <string name="msg_3b3b573fb2ab" formatted="false">"过渡程度"</string>
+  <string name="msg_423a6520d29f" formatted="false">"柔和"</string>
+  <string name="msg_8861b131f4c7" formatted="false">"头发扎起或较短的照片无法使用。请换一张头发散开、长过肩膀的照片试试。"</string>
+  <string name="msg_8191b84f163e" formatted="false">"头发扎起或较短，因此以单色显示。请换一张头发散开、长过肩膀的照片试试。"</string>
+  <string name="msg_4fa6ef116f92" formatted="false">"从这里开始变化"</string>
+  <string name="msg_30858191854b" formatted="false">"发根颜色到这里"</string>
+  <string name="msg_6c0b9dd710ab" formatted="false">"位置"</string>
+  <string name="msg_12b30842de2a" formatted="false">"调节项目"</string>
+  <string name="msg_ab143d6adced" formatted="false">"染发方式"</string>
+  <string name="msg_261a1cb1051f" formatted="false">"要更改的部分"</string>
+  <string name="msg_8b986fc3aabd" formatted="false">"眉色也配合发色"</string>
+  <string name="msg_95550e8d78d1" formatted="false">"眉色已配合发色"</string>
+  <string name="msg_968230afa05f" formatted="false">"眉色已配合发色。可点撤销恢复。"</string>
+  <string name="msg_cfbb34255bd1" formatted="false">"想染成这个组合"</string>
+  <string name="msg_177c88347815" formatted="false">"此处不染"</string>
+  <string name="msg_0a7ca1824391" formatted="false">"请帮我做成这样的头发"</string>
+  <string name="msg_3e9b639bc091" formatted="false">"这是在 HWASAEK 预览的头发"</string>
+  <string name="msg_47a0213aa0b0" formatted="false">"想要的头发"</string>
+  <string name="msg_7f1157eb3295" formatted="false">"以照片中看到的左右为准"</string>
+  <string name="msg_739cc34a6f50" formatted="false">"从耳朵高度开始变色"</string>
+  <string name="msg_ba74620b5c71" formatted="false">"从下颌线开始变色"</string>
+  <string name="msg_b1bfaf251725" formatted="false">"从肩膀开始变色"</string>
+  <string name="msg_6130c671f755" formatted="false">"从胸口开始变色"</string>
+  <string name="msg_e4b48445811e" formatted="false">"仅耳朵以下颜色不同"</string>
+  <string name="msg_b21737d726a6" formatted="false">"仅下颌线以下颜色不同"</string>
+  <string name="msg_06cbb4cbea4c" formatted="false">"仅肩膀以下颜色不同"</string>
+  <string name="msg_04247ecd2b65" formatted="false">"仅胸口以下颜色不同"</string>
+  <string name="msg_4a0fda206280" formatted="false">"仅靠近头顶处颜色不同"</string>
+  <string name="msg_64d79053a9e3" formatted="false">"到额头高度为止颜色不同"</string>
+  <string name="msg_c799f605f94a" formatted="false">"到眼睛高度为止颜色不同"</string>
   <string name="msg_282bfca6a801" formatted="false">"号 "</string>
   <string name="msg_e7af17107cce" formatted="false">"红色"</string>
   <string name="msg_5c94888b2e8d" formatted="false">"粉色"</string>
