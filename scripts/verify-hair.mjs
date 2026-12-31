@@ -57,8 +57,10 @@ await browserTask(async({evaluate,navigate})=>{
     assert(brow.available&&brow.share<.2,`${photo}: brow mask stays off the hair ${JSON.stringify(brow)}`);
     console.log('✔',photo,JSON.stringify({ombre,root,under,split,blonde}));
   }
-  // The tied-back sample cannot show lengths: gradient and underneath fall back to one color.
-  const tied=await evaluate(`(async()=>{const r=await __hair.open('assets/sample-portrait.png');
+  // First-time visitors try techniques on the default sample, so it must have long, loose hair.
+  assert.equal(await evaluate("(async()=>(await __hair.open(SAMPLE_PHOTO)).hairLong)()"),true,'The default sample shows every hair technique');
+  // The tied-back portrait (the former sample) cannot show lengths: gradient and underneath fall back to one color.
+  const tied=await evaluate(`(async()=>{const r=await __hair.open('scripts/fixtures/tied-portrait.png');
     const same=(a,b)=>{let d=0;for(let i=0;i<a.length;i++)d=Math.max(d,Math.abs(a[i]-b[i]));return d;};
     return {long:r.hairLong,ombre:same(__hair.draw(r,{style:'ombre',color:null,color2:'애쉬 베이지',intensity2:80}),__hair.draw(r,{color:'애쉬 베이지',intensity:80})),
       under:same(__hair.draw(r,{style:'underneath',color:'다크 브라운',intensity:55,color2:'라벤더',intensity2:85}),__hair.draw(r,{color:'다크 브라운',intensity:55})),

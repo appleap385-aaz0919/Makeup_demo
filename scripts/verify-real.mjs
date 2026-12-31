@@ -3,12 +3,13 @@ import { mkdir, writeFile, mkdtemp, readdir, stat, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+const cdpPort=process.env.HWASAEK_CDP_PORT||9226; // verify-all gives each check its own browser
 const siteUrl = new URL(process.env.HWASAEK_URL || 'http://127.0.0.1:4173/').href;
 
 const profile = await mkdtemp(path.join(tmpdir(), 'hwasaek-ui-'));
 const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', [
   '--headless=new', '--disable-gpu', '--in-process-gpu', '--no-sandbox', '--no-first-run', '--no-default-browser-check',
-  '--disable-background-networking', '--remote-debugging-port=9226', `--user-data-dir=${profile}`, 'about:blank',
+  '--disable-background-networking', `--remote-debugging-port=${cdpPort}`, `--user-data-dir=${profile}`, 'about:blank',
 ], { windowsHide: true, stdio: ['ignore','ignore','pipe'] });
 let browserLog = '';
 chrome.stderr.on('data', chunk => { browserLog = (browserLog + chunk).slice(-5000); });
@@ -16,7 +17,7 @@ let socket;
 try {
   let target;
   for (let i = 0; i < 40; i++) {
-    try { target = (await (await fetch('http://127.0.0.1:9226/json')).json()).find(t => t.type === 'page'); if (target) break; } catch {}
+    try { target = (await (await fetch(`http://127.0.0.1:${cdpPort}/json`)).json()).find(t => t.type === 'page'); if (target) break; } catch {}
     await new Promise(r => setTimeout(r, 250));
   }
   assert(target, 'Headless Chrome did not start');
@@ -102,7 +103,7 @@ try {
   await send('DOM.enable');
   const doc=await send('DOM.getDocument');
   const input=await send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'#photo-input'});
-  await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[path.resolve('assets/sample-portrait.png')]});
+  await send('DOM.setFileInputFiles',{nodeId:input.nodeId,files:[path.resolve('scripts/fixtures/tied-portrait.png')]});
   await waitFor("photoAssessment && photoAssessment.status !== 'loading'");
   const assessment=await evaluate('photoAssessment');
   console.log('Actual portrait analysis:',JSON.stringify(assessment));
@@ -255,7 +256,7 @@ try {
   await evaluate("setEditorView('photo');document.getElementById('compare-view').click()");
   await screenshot('real-compare-expanded');
   await evaluate("setComparison(false);setEditorView('normal')");
-  async function fixture(kind){await evaluate(`(async()=>{const image=new Image();image.src='assets/sample-portrait.png';await image.decode();const c=document.createElement('canvas');c.width=1200;c.height=800;const ctx=c.getContext('2d');ctx.fillStyle='#e2e3e6';ctx.fillRect(0,0,c.width,c.height);const kind=${JSON.stringify(kind)};if(kind==='multiple'){ctx.drawImage(image,0,100,600,600);ctx.drawImage(image,600,100,600,600);}if(kind==='small')ctx.drawImage(image,550,350,100,100);if(kind==='cropped')ctx.drawImage(image,300,300,650,700,0,0,1200,800);if(kind==='tilted'){ctx.save();ctx.translate(600,400);ctx.rotate(Math.PI/12);ctx.drawImage(image,-350,-350,700,700);ctx.restore();}const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));const transfer=new DataTransfer();transfer.items.add(new File([blob],kind+'.png',{type:'image/png'}));const input=document.getElementById('photo-input');input.files=transfer.files;window.qaBeforeSequence=photoSequence;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);await waitFor("photoSequence > window.qaBeforeSequence && photoAssessment && photoAssessment.status !== 'loading'");return evaluate('photoAssessment');}
+  async function fixture(kind){await evaluate(`(async()=>{const image=new Image();image.src='scripts/fixtures/tied-portrait.png';await image.decode();const c=document.createElement('canvas');c.width=1200;c.height=800;const ctx=c.getContext('2d');ctx.fillStyle='#e2e3e6';ctx.fillRect(0,0,c.width,c.height);const kind=${JSON.stringify(kind)};if(kind==='multiple'){ctx.drawImage(image,0,100,600,600);ctx.drawImage(image,600,100,600,600);}if(kind==='small')ctx.drawImage(image,550,350,100,100);if(kind==='cropped')ctx.drawImage(image,300,300,650,700,0,0,1200,800);if(kind==='tilted'){ctx.save();ctx.translate(600,400);ctx.rotate(Math.PI/12);ctx.drawImage(image,-350,-350,700,700);ctx.restore();}const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));const transfer=new DataTransfer();transfer.items.add(new File([blob],kind+'.png',{type:'image/png'}));const input=document.getElementById('photo-input');input.files=transfer.files;window.qaBeforeSequence=photoSequence;input.dispatchEvent(new Event('change',{bubbles:true}));})()`);await waitFor("photoSequence > window.qaBeforeSequence && photoAssessment && photoAssessment.status !== 'loading'");return evaluate('photoAssessment');}
   const noFace=await fixture('empty');console.log('Actual empty image:',JSON.stringify(noFace));assert.equal(noFace.code,'no-face');await screenshot('real-no-face');
   const multiple=await fixture('multiple');console.log('Actual two portraits:',JSON.stringify(multiple));assert.equal(multiple.code,'multiple-faces');
   const small=await fixture('small');console.log('Actual small portrait:',JSON.stringify(small));assert.equal(small.status,'blocked');

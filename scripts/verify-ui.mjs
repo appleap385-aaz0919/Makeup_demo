@@ -3,12 +3,13 @@ import { mkdir, writeFile, mkdtemp, readdir, stat, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+const cdpPort=process.env.HWASAEK_CDP_PORT||9226; // verify-all gives each check its own browser
 const siteUrl=new URL(process.env.HWASAEK_URL || 'http://127.0.0.1:4173/').href;
 
 const profile = await mkdtemp(path.join(tmpdir(), 'hwasaek-ui-'));
 const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', [
   '--headless=new', '--disable-gpu', '--in-process-gpu', '--no-sandbox', '--no-first-run', '--no-default-browser-check',
-  '--disable-background-networking', '--remote-debugging-port=9226', `--user-data-dir=${profile}`, 'about:blank',
+  '--disable-background-networking', `--remote-debugging-port=${cdpPort}`, `--user-data-dir=${profile}`, 'about:blank',
 ], { windowsHide: true, stdio: ['ignore','ignore','pipe'] });
 let browserLog = '';
 chrome.stderr.on('data', chunk => { browserLog = (browserLog + chunk).slice(-5000); });
@@ -16,7 +17,7 @@ let socket;
 try {
   let target;
   for (let i = 0; i < 40; i++) {
-    try { target = (await (await fetch('http://127.0.0.1:9226/json')).json()).find(t => t.type === 'page'); if (target) break; } catch {}
+    try { target = (await (await fetch(`http://127.0.0.1:${cdpPort}/json`)).json()).find(t => t.type === 'page'); if (target) break; } catch {}
     await new Promise(r => setTimeout(r, 250));
   }
   assert(target, 'Headless Chrome did not start');
@@ -466,7 +467,7 @@ try {
   const doc = await send('DOM.getDocument');
   const fileInput = await send('DOM.querySelector', { nodeId:doc.root.nodeId, selector:'#photo-input' });
   await evaluate('window.qaOriginalAnalyze=window.HwasaekPhotoEngine.analyze; window.HwasaekPhotoEngine.analyze=()=>new Promise(()=>{})');
-  await send('DOM.setFileInputFiles', {nodeId:fileInput.nodeId,files:[path.resolve('assets/sample-portrait.png')]});
+  await send('DOM.setFileInputFiles', {nodeId:fileInput.nodeId,files:[path.resolve('scripts/fixtures/tied-portrait.png')]});
   for (let i=0;i<30;i++) { if(await evaluate("document.getElementById('portrait-frame').classList.contains('photo-mode')")) break; await new Promise(r=>setTimeout(r,100)); }
   assert.equal(await evaluate("document.getElementById('rendered-photo').hidden"), true);
   assert.equal(await evaluate('state.foundation.moles.length===0 && history.every(snapshot=>snapshot.foundation.moles.length===0)'),true,'New photos clear mark positions and their old undo snapshots');
@@ -484,7 +485,7 @@ try {
   await waitFor("!savingImage && document.getElementById('toast').textContent.includes('저장했어요')",30);
   assert.equal(await evaluate("document.getElementById('toast').textContent"), '이미지를 저장했어요.');
   let exported;
-  for (let i=0;i<50;i++) {
+  for (let i=0;i<200;i++) { // the file lands a little after the toast, later still when checks run together
     for (const name of await readdir('screenshots')) {
       if (!/^hwasaek-\d+\.png$/.test(name)) continue;
       const info = await stat(path.join('screenshots',name));
@@ -497,7 +498,7 @@ try {
   // Test application recovery with controlled analysis results, not a claim of model accuracy.
   const unavailable={foundation:false,lip:false,blush:false,eyes:false,hair:false};
   async function uploadAgain() {
-    await send('DOM.setFileInputFiles',{nodeId:fileInput.nodeId,files:[path.resolve('assets/sample-portrait.png')]});
+    await send('DOM.setFileInputFiles',{nodeId:fileInput.nodeId,files:[path.resolve('scripts/fixtures/tied-portrait.png')]});
   }
   function innerHeightOf(height){return height;}
   async function waitFor(expression,seconds=3) {
@@ -544,7 +545,7 @@ try {
   await waitFor("typeof window.qaResolveAnalysis === 'function' && photoAssessment?.status === 'loading'");
   await evaluate(`window.HwasaekPhotoEngine.analyze=window.qaOriginalAnalyze; document.getElementById('use-sample-photo').click(); window.qaResolveAnalysis({assessment:${JSON.stringify({status:'blocked',code:'no-face',message:'STALE RESULT',available:unavailable})}})`);
   await waitFor("sampleMode && Boolean(livePhoto) && document.getElementById('photo-status').hidden");
-  assert.equal(await evaluate("document.getElementById('portrait').getAttribute('src')"),'assets/sample-portrait.png');
+  assert.equal(await evaluate("document.getElementById('portrait').getAttribute('src')"),'assets/sample-long-hair.jpg');
   const brokenImage=path.join(profile,'broken.png');
   await writeFile(brokenImage,Buffer.from('not an image'));
   await send('DOM.setFileInputFiles',{nodeId:fileInput.nodeId,files:[brokenImage]});

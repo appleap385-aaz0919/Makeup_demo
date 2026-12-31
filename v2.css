@@ -429,3 +429,4 @@ dialog:focus,dialog[tabindex]:focus-visible{outline:none}
 #hair-line{position:fixed;z-index:30;height:0;border-top:2px dashed #ffffffe6;pointer-events:none;filter:drop-shadow(0 1px 2px #0006)}
 #hair-line span{position:absolute;left:12px;top:-28px;padding:3px 10px;border-radius:12px;background:#292526cc;color:#fff;font-size:12px;white-space:nowrap}
 .toast{word-break:keep-all}
+.overlay-top-left .sample-badge{background:#29252680;border-radius:12px;padding:4px 9px;margin-top:6px;opacity:1}

@@ -48,7 +48,9 @@ let holdingOriginal = false;
 let photoZoom = null;
 // Other modules (looks.js) observe edits without changing this file's flow.
 const renderHooks = [];
-let photoUrl = 'assets/sample-portrait.png';
+// Loose hair below the shoulders, so every hair technique works on the sample too.
+const SAMPLE_PHOTO = 'assets/sample-long-hair.jpg', SAMPLE_RATIO = 1122 / 1402;
+let photoUrl = SAMPLE_PHOTO;
 let toastTimer;
 let livePhoto = null;
 let photoAssessment = null;
@@ -126,7 +128,15 @@ function selectHairStyle(style) {
     else if (previous === 'solid') { if (hair.color) { hair.color2 = hair.color; hair.intensity2 = hair.intensity; } hair.color = null; }
     hair.style = style;
   });
-  hairSlot = 'color2'; render();
+  hairSlot = 'color2'; render(); autoZoom();
+}
+// A chosen chip may sit past the edge of its one-line row; bring it in when the choice changes.
+function revealPressedChip(row) {
+  const chip = row.querySelector('[aria-pressed=true]'), key = chip?.textContent || '';
+  if (!chip || row.dataset.pressed === key || !row.clientWidth) return;
+  row.dataset.pressed = key;
+  const a = row.getBoundingClientRect(), b = chip.getBoundingClientRect();
+  if (b.left < a.left || b.right > a.right) row.scrollLeft += b.left - a.left - (a.width - b.width) / 2;
 }
 function hairSlotButton(key, label, className) {
   const color = state.hair[key], button = document.createElement('button');
@@ -148,7 +158,7 @@ function renderHairStyle() {
     button.disabled = !livePhoto || !partAvailable();
     button.addEventListener('click', () => selectHairStyle(key)); chips.append(button);
   }
-  chips.scrollLeft = scroll;
+  chips.scrollLeft = scroll; revealPressedChip(chips);
   $('hair-style-desc').textContent = info.desc || ''; $('hair-style-desc').hidden = !info.desc;
   const slots = $('hair-slots'); slots.hidden = style === 'solid'; slots.replaceChildren();
   if (style !== 'solid') ['color', 'color2'].forEach((key, i) => slots.append(hairSlotButton(key, info.slots[i], 'hair-slot')));
@@ -502,6 +512,7 @@ function renderQuick(){
     }
     row.scrollLeft=scroll;
   }
+  revealPressedChip($('quick-chips'));
   const swatches=$('quick-swatches');
   swatches.hidden=!model.colors;
   if(model.colors){
@@ -640,6 +651,12 @@ function autoZoom(){
   if(!livePhoto?.points||comparisonMode||originalMode||moleEditing()||photoZoom.userZoomed)return;
   const frame=$('portrait-frame'),w=livePhoto.base.width,h=livePhoto.base.height;
   const ratio=Math.min(frame.clientWidth/w,frame.clientHeight/h);
+  // A gradient or underneath color sits at the ends, which the panel would hide: show the hair top to bottom.
+  const extent=livePhoto.hairExtent;
+  if(activeTab==='hair'&&hairStyles[hairStyle()].long&&!hairLocked(hairStyle())&&extent){
+    const top=Math.max(0,extent.top-h*.02),bottom=Math.min(h,extent.bottom+h*.02),xs=livePhoto.points.map(p=>p.x/w);
+    autoZoomed=true;photoZoom.focus((Math.min(...xs)+Math.max(...xs))/2,(top+bottom)/2/h,Math.min(restingView()?.scale||1,frame.clientHeight/((bottom-top)*ratio)));return;
+  }
   const indices=zoomRegions[activeTab];
   if(indices){
     const points=indices.map(i=>livePhoto.points[i]).filter(Boolean);
@@ -938,8 +955,8 @@ $('return-sample').addEventListener('click', () => {
   livePhoto = null; photoAssessment = null; renderedStateKey = '';
   $('photo-status').hidden = true;
   sampleMode = true;
-  $('portrait').src = 'assets/sample-portrait.png';
-  $('portrait-frame').style.removeProperty('--photo-ratio');
+  $('portrait').src = SAMPLE_PHOTO;
+  $('portrait-frame').style.setProperty('--photo-ratio', SAMPLE_RATIO);
   $('portrait').alt = '메이크업을 체험할 수 있는 정면 샘플 얼굴';
   $('comparison-original').querySelector('img').src = $('portrait').src;
   $('portrait-frame').classList.remove('photo-mode');
@@ -947,7 +964,7 @@ $('return-sample').addEventListener('click', () => {
   $('save-button').disabled = false;
   $('save-button').removeAttribute('title');
   if (photoUrl?.startsWith('blob:')) URL.revokeObjectURL(photoUrl);
-  photoUrl = 'assets/sample-portrait.png';
+  photoUrl = SAMPLE_PHOTO;
   analyzeCurrentPhoto();
 });
 
