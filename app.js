@@ -921,6 +921,7 @@ async function analyzeCurrentPhoto() {
     if(sequence !== photoSequence)return;
     photoAssessment = result.assessment;
     livePhoto = result.renderer || null;
+    if(livePhoto)livePhoto.onEdge=()=>{if(sequence===photoSequence){renderedStateKey='';render();}};
     if(photoAssessment.status === 'ready') {
       $('photo-status').hidden = true;
       notify('준비를 마쳤어요. 색을 골라 보세요.');

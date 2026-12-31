@@ -12,7 +12,7 @@ await browserTask(async({evaluate,navigate})=>{
   for(let i=0;i<200;i++){if(await evaluate("!!window.HwasaekPhotoEngine&&typeof hairs!=='undefined'"))break;await pause(100);}
   // Mean change against the photo inside a band of hair rows; a band is fractions between two y values.
   await evaluate(`window.__hair={
-    async open(src){const img=new Image();img.src=src;await img.decode();return (await HwasaekPhotoEngine.analyze(img)).renderer;},
+    async open(src){const img=new Image();img.src=src;await img.decode();const r=(await HwasaekPhotoEngine.analyze(img)).renderer;await r.edgeReady;return r;},
     draw(r,hair){const s=structuredClone(initial);const by=n=>n?hairs.find(x=>x.name===n):null;Object.assign(s.hair,hair,{color:by(hair.color),color2:by(hair.color2)});
       const c=document.createElement('canvas');c.width=r.base.width;c.height=r.base.height;r.render(c,s);return c.getContext('2d').getImageData(0,0,c.width,c.height).data;},
     change(r,data,y0,y1,side=0){const W=r.base.width,base=r.base.getContext('2d').getImageData(0,0,W,r.base.height).data,mask=r.masks.hair.getContext('2d').getImageData(0,0,W,r.base.height).data;

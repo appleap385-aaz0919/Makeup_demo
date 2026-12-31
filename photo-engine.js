@@ -72,12 +72,14 @@
   }
 
   let inferenceWorker,jobId=0;
-  const jobs=new Map();
+  const jobs=new Map(),edges=new Map();
+  const dropEdges=()=>{for(const give of edges.values())give(undefined);edges.clear();};
   function getWorker(){
     if(inferenceWorker)return inferenceWorker;
     if(typeof Worker==='undefined'||typeof OffscreenCanvas==='undefined')throw new Error('unsupported-browser');
     inferenceWorker=new Worker(new URL('photo-worker.js',document.baseURI));
     inferenceWorker.onmessage=({data})=>{
+      if('edge' in data){const give=edges.get(data.id);edges.delete(data.id);give?.(data.edge);return;}
       const job=jobs.get(data.id);if(!job)return;
       if(data.progress){job.progress(data.progress);return;}
       jobs.delete(data.id);clearTimeout(job.timer);
@@ -85,7 +87,7 @@
     };
     inferenceWorker.onerror=()=>{
       inferenceWorker.terminate();inferenceWorker=null;
-      for(const job of jobs.values()){clearTimeout(job.timer);job.reject(new Error('analysis-error'));}jobs.clear();
+      for(const job of jobs.values()){clearTimeout(job.timer);job.reject(new Error('analysis-error'));}jobs.clear();dropEdges();
     };
     return inferenceWorker;
   }
@@ -95,11 +97,13 @@
     base.getContext('2d').drawImage(image,0,0,base.width,base.height);
     const worker=getWorker(),bitmap=await createImageBitmap(base),id=++jobId;
     if(!isCurrent()){bitmap.close();throw new Error('cancelled');}
+    let early=null; // the edge may arrive while masks are still being copied
     const result=await new Promise((resolve,reject)=>{
       const timer=setTimeout(()=>{
         worker.terminate();inferenceWorker=null;
-        for(const job of jobs.values()){clearTimeout(job.timer);job.reject(new Error('model-timeout'));}jobs.clear();
+        for(const job of jobs.values()){clearTimeout(job.timer);job.reject(new Error('model-timeout'));}jobs.clear();dropEdges();
       },180000);
+      edges.set(id,edge=>{early={edge};});
       jobs.set(id,{resolve,reject,timer,progress:message=>{if(isCurrent())progress(message);}});
       worker.postMessage({id,bitmap},[bitmap]);
     });
@@ -119,6 +123,8 @@
       }
     }finally{for(const bitmap of Object.values(result.prepared.masks))bitmap.close();}
     if(!isCurrent())throw new Error('cancelled');
+    if(early){if(early.edge!==undefined)renderer.edge=early.edge;renderer.edgeReady=Promise.resolve();}
+    else{renderer.edgePending=true;renderer.edgeReady=new Promise(resolve=>edges.set(id,edge=>{renderer.receiveEdge(edge);resolve();}));}
     return {assessment:result.assessment,renderer};
   }
 
@@ -157,9 +163,11 @@
       let sum=0;for(let x=0;x<=Math.min(r,w-1);x++)sum+=data[y*w+x];
       for(let x=0;x<w;x++){horizontal[y*w+x]=sum/(Math.min(w-1,x+r)-Math.max(0,x-r)+1);if(x-r>=0)sum-=data[y*w+x-r];if(x+r+1<w)sum+=data[y*w+x+r+1];}
     }
-    for(let x=0;x<w;x++){
-      let sum=0;for(let y=0;y<=Math.min(r,h-1);y++)sum+=horizontal[y*w+x];
-      for(let y=0;y<h;y++){out[y*w+x]=sum/(Math.min(h-1,y+r)-Math.max(0,y-r)+1);if(y-r>=0)sum-=horizontal[(y-r)*w+x];if(y+r+1<h)sum+=horizontal[(y+r+1)*w+x];}
+    const sums=new Float64Array(w);
+    for(let y=0;y<=Math.min(r,h-1);y++)for(let x=0,i=y*w;x<w;x++,i++)sums[x]+=horizontal[i];
+    for(let y=0;y<h;y++){
+      const count=Math.min(h-1,y+r)-Math.max(0,y-r)+1,at=y*w,gone=y-r>=0?(y-r)*w:-1,next=y+r+1<h?(y+r+1)*w:-1;
+      for(let x=0;x<w;x++){out[at+x]=sums[x]/count;if(gone>=0)sums[x]-=horizontal[gone+x];if(next>=0)sums[x]+=horizontal[next+x];}
     }
     return out;
   }
@@ -247,39 +255,56 @@
     // say what the bare skin and the hair there look like, so a pixel's darkness tells how much hair it
     // holds. Kept at low resolution (they are smooth) and made once per photo.
     hairEdge(){
-      if(this.edgeMaps!==undefined)return this.edgeMaps;
-      const hairMask=this.masks.hair,skinMask=this.masks.foundation;if(!hairMask||!skinMask)return this.edgeMaps=null;
+      if(this.edge===undefined){
+        // The worker is still on it: show the plain soft edge for now rather than freeze the screen.
+        if(this.edgePending){this.edgeWanted=true;return null;}
+        const work=this.makeEdge();let step;do step=work.next();while(!step.done);this.edge=step.value;
+      }
+      return this.edge;
+    }
+    // undefined means the worker gave up; the edge is then made here when a light color first needs it.
+    receiveEdge(edge){
+      this.edgePending=false;if(edge!==undefined)this.edge=edge;
+      if(this.edgeWanted){this.fiberLayers={};this.onEdge?.();}
+    }
+    *makeEdge(){
+      const hairMask=this.masks.hair,skinMask=this.masks.foundation;if(!hairMask||!skinMask)return null;
       const {width,height}=this.base,k=Math.min(1,440/Math.max(width,height)),w=Math.round(width*k),h=Math.round(height*k),n=w*h,u=this.unit*k;
       const small=image=>{const t=canvas(w,h),g=t.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(image,0,0,w,h);return g.getImageData(0,0,w,h).data;};
       const px=small(this.base),hairPx=small(hairMask),skinPx=small(skinMask),L=new Float32Array(n),hair=new Float32Array(n),bare=new Float32Array(n);
       for(let i=0,j=0;i<n;i++,j+=4){L[i]=(px[j]*.2126+px[j+1]*.7152+px[j+2]*.0722)/255;hair[i]=hairPx[j+3]/255;bare[i]=skinPx[j+3]/255;}
-      const r=v=>Math.max(1,Math.round(u*v)),twice=(a,v)=>boxMean(boxMean(a,w,h,r(v)),w,h,r(v)),close=boxMean(hair,w,h,r(.05));
+      const r=v=>Math.max(1,Math.round(u*v)),twice=(a,v)=>boxMean(boxMean(a,w,h,r(v)),w,h,r(v)),close=boxMean(hair,w,h,r(.05));yield;
       let sum=0,count=0;for(let i=0;i<n;i++)if(bare[i]>.95&&close[i]<.03){sum+=L[i];count++;}
-      if(count<60)return this.edgeMaps=null;const mean=sum/count,clear=new Float32Array(n),solid=new Float32Array(n);
+      if(count<60)return null;const mean=sum/count,clear=new Float32Array(n),solid=new Float32Array(n);
       for(let i=0;i<n;i++){clear[i]=bare[i]>.95&&close[i]<.03&&L[i]>mean*.72?1:0;solid[i]=hair[i]>.97?1:0;}
-      const spread=(values,weight,v,fallback)=>{const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=values(i)*weight[i];const top=twice(a,v),under=twice(weight,v);for(let i=0;i<n;i++)top[i]=(top[i]+fallback*1e-4)/(under[i]+1e-4);return top;};
-      const flat=[0,1,2].map(c=>{let t=0;for(let i=0;i<n;i++)if(clear[i])t+=px[i*4+c];return t/Math.max(1,clear.reduce((a,b)=>a+b,0));});
-      const skin=[0,1,2].map(c=>spread(i=>px[i*4+c],clear,.13,flat[c]));
+      const spread=(values,weight,v,fallback,under=twice(weight,v))=>{const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=values(i)*weight[i];const top=twice(a,v);for(let i=0;i<n;i++)top[i]=(top[i]+fallback*1e-4)/(under[i]+1e-4);return top;};
+      const clearCount=clear.reduce((a,b)=>a+b,0),bareUnder=twice(clear,.13);yield;
+      const flat=[0,1,2].map(c=>{let t=0;for(let i=0;i<n;i++)if(clear[i])t+=px[i*4+c];return t/Math.max(1,clearCount);});
+      const skin=[];for(const c of [0,1,2]){skin.push(spread(i=>px[i*4+c],clear,.13,flat[c],bareUnder));yield;}
       let darkSum=0,darkCount=0;for(let i=0;i<n;i++)if(solid[i]){darkSum+=L[i];darkCount++;}
-      const dark=spread(i=>L[i],solid,.045,darkCount?darkSum/darkCount:.15),outer=twice(hair,.045),inner=boxMean(hair,w,h,r(.03));
+      const dark=spread(i=>L[i],solid,.045,darkCount?darkSum/darkCount:.15),outer=twice(hair,.045),inner=boxMean(hair,w,h,r(.03));yield;
       // The whole face counts as skin beside hair, brows and eyes included, so the edge does not break next to them.
       const oval=canvas(w,h),og=oval.getContext('2d');og.scale(k,k);og.beginPath();curve(og,root.FacePhotoQuality.OVAL.map(i=>this.points[i]));og.fill();
       const face=og.getImageData(0,0,w,h).data;
       const open=new Float32Array(n);for(let i=0;i<n;i++)open[i]=close[i]<.05&&(clear[i]||face[i*4+3]>127)?1:0;
-      const reach=twice(open,.17);
+      const reach=twice(open,.17);yield;
       // Below the eyes hair lies in the shadow of the face: a bright pixel on that line is skin mixed in, not a lit strand.
       const mid=this.points[168],chin=this.points[152],drop=Math.hypot(chin.x-mid.x,chin.y-mid.y)||1,ax=(chin.x-mid.x)/drop,ay=(chin.y-mid.y)/drop;
       const low=new Float32Array(n);for(let y=0;y<h;y++)for(let x=0;x<w;x++)low[y*w+x]=smooth(.3,.75,((x/k-mid.x)*ax+(y/k-mid.y)*ay)/this.unit);
+      yield;
       const span=r(.03),row=new Float32Array(n),top=new Float32Array(n);
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=0;for(let q=Math.max(0,x-span);q<=Math.min(w-1,x+span);q++)m=Math.max(m,L[y*w+q]);row[y*w+x]=m;}
+      yield;
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){let m=0;for(let q=Math.max(0,y-span);q<=Math.min(h-1,y+span);q++)m=Math.max(m,row[q*w+x]);top[y*w+x]=m;}
+      yield;
       // The darkest spot close by: skin glimpsed between strands belongs to the lock, not to the forehead.
       const step=Math.max(1,Math.round(u*.012)),line=new Float32Array(n),least=new Float32Array(n);
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=1;for(let q=Math.max(0,x-step);q<=Math.min(w-1,x+step);q++)v=Math.min(v,L[y*w+q]);line[y*w+x]=v;}
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=1;for(let q=Math.max(0,y-step);q<=Math.min(h-1,y+step);q++)v=Math.min(v,line[q*w+x]);least[y*w+x]=v;}
+      yield;
       // Local lightness of the hair alone, without the skin between strands.
       const hairy=new Float32Array(n);for(let i=0;i<n;i++){const bareL=(skin[0][i]*.2126+skin[1][i]*.7152+skin[2][i]*.0722)/255,part=clamp((bareL-L[i])/Math.max(.05,bareL-dark[i]));hairy[i]=Math.max(hair[i]>.97?1:0,part*part*part)*smooth(.02,.16,outer[i]);}
-      const strands=spread(i=>L[i],hairy,.02,darkCount?darkSum/darkCount:.15);
+      const strands=spread(i=>L[i],hairy,.02,darkCount?darkSum/darkCount:.15);yield;
       // Where hair crosses the corner of an eye, lashes and strands cannot be told apart: fade to the plain soft mask there. Tied-back hair that stays clear of the eye keeps its edge.
       const eye=new Float32Array(n),corners=[33,263].map(i=>{
         const q=this.points[i],cx=q.x*k,cy=q.y*k,span=u*.12;let touch=0;
@@ -287,14 +312,26 @@
         return {x:q.x,y:q.y,touch:smooth(.2,.7,touch)};
       });
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){let near=0;for(const q of corners)if(q.touch)near=Math.max(near,q.touch*(1-smooth(.14,.46,Math.hypot(x/k-q.x,y/k-q.y)/this.unit)));eye[y*w+x]=near;}
-      return this.edgeMaps={w,h,k,eye,skin,dark,reach,low,depth:twice(hair,.075),soft:boxMean(least,w,h,1),outer,inner,ceiling:boxMean(top,w,h,span),mean:strands};
+      yield;
+      const edge={w,h,k,eye,skin,dark,reach,low,depth:twice(hair,.075),soft:boxMean(least,w,h,1),outer,inner,ceiling:boxMean(top,w,h,span),mean:strands};yield;
+      const m=hairMask.getContext('2d').getImageData(0,0,width,height).data,box=this.maskBox(hairMask,m,Math.ceil(this.unit*.14));if(!box)return null;
+      yield;
+      return yield* this.edgePixels(edge,m,width,box,this.base.getContext('2d').getImageData(box.x,box.y,box.w,box.h).data);
+    }
+    maskBox(mask,m,pad=0){
+      let minX=mask.width,minY=mask.height,maxX=-1,maxY=-1;
+      for(let y=0;y<mask.height;y++)for(let x=0,i=y*mask.width*4+3;x<mask.width;x++,i+=4)if(m[i]){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;maxY=y;}
+      if(maxX<minX)return null;
+      minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);
+      return {x:minX,y:minY,w:Math.min(mask.width-1,maxX+pad)-minX+1,h:Math.min(mask.height-1,maxY+pad)-minY+1};
     }
     // What each pixel near the edge is made of. None of it depends on the chosen color, so it is worked out once per photo.
-    edgePixels(edge,m,maskWidth,minX,minY,width,height,source){
-      if(this.edgeList)return this.edgeList;
-      const spot=[],info=[],{w,h,k}=edge;let i00=0,i10=0,i01=0,i11=0,a=0,b=0,c=0,d=0;
+    *edgePixels(edge,m,maskWidth,{x:minX,y:minY,w:width,h:height},source){
+      let spot=new Int32Array(65536),info=new Float32Array(65536*8),count=0;const {w,h,k}=edge;let i00=0,i10=0,i01=0,i11=0,a=0,b=0,c=0,d=0;
       const at=map=>map[i00]*a+map[i10]*b+map[i01]*c+map[i11]*d;
       for(let y=0;y<height;y++){
+        if(y%12===11)yield;
+        if(count+width>spot.length){const s=new Int32Array(spot.length*2),i=new Float32Array(info.length*2);s.set(spot);i.set(info);spot=s;info=i;}
         const ey=clamp((y+minY+.5)*k-.5,0,h-1),y0=Math.floor(ey),y1=Math.min(h-1,y0+1),fy=ey-y0;
         for(let x=0;x<width;x++){
           const ex=clamp((x+minX+.5)*k-.5,0,w-1),x0=Math.floor(ex),x1=Math.min(w-1,x0+1),fx=ex-x0;
@@ -314,22 +351,18 @@
           // Lightening flattens dark hair, so strands in the shaded edge get some of their contrast back.
           const around=Math.max(6,at(edge.mean)*255),own=level*Math.pow(clamp(level/around,.6,1.6),.6),lit=Math.min(own,Math.min(around,dark*1.3)*(1.1-.2*at(edge.low))+255*smooth(.55,1,alpha));
           const strand=clamp(dark+(lit-dark)*trust,dark*.4,255)*(1-EDGE_SHADE*rim),shown=Math.max(trust,smooth(.04,.6,fine));
-          spot.push(p);info.push(band,cover,strand,(alpha*(1-band)+shown*band)*255,skin[0]*tone,skin[1]*tone,skin[2]*tone,EDGE_DIM*rim);
+          const q=count*8;spot[count++]=p;info[q]=band;info[q+1]=cover;info[q+2]=strand;info[q+3]=(alpha*(1-band)+shown*band)*255;info[q+4]=skin[0]*tone;info[q+5]=skin[1]*tone;info[q+6]=skin[2]*tone;info[q+7]=EDGE_DIM*rim;
         }
       }
-      return this.edgeList={spot:Int32Array.from(spot),info:Float32Array.from(info)};
+      return {spot:spot.slice(0,count),info:info.slice(0,count*8)};
     }
     tintBrightFiber(ctx,name,color,strength,key=name){
       if(!strength)return;
       let layer=this.fiberLayers[key];
       if(layer?.hex!==color.hex){
         const mask=this.masks[name],m=mask.getContext('2d').getImageData(0,0,mask.width,mask.height).data;
-        let minX=mask.width,minY=mask.height,maxX=-1,maxY=-1;
-        for(let y=0;y<mask.height;y++)for(let x=0;x<mask.width;x++)if(m[(y*mask.width+x)*4+3]>0){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
-        if(maxX<minX)return;
-        const edge=name==='hair'?this.hairEdge():null,pad=edge?Math.ceil(this.unit*.14):0;
-        minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(mask.width-1,maxX+pad);maxY=Math.min(mask.height-1,maxY+pad);
-        const width=maxX-minX+1,height=maxY-minY+1,source=this.base.getContext('2d').getImageData(minX,minY,width,height).data,histogram=new Float32Array(256);
+        const edge=name==='hair'?this.hairEdge():null,box=this.maskBox(mask,m,edge?Math.ceil(this.unit*.14):0);if(!box)return;
+        const {x:minX,y:minY,w:width,h:height}=box,source=this.base.getContext('2d').getImageData(minX,minY,width,height).data,histogram=new Float32Array(256);
         let total=0;
         for(let y=0;y<height;y++)for(let x=0;x<width;x++){
           const j=(y*width+x)*4,alpha=m[((y+minY)*mask.width+x+minX)*4+3]/255;
@@ -356,7 +389,7 @@
         }
         if(edge){
           // Dye only the share of each edge pixel that is hair; the rest stays the skin under it.
-          const {spot,info}=this.edgePixels(edge,m,mask.width,minX,minY,width,height,source);
+          const {spot,info}=edge;
           for(let i=0,q=0;i<spot.length;i++,q+=8){
             const j=spot[i]*4,k=Math.round(source[j]*.2126+source[j+1]*.7152+source[j+2]*.0722)*3,band=info[q],cover=info[q+1],strand=info[q+2],low=Math.floor(strand),part=strand-low,t=low*3,u=Math.min(255,low+1)*3;
             for(let c=0;c<3;c++)pixels.data[j+c]=table[k+c]*(1-band)+(info[q+4+c]*(1-cover)+(table[t+c]*(1-part)+table[u+c]*part)*(1-info[q+7]*(.88+.14*c))*cover)*band;
@@ -759,9 +792,22 @@
     const renderer=new Renderer(base,result.landmarks,result.segmentation,result.assessment.available);
     const {base:unusedBase,colored:unusedColored,fiberLayers:unusedFibers,masks,...metadata}=renderer;
     const prepared={metadata,masks:{}};
+    // Handing the masks over empties them, so the edge works from copies of the two it needs.
+    const copy=mask=>{if(!mask)return null;const c=canvas(mask.width,mask.height);c.getContext('2d').drawImage(mask,0,0);return c;};
+    const edgeSource=Object.assign(Object.create(Renderer.prototype),metadata,{base,masks:{hair:copy(masks.hair),foundation:copy(masks.foundation)}});
     try{for(const [name,mask] of Object.entries(masks))prepared.masks[name]=mask.transferToImageBitmap();}
     catch(error){for(const image of Object.values(prepared.masks))image.close();throw error;}
-    return {assessment:result.assessment,prepared};
+    return {assessment:result.assessment,prepared,edgeWork:edgeSource.makeEdge()};
   }
-  root.HwasaekPhotoEngine = typeof document==='undefined'?{prepare}:{analyze,get workerActive(){return jobs.size>0;}};
+  // Runs in the worker in slices, so a new photo is not kept waiting. An undefined edge means it was not finished.
+  async function sendEdge(id,work,isLatest){
+    let edge;
+    try{
+      let step={done:!work},turn=performance.now();
+      while(!step.done&&isLatest()){step=work.next();if(performance.now()-turn>40){await new Promise(resolve=>setTimeout(resolve,0));turn=performance.now();}}
+      if(step.done)edge=step.value;
+    }catch{}
+    root.postMessage({id,edge},edge?[edge.spot.buffer,edge.info.buffer]:[]);
+  }
+  root.HwasaekPhotoEngine = typeof document==='undefined'?{prepare,sendEdge}:{analyze,get workerActive(){return jobs.size>0;}};
 })(globalThis);
