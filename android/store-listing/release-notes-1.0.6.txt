@@ -33,3 +33,10 @@
 • La tarjeta para el salón muestra la técnica y los dos colores
 • Toca una zona y la foto se desliza hasta ella
 </es-ES>
+<id>
+• Gradasi, warna akar, dua warna di ujung, dan belah dua: coba warna rambut dengan dua warna
+• Warna pirang dan warna rambut terang tampak lebih alami
+• Samakan warna alis dengan rambut dalam satu ketukan, plus 9 warna alis baru
+• Kartu salon kini menampilkan teknik pewarnaan dan kedua warnanya
+• Ketuk suatu bagian dan foto bergeser mulus ke sana
+</id>
